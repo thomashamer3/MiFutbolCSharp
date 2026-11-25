@@ -5,6 +5,7 @@ using MiFutbolC.Forms.Canchas;
 using MiFutbolC.Forms.Lesiones;
 using MiFutbolC.Forms.Partidos;
 using MiFutbolC.Forms.Shared;
+using MiFutbolC.Forms.Sync;
 using MiFutbolC.Forms.Usuarios;
 using MiFutbolC.Infrastructure;
 using MiFutbolC.Services;
@@ -62,6 +63,7 @@ public sealed class MainForm : ThemedForm
 
         var archivo = new ToolStripMenuItem("&Archivo");
         archivo.DropDownItems.Add("&Abrir carpeta de datos", null, (_, _) => AbrirCarpetaDatos());
+        archivo.DropDownItems.Add("S&incronización...", null, (_, _) => AbrirSincronizacion());
         archivo.DropDownItems.Add(new ToolStripSeparator());
         archivo.DropDownItems.Add("&Salir", null, (_, _) => Close());
 
@@ -397,6 +399,13 @@ public sealed class MainForm : ThemedForm
     private async void AbrirLesiones()
     {
         using var form = new LesionListForm(_servicios);
+        form.ShowDialog(this);
+        await ActualizarResumenAsync();
+    }
+
+    private async void AbrirSincronizacion()
+    {
+        using var form = new SyncForm(_servicios);
         form.ShowDialog(this);
         await ActualizarResumenAsync();
     }
