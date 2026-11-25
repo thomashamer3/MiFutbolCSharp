@@ -101,6 +101,12 @@ public sealed class SyncService
             {
                 throw new SyncException("Ingrese correo y contraseña para iniciar sesión.");
             }
+            else
+            {
+                // Sección 6: PB no da 401 en los registros con un token vencido, solo en auth-refresh.
+                progreso?.Report("Renovando sesión...");
+                await RenovarSesionAsync(ct);
+            }
 
             int bajados = 0;
             foreach (SyncEntidad e in SyncCatalogo.Todas)
@@ -505,6 +511,10 @@ public sealed class SyncService
             await GuardarSesionAsync(json, ct);
             return;
         }
+        if (estado is not (HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden))
+        {
+            throw new SyncException($"No se pudo renovar la sesión: {(int)estado}.");
+        }
 
         if (_correo is not null && _password is not null)
         {
@@ -513,7 +523,7 @@ public sealed class SyncService
         }
 
         await CerrarSesionAsync(ct);
-        throw new SyncException("La sesión venció. Ingrese correo y contraseña de nuevo.");
+        throw new SyncException("Sesión vencida. Ingrese correo y contraseña de nuevo.");
     }
 
     private async Task GuardarSesionAsync(JsonNode? json, CancellationToken ct)

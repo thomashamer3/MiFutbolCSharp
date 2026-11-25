@@ -345,6 +345,53 @@ public sealed class SyncTests : DatabaseTestBase
         Assert.Null(await ScalarAsync("SELECT valor FROM sync_config WHERE valor = 'clave';"));
     }
 
+    [Fact]
+    public async Task Sincronizar_EmpiezaConAuthRefreshYGuardaElTokenNuevo()
+    {
+        var pb = new PocketBaseFalso();
+        var sync = new SyncService(Database, new HttpClient(pb));
+        await sync.SincronizarAsync("http://pb.test", "yo@test", "clave");
+        pb.Pedidos.Clear();
+        pb.Token = "token-2";
+
+        await sync.SincronizarAsync("http://pb.test", null, null);
+
+        Assert.Equal("POST /api/collections/users/auth-refresh", pb.Pedidos[0]);
+        Assert.Contains(pb.Pedidos, p => p.StartsWith("GET /api/collections/partidos_sync/records"));
+        Assert.Equal("token-2", await ScalarAsync("SELECT valor FROM sync_config WHERE clave = 'token';"));
+    }
+
+    [Theory]
+    [InlineData(401)]
+    [InlineData(403)]
+    public async Task Sincronizar_RefreshRechazado_CortaSinTocarRegistrosCursoresNiCola(int estado)
+    {
+        var pb = new PocketBaseFalso();
+        JsonObject canchaRemota = Fixture("cancha");
+        canchaRemota["id"] = "cancharemota001";
+        canchaRemota["owner"] = "owner1";
+        canchaRemota["updated"] = "2026-11-25 00:00:00.000Z";
+        pb.Coleccion("canchas_sync").Add(canchaRemota);
+        var sync = new SyncService(Database, new HttpClient(pb));
+        await sync.SincronizarAsync("http://pb.test", "yo@test", "clave");
+        await CrearCamisetaAsync("Pendiente");
+        const string Cursores = "SELECT group_concat(clave || '=' || valor, ';') FROM sync_config WHERE clave LIKE 'cursor:%';";
+        object? cursores = await ScalarAsync(Cursores);
+        long pendientes = await ContarAsync("SELECT COUNT(*) FROM sync_dirty;");
+        Assert.NotNull(cursores);
+        Assert.True(pendientes > 0);
+        pb.Pedidos.Clear();
+        pb.EstadoRefresh = estado;
+
+        var ex = await Assert.ThrowsAsync<SyncException>(() => sync.SincronizarAsync("http://pb.test", null, null));
+
+        Assert.Contains("Sesión vencida", ex.Message);
+        Assert.Equal(["POST /api/collections/users/auth-refresh"], pb.Pedidos);
+        Assert.Equal(cursores, await ScalarAsync(Cursores));
+        Assert.Equal(pendientes, await ContarAsync("SELECT COUNT(*) FROM sync_dirty;"));
+        Assert.False((await sync.ObtenerEstadoAsync()).ConSesion);
+    }
+
     /// <summary>PocketBase en memoria con las reglas que usa el cliente: auth, cursor, filtro por uuid, POST y PATCH.</summary>
     private sealed class PocketBaseFalso : HttpMessageHandler
     {
@@ -352,6 +399,8 @@ public sealed class SyncTests : DatabaseTestBase
         private int _secuencia;
 
         public List<string> Pedidos { get; } = [];
+        public string Token { get; set; } = "token-1";
+        public int EstadoRefresh { get; set; } = 200;
 
         public List<JsonObject> Coleccion(string nombre)
             => _colecciones.TryGetValue(nombre, out var l) ? l : _colecciones[nombre] = [];
@@ -363,12 +412,17 @@ public sealed class SyncTests : DatabaseTestBase
             Pedidos.Add($"{req.Method} {ruta}");
             JsonObject? cuerpo = req.Content is null ? null : JsonNode.Parse(await req.Content.ReadAsStringAsync(ct)) as JsonObject;
 
-            if (ruta.EndsWith("/auth-with-password") || ruta.EndsWith("/auth-refresh"))
+            if (ruta.EndsWith("/auth-refresh") && EstadoRefresh != 200)
             {
-                return Responder(200, new JsonObject { ["token"] = "token-1", ["record"] = new JsonObject { ["id"] = "owner1" } });
+                return Responder(EstadoRefresh, new JsonObject { ["status"] = EstadoRefresh, ["data"] = new JsonObject() });
             }
 
-            if (!req.Headers.TryGetValues("Authorization", out var auth) || auth.Single() != "token-1")
+            if (ruta.EndsWith("/auth-with-password") || ruta.EndsWith("/auth-refresh"))
+            {
+                return Responder(200, new JsonObject { ["token"] = Token, ["record"] = new JsonObject { ["id"] = "owner1" } });
+            }
+
+            if (!req.Headers.TryGetValues("Authorization", out var auth) || auth.Single() != Token)
             {
                 return Responder(401, new JsonObject());
             }
