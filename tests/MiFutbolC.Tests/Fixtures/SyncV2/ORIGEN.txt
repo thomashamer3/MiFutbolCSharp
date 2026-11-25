@@ -1,0 +1,4 @@
+Copia literal de MiFutbolServidor/fixtures/*.json (contrato de sync v2,
+CONTRATO_SYNC.md sección 7), tomada el 2026-11-25 de la rama
+feat/sync-contrato-v2 del hub (commits dccda96, cf91ffd y deed45d).
+No editar aquí: si el contrato cambia, volver a copiarlos desde el hub.

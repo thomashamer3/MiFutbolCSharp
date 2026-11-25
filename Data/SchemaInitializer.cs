@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using MiFutbolC.Domain.Sync;
 
 namespace MiFutbolC.Data;
 
@@ -146,6 +147,38 @@ public sealed class SchemaInitializer
             value TEXT NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS sync_config (
+            clave TEXT PRIMARY KEY,
+            valor TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS sync_dirty (
+            entidad   TEXT NOT NULL,
+            uuid      TEXT NOT NULL,
+            operacion TEXT NOT NULL,
+            error     TEXT,
+            PRIMARY KEY (entidad, uuid)
+        );
+
+        CREATE TABLE IF NOT EXISTS sync_conflicto (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            entidad     TEXT NOT NULL,
+            uuid        TEXT NOT NULL,
+            local_json  TEXT NOT NULL,
+            remoto_json TEXT NOT NULL,
+            creado_en   TEXT NOT NULL,
+            UNIQUE (entidad, uuid)
+        );
+
+        CREATE TABLE IF NOT EXISTS sync_tombstones (
+            entidad        TEXT NOT NULL,
+            uuid           TEXT NOT NULL,
+            actualizado_en TEXT NOT NULL,
+            sync_base      TEXT,
+            remoto_id      TEXT,
+            PRIMARY KEY (entidad, uuid)
+        );
+
         INSERT OR IGNORE INTO settings (id) VALUES (1);
         """;
 
@@ -166,10 +199,19 @@ public sealed class SchemaInitializer
         ("camiseta", "regalo_de", "TEXT NOT NULL DEFAULT ''"),
         ("camiseta", "imagen_ruta", "TEXT NOT NULL DEFAULT ''"),
         ("camiseta", "activa", "INTEGER NOT NULL DEFAULT 1"),
+        .. ColumnasSync("camiseta"),
 
         ("botin", "nombre", "TEXT NOT NULL DEFAULT ''"),
         ("botin", "activa", "INTEGER NOT NULL DEFAULT 1"),
         ("botin", "sorteada", "INTEGER NOT NULL DEFAULT 0"),
+        ("botin", "marca", "TEXT NOT NULL DEFAULT ''"),
+        ("botin", "modelo", "TEXT NOT NULL DEFAULT ''"),
+        ("botin", "talla", "TEXT NOT NULL DEFAULT ''"),
+        ("botin", "superficie", "TEXT NOT NULL DEFAULT ''"),
+        ("botin", "estado_fisico", "TEXT NOT NULL DEFAULT ''"),
+        ("botin", "fecha_compra", "TEXT NOT NULL DEFAULT ''"),
+        ("botin", "costo_centavos", "INTEGER NOT NULL DEFAULT 0"),
+        .. ColumnasSync("botin"),
 
         ("cancha", "nombre", "TEXT NOT NULL DEFAULT ''"),
         ("cancha", "telefono", "TEXT NOT NULL DEFAULT ''"),
@@ -191,6 +233,13 @@ public sealed class SchemaInitializer
         ("cancha", "descripcion", "TEXT NOT NULL DEFAULT ''"),
         ("cancha", "imagen_ruta", "TEXT NOT NULL DEFAULT ''"),
         ("cancha", "activa", "INTEGER NOT NULL DEFAULT 1"),
+        ("cancha", "latitud", "REAL"),
+        ("cancha", "longitud", "REAL"),
+        ("cancha", "tiene_grabacion", "INTEGER NOT NULL DEFAULT 0"),
+        ("cancha", "tiene_marcador", "INTEGER NOT NULL DEFAULT 0"),
+        ("cancha", "estado", "TEXT NOT NULL DEFAULT ''"),
+        ("cancha", "contacto_alt", "TEXT NOT NULL DEFAULT ''"),
+        .. ColumnasSync("cancha"),
 
         ("partido", "cancha_id", "INTEGER NOT NULL DEFAULT 0"),
         ("partido", "camiseta_id", "INTEGER NOT NULL DEFAULT 0"),
@@ -232,6 +281,17 @@ public sealed class SchemaInitializer
         ("partido", "tags", "TEXT NOT NULL DEFAULT ''"),
         ("partido", "eventos_clave", "TEXT NOT NULL DEFAULT ''"),
         ("partido", "atajaste_todo_el_partido", "INTEGER NOT NULL DEFAULT 0"),
+        ("partido", "esfuerzo_percibido", "INTEGER NOT NULL DEFAULT 0"),
+        ("partido", "arbitraje", "TEXT NOT NULL DEFAULT ''"),
+        ("partido", "condicion_cancha", "TEXT NOT NULL DEFAULT ''"),
+        ("partido", "temperatura_c", "REAL"),
+        ("partido", "apparent_temp_c", "REAL"),
+        ("partido", "precip_mm", "REAL"),
+        ("partido", "wind_kmh", "REAL"),
+        ("partido", "weather_code", "INTEGER"),
+        ("partido", "clima_json", "TEXT NOT NULL DEFAULT ''"),
+        ("partido", "favorito", "INTEGER NOT NULL DEFAULT 0"),
+        .. ColumnasSync("partido"),
 
         ("lesion", "jugador", "TEXT NOT NULL DEFAULT ''"),
         ("lesion", "tipo", "TEXT NOT NULL DEFAULT ''"),
@@ -256,6 +316,17 @@ public sealed class SchemaInitializer
         ("usuario", "activo", "INTEGER NOT NULL DEFAULT 1"),
         ("usuario", "creado_en", "TEXT NOT NULL DEFAULT ''"),
         ("usuario", "ultimo_acceso", "TEXT NOT NULL DEFAULT ''")
+    ];
+
+    /// <summary>Columnas del contrato de sync v2 comunes a las 4 entidades.</summary>
+    private static (string, string, string)[] ColumnasSync(string tabla) =>
+    [
+        (tabla, "uuid", "TEXT NOT NULL DEFAULT ''"),
+        (tabla, "creado_en", "TEXT NOT NULL DEFAULT ''"),
+        (tabla, "actualizado_en", "TEXT NOT NULL DEFAULT ''"),
+        (tabla, "sync_base", "TEXT"),
+        (tabla, "sync_payload", "TEXT"),
+        (tabla, "remoto_id", "TEXT")
     ];
 
     private const string Indices = """
@@ -353,6 +424,76 @@ public sealed class SchemaInitializer
                 """;
             await cmd.ExecuteNonQueryAsync(ct);
         }
+
+        await using (var cmd = cn.CreateCommand())
+        {
+            cmd.CommandText = string.Concat(SyncCatalogo.Todas.Select(EsquemaSync));
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+    }
+
+    /// <summary>"Ahora" en UTC ISO con milisegundos y Z (regla 2 del contrato).</summary>
+    public const string AhoraUtcSql = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
+
+    /// <summary>Falso mientras SyncService aplica cambios remotos: así no se encolan (regla 9).</summary>
+    public const string NoAplicandoRemotoSql =
+        "(SELECT valor FROM sync_config WHERE clave = 'aplicando_remoto') IS NOT '1'";
+
+    private const string UuidV4Sql =
+        "lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || " +
+        "substr(lower(hex(randomblob(2))), 2) || '-' || substr('89ab', 1 + (abs(random()) % 4), 1) || " +
+        "substr(lower(hex(randomblob(2))), 2) || '-' || lower(hex(randomblob(6)))";
+
+    /// <summary>
+    /// Backfill de uuid y marcas, índice único y triggers que fijan
+    /// actualizado_en y encolan en sync_dirty cada alta, cambio o baja del usuario.
+    /// Los triggers cubren todos los repositorios sin tocar su SQL.
+    /// </summary>
+    private static string EsquemaSync(SyncEntidad e)
+    {
+        string t = e.Tabla;
+        var columnas = e.Campos.Select(c => c.Columna).Distinct().ToList();
+        string cambio = string.Join(" OR ", columnas.Select(c => $"OLD.{c} IS NOT NEW.{c}"));
+        string pendiente = $"'{SyncCatalogo.UuidPendiente}'";
+        return $"""
+            UPDATE {t} SET uuid = {UuidV4Sql} WHERE uuid IS NULL OR uuid = '';
+            UPDATE {t} SET creado_en = {AhoraUtcSql} WHERE creado_en IS NULL OR creado_en = '';
+            UPDATE {t} SET actualizado_en = {AhoraUtcSql} WHERE actualizado_en IS NULL OR actualizado_en = '';
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_{t}_uuid ON {t}(uuid) WHERE uuid <> '';
+            INSERT OR IGNORE INTO sync_dirty (entidad, uuid, operacion)
+                SELECT '{t}', uuid, 'upsert' FROM {t} WHERE sync_base IS NULL AND uuid <> {pendiente};
+
+            DROP TRIGGER IF EXISTS trg_{t}_sync_insert;
+            CREATE TRIGGER trg_{t}_sync_insert AFTER INSERT ON {t}
+            BEGIN
+                UPDATE {t} SET
+                    uuid = CASE WHEN uuid IS NULL OR uuid = '' THEN {UuidV4Sql} ELSE uuid END,
+                    creado_en = CASE WHEN creado_en IS NULL OR creado_en = '' THEN {AhoraUtcSql} ELSE creado_en END,
+                    actualizado_en = CASE WHEN actualizado_en IS NULL OR actualizado_en = '' THEN {AhoraUtcSql} ELSE actualizado_en END
+                WHERE id = NEW.id;
+                INSERT OR REPLACE INTO sync_dirty (entidad, uuid, operacion, error)
+                    SELECT '{t}', uuid, 'upsert', NULL FROM {t}
+                    WHERE id = NEW.id AND uuid <> {pendiente} AND {NoAplicandoRemotoSql};
+            END;
+
+            DROP TRIGGER IF EXISTS trg_{t}_sync_update;
+            CREATE TRIGGER trg_{t}_sync_update AFTER UPDATE OF {string.Join(", ", columnas)} ON {t}
+            WHEN NEW.uuid <> {pendiente} AND {NoAplicandoRemotoSql} AND ({cambio})
+            BEGIN
+                UPDATE {t} SET actualizado_en = {AhoraUtcSql} WHERE id = NEW.id;
+                INSERT OR REPLACE INTO sync_dirty (entidad, uuid, operacion, error) VALUES ('{t}', NEW.uuid, 'upsert', NULL);
+            END;
+
+            DROP TRIGGER IF EXISTS trg_{t}_sync_delete;
+            CREATE TRIGGER trg_{t}_sync_delete AFTER DELETE ON {t}
+            WHEN OLD.uuid <> '' AND OLD.uuid <> {pendiente} AND {NoAplicandoRemotoSql}
+            BEGIN
+                INSERT OR REPLACE INTO sync_tombstones (entidad, uuid, actualizado_en, sync_base, remoto_id)
+                    VALUES ('{t}', OLD.uuid, {AhoraUtcSql}, OLD.sync_base, OLD.remoto_id);
+                INSERT OR REPLACE INTO sync_dirty (entidad, uuid, operacion, error) VALUES ('{t}', OLD.uuid, 'delete', NULL);
+            END;
+
+            """;
     }
 
     private static async Task<bool> ExisteTablaAsync(SqliteConnection cn, string tabla, CancellationToken ct)

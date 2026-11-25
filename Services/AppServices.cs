@@ -27,6 +27,7 @@ public sealed class AppServices
         Usuarios = new UsuarioService(usuarioRepo);
         Settings = new SettingsService(settingsRepo);
         Sesion = new SesionActual();
+        Sync = new SyncService(database);
     }
 
     public AppPaths Paths { get; }
@@ -39,4 +40,5 @@ public sealed class AppServices
     public UsuarioService Usuarios { get; }
     public SettingsService Settings { get; }
     public SesionActual Sesion { get; }
+    public SyncService Sync { get; }
 }
