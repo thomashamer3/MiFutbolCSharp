@@ -1434,7 +1434,7 @@ Estos módulos existen en el proyecto original y se pueden agregar después:
 - Referencias multimedia.
 - Entrenador IA.
 - Exportación/importación avanzada (CSV, JSON, HTML, PDF, ODS).
-- Sincronización con PocketBase.
+- ~~Sincronización con PocketBase.~~ Implementada para cancha, camiseta, botín y partido (ver sección 14).
 - Multi-idioma y temas.
 - Copias de seguridad.
 
@@ -1496,3 +1496,61 @@ Estos módulos existen en el proyecto original y se pueden agregar después:
 ---
 
 **Fin del documento.**
+
+---
+
+## 14. Sincronización con PocketBase (contrato v2)
+
+La norma es `MiFutbolServidor/CONTRATO_SYNC.md`; aquí solo se resume cómo la
+implementa MiFutbolC#. Se sincronizan cancha, camiseta, botín y partido (las
+lesiones y los usuarios locales no viajan).
+
+### 14.1 Esquema local
+
+- En las 4 tablas, `SchemaInitializer` agrega con `ColumnasEsperadas`: `uuid`
+  (v4, índice único, backfill al migrar), `creado_en` y `actualizado_en` (UTC
+  `YYYY-MM-DDTHH:MM:SS.sssZ`), `sync_base`, `sync_payload` y `remoto_id`.
+- Columnas nuevas del contrato:
+  - cancha: `latitud`, `longitud`, `tiene_grabacion`, `tiene_marcador` (0/1/2), `estado`, `contacto_alt`;
+  - botín: `marca`, `modelo`, `talla`, `superficie`, `estado_fisico`, `fecha_compra`, `costo_centavos`;
+  - partido: `esfuerzo_percibido`, `arbitraje`, `condicion_cancha`, `temperatura_c`, `apparent_temp_c`, `precip_mm`, `wind_kmh`, `weather_code`, `clima_json`, `favorito`.
+  Todavía no se editan desde los formularios: se conservan y viajan tal cual.
+- Tablas: `sync_config` (URL, token, id del usuario, cursores y la bandera
+  `aplicando_remoto`), `sync_dirty` (pendientes, con `error`), `sync_conflicto`
+  y `sync_tombstones` (lápidas locales hasta que se suben).
+- Triggers por tabla (`trg_<tabla>_sync_insert/update/delete`): fijan
+  `actualizado_en` y encolan cada alta, cambio de una columna sincronizada o
+  baja. Mientras `SyncService` aplica algo remoto pone `aplicando_remoto = 1`
+  dentro de su transacción, así que lo remoto nunca se encola.
+- `cancha_id` y `camiseta_id` son NOT NULL: si un partido remoto apunta a un
+  uuid que todavía no llegó, queda en las filas "Sin cancha" / "Sin camiseta"
+  (uuid `00000000-0000-0000-0000-000000000000`, nunca se suben) y se reasigna
+  cuando la entidad llega.
+
+### 14.2 Payload
+
+`Domain/Sync/SyncCatalogo.cs` tiene la tabla clave ↔ columna de cada entidad
+y el texto canónico de los enums de `Domain/Enums` (`Tarjeta.No` = `ninguna`,
+`Clima.LluviaModerada` = `lluvia_moderada`, etc.). `SyncCodec` aplica la regla
+de no degradar: al subir parte de `sync_payload` y reescribe una clave solo si
+el valor local cambió, así se conservan las claves desconocidas y los enums que
+C# no conoce. `precio` ya está en centavos (`precio_centavos`). `formato_partido`
+"Otro" no tiene canónico y viaja como `null`.
+
+### 14.3 Algoritmo y errores
+
+`Services/SyncService.cs` (`HttpClient`, `System.Text.Json` con `JsonNode`;
+las fechas siempre como string):
+
+1. Login con `auth-with-password` (solo se guardan token e id; la contraseña nunca).
+2. Pull por colección con `sort=updated,id` y el filtro de cursor; el cursor
+   se guarda en la misma transacción que cada página.
+3. Push de `sync_dirty`: GET previo (por `remoto_id` o por uuid); conflicto si
+   el remoto no coincide con `sync_base`; PATCH si existe y POST si no.
+4. Errores: 401 renueva la sesión y reintenta una vez; 400 por unicidad repite
+   el pendiente una vez; otro 400 o 403 deja el pendiente con `error`; 5xx o un
+   error de red cortan el sync sin mover cursores.
+5. Una lápida remota borra la fila; si la FK lo impide, `activa = 0`.
+
+La UI está en `Archivo > Sincronización...` (`Forms/Sync/SyncForm.cs`).
+

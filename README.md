@@ -27,6 +27,10 @@ partidos y lesiones de fútbol.
   `%LOCALAPPDATA%\MiFutbolCSharp\data\mifutbolcsharp.db`; no abre ni modifica la
   base de la aplicación MiFutbolC original.
 
+- **Sincronización con PocketBase (contrato v2):** canchas, camisetas,
+  botines y partidos se sincronizan con el servidor `MiFutbolServidor`, igual
+  que MiFutbolC, MiFutbolR y MiFutbolMobile. Ver la sección *Sincronización*.
+
 ## Primer uso
 
 1. Ejecute la aplicación.
@@ -34,6 +38,23 @@ partidos y lesiones de fútbol.
 3. Elija un nombre de usuario y, si lo desea, marque **Sin contraseña**.
 4. Ingrese con su usuario y contraseña, o active **Ingresar sin contraseña**
    cuando la cuenta se haya creado sin clave.
+
+## Sincronización
+
+1. Levante el servidor del hub: `pwsh -File scripts/iniciar.ps1` en
+   `MiFutbolServidor` (por defecto en el puerto 8090).
+2. Abra `Archivo > Sincronización...`, escriba la URL (por ejemplo
+   `http://127.0.0.1:8090`), su correo y su contraseña de PocketBase y pulse
+   **Sincronizar ahora**. Solo se guarda el token de sesión; la contraseña no.
+3. La ventana muestra pendientes, conflictos y la última sincronización. Si el
+   mismo registro cambió en este equipo y en otro, aparece en la lista de
+   conflictos: elija **Quedarme con lo local** o **Usar lo del servidor**.
+
+Primero se baja y después se sube, en el orden cancha, camiseta, botín y
+partido. Cada alta, cambio o baja hecha en la aplicación queda pendiente
+hasta la próxima sincronización; los datos que existían antes de esta versión
+se suben la primera vez. El detalle está en `MiFutbolC#.md` (sección 14) y la
+norma en `MiFutbolServidor/CONTRATO_SYNC.md`.
 
 ## Datos y respaldo
 
