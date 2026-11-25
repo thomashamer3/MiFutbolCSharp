@@ -1,0 +1,42 @@
+using MiFutbolC.Data;
+using MiFutbolC.Data.Repositories;
+using MiFutbolC.Infrastructure;
+
+namespace MiFutbolC.Services;
+
+public sealed class AppServices
+{
+    public AppServices(AppPaths paths, Database database)
+    {
+        Paths = paths;
+        Database = database;
+
+        var camisetaRepo = new CamisetaRepository(database);
+        var canchaRepo = new CanchaRepository(database);
+        var botinRepo = new BotinRepository(database);
+        var partidoRepo = new PartidoRepository(database);
+        var lesionRepo = new LesionRepository(database);
+        var usuarioRepo = new UsuarioRepository(database);
+        var settingsRepo = new SettingsRepository(database);
+
+        Camisetas = new CamisetaService(camisetaRepo);
+        Canchas = new CanchaService(canchaRepo);
+        Botines = new BotinService(botinRepo);
+        Partidos = new PartidoService(partidoRepo, canchaRepo, camisetaRepo, botinRepo);
+        Lesiones = new LesionService(lesionRepo, camisetaRepo, partidoRepo, canchaRepo);
+        Usuarios = new UsuarioService(usuarioRepo);
+        Settings = new SettingsService(settingsRepo);
+        Sesion = new SesionActual();
+    }
+
+    public AppPaths Paths { get; }
+    public Database Database { get; }
+    public CamisetaService Camisetas { get; }
+    public CanchaService Canchas { get; }
+    public BotinService Botines { get; }
+    public PartidoService Partidos { get; }
+    public LesionService Lesiones { get; }
+    public UsuarioService Usuarios { get; }
+    public SettingsService Settings { get; }
+    public SesionActual Sesion { get; }
+}
