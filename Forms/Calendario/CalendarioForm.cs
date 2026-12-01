@@ -104,9 +104,13 @@ public sealed class CalendarioForm : ThemedForm
         detalle.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         detalle.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
         detalle.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        // Tamaño fijo de dos líneas: el texto cambia tras la carga asíncrona y la tabla no
+        // volvía a medir el label (quedaba recortado en "Partidos: N ·").
+        detalle.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         detalle.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        detalle.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        _lblResumen.MaximumSize = new Size(360, 0);
+        _lblResumen.AutoSize = false;
+        _lblResumen.Size = new Size(360, 36);
+        _lblResumen.Anchor = AnchorStyles.Left | AnchorStyles.Top;
         detalle.Controls.Add(_lblDia, 0, 0);
         detalle.Controls.Add(_gridPartidos, 0, 1);
         detalle.Controls.Add(UiHelper.Separador("Lesiones"), 0, 2);

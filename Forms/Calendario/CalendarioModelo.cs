@@ -8,7 +8,8 @@ namespace MiFutbolC.Forms.Calendario;
 public sealed record ResumenMes(int Partidos, int Goles, int Asistencias, int Victorias, int Empates, int Derrotas)
 {
     public override string ToString()
-        => $"Partidos: {Partidos} · Goles: {Goles} · Asistencias: {Asistencias} · V-E-D: {Victorias}-{Empates}-{Derrotas}";
+        => $"Partidos: {Partidos} · Goles: {Goles} · Asistencias: {Asistencias}{Environment.NewLine}" +
+           $"Victorias: {Victorias} · Empates: {Empates} · Derrotas: {Derrotas}";
 }
 
 /// <summary>
