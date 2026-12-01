@@ -73,6 +73,11 @@ public sealed class PartidoListItem : IListItem
     public int PrecioCentavos { get; init; }
     public string Tags { get; init; } = "";
     public Clima Clima { get; init; }
+    public long CamisetaId { get; init; }
+    public long CanchaId { get; init; }
+
+    /// <summary>Estado de ánimo 1-10; 0 = sin calificar.</summary>
+    public int EstadoAnimo { get; init; }
 
     public string TipoTexto => Tipo.Descripcion();
     public string ResultadoTexto => Resultado.Descripcion();

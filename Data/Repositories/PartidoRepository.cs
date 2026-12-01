@@ -33,7 +33,8 @@ public sealed class PartidoRepository
             SELECT p.id, p.tipo_partido, p.fecha_hora, c.nombre AS cancha,
                    p.rival_nombre, p.goles, p.asistencias, p.resultado,
                    ca.nombre AS camiseta, COALESCE(b.nombre, '') AS botin,
-                   p.rendimiento_general, p.precio, p.tags, p.clima
+                   p.rendimiento_general, p.precio, p.tags, p.clima,
+                   p.camiseta_id, p.cancha_id, p.estado_animo
             FROM partido p
             JOIN cancha c ON c.id = p.cancha_id
             JOIN camiseta ca ON ca.id = p.camiseta_id
@@ -83,7 +84,10 @@ public sealed class PartidoRepository
                 Rendimiento = reader.IsDBNull(10) ? 0 : reader.GetInt32(10),
                 PrecioCentavos = reader.IsDBNull(11) ? 0 : reader.GetInt32(11),
                 Tags = Text(reader, 12),
-                Clima = (Clima)(reader.IsDBNull(13) ? 0 : reader.GetInt32(13))
+                Clima = (Clima)(reader.IsDBNull(13) ? 0 : reader.GetInt32(13)),
+                CamisetaId = reader.GetInt64(14),
+                CanchaId = reader.GetInt64(15),
+                EstadoAnimo = reader.IsDBNull(16) ? 0 : reader.GetInt32(16)
             });
         }
         return lista;

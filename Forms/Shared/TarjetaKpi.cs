@@ -94,7 +94,7 @@ public sealed class TarjetaKpi : Control
             new RectangleF(x, Height - 26, ancho, 18), recorte);
     }
 
-    private static GraphicsPath Redondeado(RectangleF r, float radio)
+    internal static GraphicsPath Redondeado(RectangleF r, float radio)
     {
         var ruta = new GraphicsPath();
         float d = Math.Min(radio * 2, Math.Min(r.Width, r.Height));

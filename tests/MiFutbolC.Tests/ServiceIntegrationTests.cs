@@ -33,6 +33,9 @@ public sealed class ServiceIntegrationTests : DatabaseTestBase
         });
         Assert.Single(lista);
         Assert.Equal("Rival", lista[0].Rival);
+        Assert.Equal(camisetaId, lista[0].CamisetaId);
+        Assert.Equal(canchaId, lista[0].CanchaId);
+        Assert.Equal(8, lista[0].EstadoAnimo);
     }
 
     [Fact]
