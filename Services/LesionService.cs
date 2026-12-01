@@ -91,6 +91,26 @@ public sealed class LesionService
         return l.Id;
     }
 
+    /// <summary>Estado siguiente del ciclo de MiFutbolC: Activa → En tratamiento → Mejorando → Recuperado; Recuperado → Recaída; Recaída → En tratamiento.</summary>
+    public static EstadoLesion SiguienteEstado(EstadoLesion estado) => estado switch
+    {
+        EstadoLesion.Activa => EstadoLesion.EnTratamiento,
+        EstadoLesion.EnTratamiento => EstadoLesion.Mejorando,
+        EstadoLesion.Mejorando => EstadoLesion.Recuperado,
+        EstadoLesion.Recuperado => EstadoLesion.Recaida,
+        _ => EstadoLesion.EnTratamiento
+    };
+
+    /// <summary>Avanza la lesión al estado siguiente pasando por las mismas validaciones que la edición.</summary>
+    public async Task<EstadoLesion> AvanzarEstadoAsync(long id, CancellationToken ct = default)
+    {
+        Lesion lesion = await _repo.GetByIdAsync(id, ct)
+                        ?? throw new ValidationException("La lesión ya no existe.");
+        lesion.Estado = SiguienteEstado(lesion.Estado);
+        await GuardarAsync(lesion, esNueva: false, ct);
+        return lesion.Estado;
+    }
+
     public Task EliminarAsync(long id, CancellationToken ct = default)
         => _repo.DeleteAsync(id, ct);
 

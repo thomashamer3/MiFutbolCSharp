@@ -15,6 +15,8 @@ public sealed class LesionListForm : ListFormBase
         AgregarBoton("Editar", async (_, _) => await EditarSeleccionadoAsync());
         AgregarBoton("Eliminar", async (_, _) => await EliminarSeleccionadoAsync());
         AgregarSeparador();
+        AgregarBoton("Avanzar estado", async (_, _) => await AvanzarEstadoAsync());
+        AgregarSeparador();
         AgregarBoton("Exportar", async (_, _) => await ExportarAsync("lesiones"));
 
         _cboEstado.Width = 160;
@@ -86,6 +88,26 @@ public sealed class LesionListForm : ListFormBase
         catch (Exception ex)
         {
             UiHelper.MostrarError(this, ex, "eliminar la lesión");
+        }
+    }
+
+    private async Task AvanzarEstadoAsync()
+    {
+        if (IdSeleccionado is not long id)
+        {
+            UiHelper.Informar(this, "Seleccione una lesión.");
+            return;
+        }
+
+        try
+        {
+            EstadoLesion nuevo = await EnSegundoPlano(() => Servicios.Lesiones.AvanzarEstadoAsync(id));
+            await RecargarAsync();
+            UiHelper.Informar(this, $"La lesión pasó a {nuevo.Descripcion()}.");
+        }
+        catch (Exception ex)
+        {
+            UiHelper.MostrarError(this, ex, "avanzar el estado de la lesión");
         }
     }
 
