@@ -1,5 +1,6 @@
 using MiFutbolC.Domain.Estadisticas;
 using MiFutbolC.Domain.ViewModels;
+using MiFutbolC.Forms.Ajustes;
 using MiFutbolC.Forms.Backups;
 using MiFutbolC.Forms.Botines;
 using MiFutbolC.Forms.Calendario;
@@ -180,6 +181,7 @@ public sealed class MainForm : ThemedForm
         menuTema.DropDownItems.Add(claras);
         menuTema.DropDownItems.Add(oscuras);
         ver.DropDownItems.Add(menuTema);
+        ver.DropDownItems.Add("A&justes...", null, (_, _) => AbrirAjustes());
         ver.DropDownItems.Add(new ToolStripSeparator());
         var actualizar = new ToolStripMenuItem("&Actualizar resumen", null, async (_, _) => await ActualizarResumenAsync())
         {
@@ -239,6 +241,7 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(Titulo("HERRAMIENTAS"));
         panel.Controls.Add(new BotonLateral("", "Sincronización", AbrirSincronizacion));
         panel.Controls.Add(new BotonLateral("", "Copias de seguridad", AbrirCopiasDeSeguridad));
+        panel.Controls.Add(new BotonLateral("", "Ajustes", AbrirAjustes));
         panel.Controls.Add(new BotonLateral("", "Mi cuenta", AbrirMiCuenta));
 
         foreach (Control control in panel.Controls)
@@ -595,6 +598,15 @@ public sealed class MainForm : ThemedForm
     private async void AbrirSincronizacion() => await AbrirAsync(() => new SyncForm(_servicios));
 
     private async void AbrirCopiasDeSeguridad() => await AbrirAsync(() => new BackupForm(_servicios));
+
+    private async void AbrirAjustes()
+    {
+        await AbrirAsync(() => new AjustesForm(_servicios));
+        foreach (ToolStripMenuItem item in _itemsTema)
+        {
+            item.Checked = item.Tag is int valor && valor == Tema.Indice;
+        }
+    }
 
     private async Task EditarPartidoAsync(long id) => await AbrirAsync(() => new PartidoEditForm(_servicios, id));
 

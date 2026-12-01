@@ -1,0 +1,25 @@
+using System.Text.Json;
+
+namespace MiFutbolC.Tests;
+
+public sealed class ExportacionTests : DatabaseTestBase
+{
+    [Fact]
+    public async Task ExportarJson_IncluyeTodasLasTablasYNoLasCuentas()
+    {
+        long camiseta = await CrearCamisetaAsync("Azul");
+        long cancha = await CrearCanchaAsync();
+        await CrearPartidoAsync(cancha, camiseta);
+        await CrearLesionAsync(camiseta);
+        string destino = Path.Combine(Root, "todo.json");
+
+        int total = await Services.Exportacion.ExportarJsonAsync(destino);
+
+        Assert.Equal(4, total);
+        using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(destino));
+        Assert.Equal("Azul", doc.RootElement.GetProperty("camiseta")[0].GetProperty("nombre").GetString());
+        Assert.Equal(1, doc.RootElement.GetProperty("partido").GetArrayLength());
+        Assert.Equal(0, doc.RootElement.GetProperty("botin").GetArrayLength());
+        Assert.False(doc.RootElement.TryGetProperty("usuario", out _));
+    }
+}
