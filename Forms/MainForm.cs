@@ -1,7 +1,11 @@
+using MiFutbolC.Domain.Estadisticas;
 using MiFutbolC.Domain.ViewModels;
+using MiFutbolC.Forms.Backups;
 using MiFutbolC.Forms.Botines;
+using MiFutbolC.Forms.Calendario;
 using MiFutbolC.Forms.Camisetas;
 using MiFutbolC.Forms.Canchas;
+using MiFutbolC.Forms.Estadisticas;
 using MiFutbolC.Forms.Lesiones;
 using MiFutbolC.Forms.Partidos;
 using MiFutbolC.Forms.Shared;
@@ -13,21 +17,55 @@ using System.Diagnostics;
 
 namespace MiFutbolC.Forms;
 
+/// <summary>
+/// Panel principal: menú lateral numerado como el de MiFutbolC (teclas 1–8),
+/// indicadores, gráficos de resultados y rendimiento y los últimos partidos.
+/// </summary>
 public sealed class MainForm : ThemedForm
 {
+    private const int UltimosPartidos = 8;
+
     private readonly AppServices _servicios;
 
-    private readonly Label _lblCamisetas = CrearValor();
+    private readonly TarjetaKpi _kpiMes;
+    private readonly TarjetaKpi _kpiTotal;
+    private readonly TarjetaKpi _kpiCamisetas;
+    private readonly TarjetaKpi _kpiCanchas;
+    private readonly TarjetaKpi _kpiBotines;
+    private readonly TarjetaKpi _kpiLesiones;
 
-    private readonly Label _lblCanchas = CrearValor();
+    private readonly Grafico _graficoResultados = new()
+    {
+        Tipo = TipoGrafico.Dona,
+        Titulo = "Resultados (todos los partidos)",
+        FormatoValor = "0"
+    };
 
-    private readonly Label _lblBotines = CrearValor();
+    private readonly Grafico _graficoRendimiento = new()
+    {
+        Tipo = TipoGrafico.Linea,
+        Titulo = "Rendimiento de los últimos partidos",
+        Maximo = 10,
+        TextoVacio = "Califique el rendimiento de sus partidos para ver la evolución"
+    };
 
-    private readonly Label _lblPartidos = CrearValor();
+    private readonly DataGridView _gridUltimos = UiHelper.CrearGrid();
 
-    private readonly Label _lblLesiones = CrearValor();
+    private readonly Label _lblSaludo = new()
+    {
+        AutoSize = true,
+        Font = new Font("Segoe UI Semibold", 15f),
+        Margin = new Padding(16, 12, 16, 0),
+        Tag = RolTema.Texto
+    };
 
-    private readonly Label _lblTotalPartidos = CrearValor();
+    private readonly Label _lblMensaje = new()
+    {
+        AutoSize = true,
+        Font = new Font("Segoe UI", 10f),
+        Margin = new Padding(16, 2, 16, 6),
+        Tag = RolTema.TextoSecundario
+    };
 
     private readonly ToolStripStatusLabel _lblEstado = new("Listo")
     {
@@ -48,33 +86,80 @@ public sealed class MainForm : ThemedForm
 
         Text = "MiFutbolC# — Gestión de fútbol personal";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(860, 560);
-        ClientSize = new Size(1080, 720);
+        MinimumSize = new Size(980, 640);
+        ClientSize = new Size(1240, 800);
         BackColor = Tema.Fondo;
         Font = new Font("Segoe UI", 9f);
+        KeyPreview = true;
 
+        _kpiMes = new TarjetaKpi("Partidos del mes", accion: AbrirPartidos);
+        _kpiTotal = new TarjetaKpi("Partidos totales", () => Grafico.PaletaSeries[3], AbrirEstadisticas);
+        _kpiCamisetas = new TarjetaKpi("Camisetas activas", () => Grafico.PaletaSeries[2], AbrirCamisetas);
+        _kpiCanchas = new TarjetaKpi("Canchas activas", () => Tema.Exito, AbrirCanchas);
+        _kpiBotines = new TarjetaKpi("Botines activos", () => Grafico.PaletaSeries[5], AbrirBotines);
+        _kpiLesiones = new TarjetaKpi("Lesiones activas", () => Tema.Peligro, AbrirLesiones);
+
+        MenuStrip menu = CrearMenu();
+        MainMenuStrip = menu;
+
+        var raiz = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 3,
+            BackColor = Tema.Fondo,
+            Tag = RolTema.Fondo
+        };
+        raiz.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
+        raiz.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        raiz.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        raiz.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        raiz.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        raiz.Controls.Add(menu, 0, 0);
+        raiz.SetColumnSpan(menu, 2);
+        raiz.Controls.Add(CrearBarraLateral(), 0, 1);
+        raiz.Controls.Add(CrearContenido(), 1, 1);
+
+        var status = CrearBarraEstado(out _lblRuta, out _lblUsuario);
+        raiz.Controls.Add(status, 0, 2);
+        raiz.SetColumnSpan(status, 2);
+        Controls.Add(raiz);
+
+        KeyDown += AlPresionarTecla;
+        // Solo se refresca al mostrarse y al volver de cada módulo: los datos no cambian por fuera.
+        Shown += async (_, _) => await ActualizarResumenAsync();
+    }
+
+    public bool CambioUsuarioSolicitado { get; private set; }
+
+    private MenuStrip CrearMenu()
+    {
         var menu = new MenuStrip
         {
             BackColor = Tema.Superficie,
             ForeColor = Tema.Texto,
             Font = new Font("Segoe UI", 9f),
+            Dock = DockStyle.Fill,
             Tag = RolTema.Superficie
         };
 
         var archivo = new ToolStripMenuItem("&Archivo");
-        archivo.DropDownItems.Add("&Abrir carpeta de datos", null, (_, _) => AbrirCarpetaDatos());
+        archivo.DropDownItems.Add("&Copias de seguridad...", null, (_, _) => AbrirCopiasDeSeguridad());
         archivo.DropDownItems.Add("S&incronización...", null, (_, _) => AbrirSincronizacion());
+        archivo.DropDownItems.Add("&Abrir carpeta de datos", null, (_, _) => AbrirCarpetaDatos());
         archivo.DropDownItems.Add(new ToolStripSeparator());
         archivo.DropDownItems.Add("&Salir", null, (_, _) => Close());
 
         var catalogos = new ToolStripMenuItem("&Catálogos");
-        catalogos.DropDownItems.Add("&Camisetas", null, (_, _) => AbrirCamisetas());
-        catalogos.DropDownItems.Add("Ca&nchas", null, (_, _) => AbrirCanchas());
-        catalogos.DropDownItems.Add("&Botines", null, (_, _) => AbrirBotines());
+        catalogos.DropDownItems.Add(Item("&Camisetas", "2", AbrirCamisetas));
+        catalogos.DropDownItems.Add(Item("Ca&nchas", "3", AbrirCanchas));
+        catalogos.DropDownItems.Add(Item("&Botines", "4", AbrirBotines));
 
         var juego = new ToolStripMenuItem("&Juego");
-        juego.DropDownItems.Add("&Partidos", null, (_, _) => AbrirPartidos());
-        juego.DropDownItems.Add("&Lesiones", null, (_, _) => AbrirLesiones());
+        juego.DropDownItems.Add(Item("&Calendario", "1", AbrirCalendario));
+        juego.DropDownItems.Add(Item("&Partidos", "6", AbrirPartidos));
+        juego.DropDownItems.Add(Item("&Lesiones", "7", AbrirLesiones));
+        juego.DropDownItems.Add(Item("&Estadísticas", "8", AbrirEstadisticas));
 
         var ver = new ToolStripMenuItem("&Ver");
         var menuTema = new ToolStripMenuItem("&Tema");
@@ -96,7 +181,11 @@ public sealed class MainForm : ThemedForm
         menuTema.DropDownItems.Add(oscuras);
         ver.DropDownItems.Add(menuTema);
         ver.DropDownItems.Add(new ToolStripSeparator());
-        ver.DropDownItems.Add("&Actualizar resumen", null, async (_, _) => await ActualizarResumenAsync());
+        var actualizar = new ToolStripMenuItem("&Actualizar resumen", null, async (_, _) => await ActualizarResumenAsync())
+        {
+            ShortcutKeyDisplayString = "F5"
+        };
+        ver.DropDownItems.Add(actualizar);
 
         var sesion = new ToolStripMenuItem("&Sesión");
         sesion.DropDownItems.Add("&Editar mi cuenta...", null, (_, _) => AbrirMiCuenta());
@@ -105,181 +194,273 @@ public sealed class MainForm : ThemedForm
         sesion.DropDownItems.Add("Cerrar &sesión", null, (_, _) => CambiarUsuario());
 
         var ayuda = new ToolStripMenuItem("A&yuda");
-        ayuda.DropDownItems.Add("&Acerca de", null, (_, _) => MostrarAcercaDe());
+        ayuda.DropDownItems.Add("&Atajos de teclado", null, (_, _) => MostrarAtajos());
+        ayuda.DropDownItems.Add("A&cerca de", null, (_, _) => MostrarAcercaDe());
 
         menu.Items.AddRange([archivo, catalogos, juego, ver, sesion, ayuda]);
-        MainMenuStrip = menu;
+        return menu;
+    }
 
-        var encabezado = AppBrand.CrearEncabezado(
-            "Camisetas, canchas, botines, partidos y lesiones en un solo lugar.",
-            alto: 96,
-            tamanoLogo: 56,
-            tamanoTitulo: 22f);
+    private static ToolStripMenuItem Item(string texto, string atajo, Action accion)
+        => new(texto, null, (_, _) => accion()) { ShortcutKeyDisplayString = atajo };
 
-        var panelTarjetas = new FlowLayoutPanel
+    private Control CrearBarraLateral()
+    {
+        var panel = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
             AutoScroll = true,
-            Padding = new Padding(20, 18, 20, 10),
+            Padding = new Padding(4, 8, 4, 8),
+            Margin = new Padding(0),
+            BackColor = Tema.Superficie,
+            Tag = RolTema.Superficie
+        };
+
+        var logo = new PictureBox
+        {
+            Image = AppBrand.Logo,
+            SizeMode = PictureBoxSizeMode.Zoom,
+            Size = new Size(200, 64),
+            Margin = new Padding(4, 4, 4, 10),
+            BackColor = Color.Transparent
+        };
+        panel.Controls.Add(logo);
+        panel.Controls.Add(Titulo("MENÚ"));
+        // Mismos números que el menú principal de MiFutbolC y MiFutbolR.
+        panel.Controls.Add(new BotonLateral("1", "Calendario", AbrirCalendario));
+        panel.Controls.Add(new BotonLateral("2", "Camisetas", AbrirCamisetas));
+        panel.Controls.Add(new BotonLateral("3", "Canchas", AbrirCanchas));
+        panel.Controls.Add(new BotonLateral("4", "Botines", AbrirBotines));
+        panel.Controls.Add(new BotonLateral("6", "Partidos", AbrirPartidos));
+        panel.Controls.Add(new BotonLateral("7", "Lesiones", AbrirLesiones));
+        panel.Controls.Add(new BotonLateral("8", "Estadísticas", AbrirEstadisticas));
+        panel.Controls.Add(Titulo("HERRAMIENTAS"));
+        panel.Controls.Add(new BotonLateral("", "Sincronización", AbrirSincronizacion));
+        panel.Controls.Add(new BotonLateral("", "Copias de seguridad", AbrirCopiasDeSeguridad));
+        panel.Controls.Add(new BotonLateral("", "Mi cuenta", AbrirMiCuenta));
+
+        foreach (Control control in panel.Controls)
+        {
+            if (control is BotonLateral boton)
+            {
+                boton.Width = 206;
+            }
+        }
+
+        // Separador vertical entre la barra y el contenido.
+        var contenedor = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0), BackColor = Tema.Borde, Padding = new Padding(0, 0, 1, 0), Tag = RolTema.Borde };
+        contenedor.Controls.Add(panel);
+        return contenedor;
+    }
+
+    private static Label Titulo(string texto) => new()
+    {
+        Text = texto,
+        AutoSize = true,
+        Font = new Font("Segoe UI Semibold", 8f),
+        Margin = new Padding(16, 12, 4, 4),
+        Tag = RolTema.TextoSecundario
+    };
+
+    private Control CrearContenido()
+    {
+        var tarjetas = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            Padding = new Padding(8, 4, 8, 0),
             BackColor = Tema.Fondo,
-            WrapContents = true,
             Tag = RolTema.Fondo
         };
-        panelTarjetas.Controls.Add(CrearTarjeta("Camisetas activas", _lblCamisetas, AbrirCamisetas));
-        panelTarjetas.Controls.Add(CrearTarjeta("Canchas activas", _lblCanchas, AbrirCanchas));
-        panelTarjetas.Controls.Add(CrearTarjeta("Botines activos", _lblBotines, AbrirBotines));
-        panelTarjetas.Controls.Add(CrearTarjeta("Partidos del mes", _lblPartidos, AbrirPartidos));
-        panelTarjetas.Controls.Add(CrearTarjeta("Lesiones activas", _lblLesiones, AbrirLesiones));
-        panelTarjetas.Controls.Add(CrearTarjeta("Partidos totales", _lblTotalPartidos, AbrirPartidos));
+        foreach (TarjetaKpi kpi in new[] { _kpiMes, _kpiTotal, _kpiCamisetas, _kpiCanchas, _kpiBotines, _kpiLesiones })
+        {
+            kpi.Width = 150;
+            tarjetas.Controls.Add(kpi);
+        }
 
-        var panelAcciones = new Panel
+        var acciones = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill,
-            Height = 58,
-            BackColor = Tema.Superficie,
-            Padding = new Padding(20, 10, 20, 10),
-            Tag = RolTema.Superficie
-        };
-        var flujoAcciones = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            WrapContents = false,
-            BackColor = Tema.Superficie,
-            Tag = RolTema.Superficie
+            AutoSize = true,
+            WrapContents = true,
+            Margin = new Padding(12, 0, 12, 0),
+            BackColor = Tema.Fondo,
+            Tag = RolTema.Fondo
         };
         var btnPartido = UiHelper.Boton("Registrar partido", primario: true);
         btnPartido.Click += (_, _) => AbrirPartidos();
         var btnLesion = UiHelper.Boton("Registrar lesión");
         btnLesion.Click += (_, _) => AbrirLesiones();
-        var btnCamiseta = UiHelper.Boton("Nueva camiseta");
-        btnCamiseta.Click += (_, _) => AbrirCamisetas();
-        var btnCancha = UiHelper.Boton("Nueva cancha");
-        btnCancha.Click += (_, _) => AbrirCanchas();
-        flujoAcciones.Controls.AddRange([btnPartido, btnLesion, btnCamiseta, btnCancha]);
-        panelAcciones.Controls.Add(flujoAcciones);
+        var btnCalendario = UiHelper.Boton("Ver calendario");
+        btnCalendario.Click += (_, _) => AbrirCalendario();
+        var btnEstadisticas = UiHelper.Boton("Ver estadísticas");
+        btnEstadisticas.Click += (_, _) => AbrirEstadisticas();
+        acciones.Controls.AddRange([btnPartido, btnLesion, btnCalendario, btnEstadisticas]);
 
-        var inferior = new TableLayoutPanel
+        var cabecera = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            BackColor = Tema.Fondo,
+            Tag = RolTema.Fondo
+        };
+        cabecera.Controls.AddRange([_lblSaludo, _lblMensaje, acciones]);
+
+        var graficos = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            Padding = new Padding(8, 0, 8, 0),
+            BackColor = Tema.Fondo,
+            Tag = RolTema.Fondo
+        };
+        graficos.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
+        graficos.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
+        _graficoResultados.Dock = DockStyle.Fill;
+        _graficoResultados.Margin = new Padding(8);
+        _graficoRendimiento.Dock = DockStyle.Fill;
+        _graficoRendimiento.Margin = new Padding(8);
+        graficos.Controls.Add(_graficoResultados, 0, 0);
+        graficos.Controls.Add(_graficoRendimiento, 1, 0);
+
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.FechaTexto), "Fecha", 95);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.TipoTexto), "Tipo", 75);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Cancha), "Cancha", 120);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Rival), "Rival", 110);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Goles), "Goles", 45);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Asistencias), "Asist.", 45);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.ResultadoTexto), "Resultado", 80);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Rendimiento), "Rend.", 45);
+        _gridUltimos.VirtualMode = false;
+        _gridUltimos.AccessibleName = "Últimos partidos";
+        _gridUltimos.CellDoubleClick += async (_, e) =>
+        {
+            if (e.RowIndex >= 0 && _gridUltimos.Rows[e.RowIndex].DataBoundItem is PartidoListItem p)
+            {
+                await EditarPartidoAsync(p.Id);
+            }
+        };
+        _gridUltimos.CellFormatting += ColorearResultado;
+
+        var bloqueUltimos = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
             RowCount = 2,
+            Margin = new Padding(16, 8, 16, 12),
+            BackColor = Tema.Superficie,
+            Tag = RolTema.Superficie
+        };
+        bloqueUltimos.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        bloqueUltimos.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var lblUltimos = new Label
+        {
+            Text = "Últimos partidos  ·  doble clic para editar",
             AutoSize = true,
+            Font = new Font("Segoe UI Semibold", 10f),
+            Margin = new Padding(10, 10, 10, 6),
+            Tag = RolTema.Texto
+        };
+        bloqueUltimos.Controls.Add(lblUltimos, 0, 0);
+        bloqueUltimos.Controls.Add(_gridUltimos, 0, 1);
+
+        var tabla = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 4,
+            Margin = new Padding(0),
             BackColor = Tema.Fondo,
             Tag = RolTema.Fondo
         };
-        inferior.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        inferior.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        inferior.Controls.Add(panelAcciones, 0, 0);
+        tabla.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tabla.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 52));
+        tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 48));
+        tabla.Controls.Add(cabecera, 0, 0);
+        tabla.Controls.Add(tarjetas, 0, 1);
+        tabla.Controls.Add(graficos, 0, 2);
+        tabla.Controls.Add(bloqueUltimos, 0, 3);
+        return tabla;
+    }
 
+    private void ColorearResultado(object? sender, DataGridViewCellFormattingEventArgs e)
+    {
+        if (e.RowIndex < 0 || _gridUltimos.Columns[e.ColumnIndex].DataPropertyName != nameof(PartidoListItem.ResultadoTexto)
+            || _gridUltimos.Rows[e.RowIndex].DataBoundItem is not PartidoListItem p)
+        {
+            return;
+        }
+
+        e.CellStyle!.ForeColor = p.Resultado switch
+        {
+            Domain.Enums.ResultadoPartido.Victoria => Tema.Exito,
+            Domain.Enums.ResultadoPartido.Derrota => Tema.Peligro,
+            _ => Tema.TextoSecundario
+        };
+    }
+
+    private StatusStrip CrearBarraEstado(out ToolStripStatusLabel ruta, out ToolStripStatusLabel usuario)
+    {
         var status = new StatusStrip
         {
             BackColor = Tema.Superficie,
             ForeColor = Tema.Texto,
             SizingGrip = false,
+            Dock = DockStyle.Fill,
             Tag = RolTema.Superficie
         };
         _lblEstado.Spring = true;
         _lblEstado.TextAlign = ContentAlignment.MiddleLeft;
-        _lblRuta = new ToolStripStatusLabel($"BD propia: {Path.GetFileName(_servicios.Database.DatabasePath)}")
+        ruta = new ToolStripStatusLabel($"BD propia: {Path.GetFileName(_servicios.Database.DatabasePath)}")
         {
-            ForeColor = Color.DimGray,
             Tag = RolTema.TextoSecundario,
             ToolTipText = _servicios.Database.DatabasePath
         };
-        _lblUsuario = new ToolStripStatusLabel($"Usuario: {_servicios.Sesion.NombreMostrar}")
+        usuario = new ToolStripStatusLabel($"Usuario: {_servicios.Sesion.NombreMostrar}")
         {
-            ForeColor = Color.DimGray,
             Tag = RolTema.TextoSecundario
         };
         status.Items.Add(_lblEstado);
-        status.Items.Add(_lblRuta);
+        status.Items.Add(ruta);
         status.Items.Add(new ToolStripStatusLabel("   ") { Tag = RolTema.TextoSecundario });
-        status.Items.Add(_lblUsuario);
-        inferior.Controls.Add(status, 0, 1);
-
-        var raiz = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            RowCount = 4,
-            BackColor = Tema.Fondo,
-            Tag = RolTema.Fondo
-        };
-        raiz.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        raiz.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        raiz.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        raiz.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        raiz.Controls.Add(menu, 0, 0);
-        raiz.Controls.Add(encabezado, 0, 1);
-        raiz.Controls.Add(panelTarjetas, 0, 2);
-        raiz.Controls.Add(inferior, 0, 3);
-        Controls.Add(raiz);
-
-        Shown += async (_, _) => await ActualizarResumenAsync();
-        Activated += async (_, _) => await ActualizarResumenAsync();
+        status.Items.Add(usuario);
+        return status;
     }
 
-    public bool CambioUsuarioSolicitado { get; private set; }
-
-    private static Label CrearValor() => new()
+    private async void AlPresionarTecla(object? sender, KeyEventArgs e)
     {
-        Text = "—",
-        AutoSize = true,
-        Font = new Font("Segoe UI Semibold", 26f),
-        ForeColor = Tema.Acento,
-        Margin = new Padding(0),
-        Tag = RolTema.Acento
-    };
+        if (e.Control || e.Alt || ActiveControl is TextBoxBase)
+        {
+            return;
+        }
 
-    private Control CrearTarjeta(string titulo, Label valor, Action accion)
-    {
-        var tarjeta = new Panel
+        Action? accion = e.KeyCode switch
         {
-            Width = 215,
-            Height = 112,
-            BackColor = Tema.Superficie,
-            Margin = new Padding(8),
-            Cursor = Cursors.Hand,
-            Padding = new Padding(16, 12, 16, 10),
-            Tag = RolTema.Superficie
-        };
-        tarjeta.Paint += (_, e) =>
-        {
-            e.Graphics.DrawRectangle(Tema.Lapiz(Tema.Borde), 0, 0, tarjeta.Width - 1, tarjeta.Height - 1);
+            Keys.D1 or Keys.NumPad1 => AbrirCalendario,
+            Keys.D2 or Keys.NumPad2 => AbrirCamisetas,
+            Keys.D3 or Keys.NumPad3 => AbrirCanchas,
+            Keys.D4 or Keys.NumPad4 => AbrirBotines,
+            Keys.D6 or Keys.NumPad6 => AbrirPartidos,
+            Keys.D7 or Keys.NumPad7 => AbrirLesiones,
+            Keys.D8 or Keys.NumPad8 => AbrirEstadisticas,
+            _ => null
         };
 
-        var lblTitulo = new Label
+        if (accion is not null)
         {
-            Text = titulo,
-            AutoSize = true,
-            Location = new Point(16, 14),
-            ForeColor = Color.DimGray,
-            Font = new Font("Segoe UI Semibold", 9f),
-            Tag = RolTema.TextoSecundario
-        };
-        valor.Location = new Point(14, 36);
-
-        var lblAbrir = new Label
+            e.Handled = e.SuppressKeyPress = true;
+            accion();
+        }
+        else if (e.KeyCode == Keys.F5)
         {
-            Text = "Abrir →",
-            AutoSize = true,
-            Location = new Point(16, 84),
-            ForeColor = Tema.Acento,
-            Font = new Font("Segoe UI", 8.5f),
-            Tag = RolTema.Acento
-        };
-
-        tarjeta.Controls.Add(lblTitulo);
-        tarjeta.Controls.Add(valor);
-        tarjeta.Controls.Add(lblAbrir);
-
-        EventHandler abrir = (_, _) => accion();
-        tarjeta.Click += abrir;
-        lblTitulo.Click += abrir;
-        valor.Click += abrir;
-        lblAbrir.Click += abrir;
-
-        return tarjeta;
+            e.Handled = true;
+            await ActualizarResumenAsync();
+        }
     }
 
     private async Task CambiarTemaAsync(int indice)
@@ -318,49 +499,31 @@ public sealed class MainForm : ThemedForm
         _actualizando = true;
         try
         {
-            var camisetasTask = AsyncBackground.EjecutarAsync(() => _servicios.Camisetas.ContarActivasAsync());
-            var canchasTask = AsyncBackground.EjecutarAsync(() => _servicios.Canchas.ContarActivasAsync());
-            var botinesTask = AsyncBackground.EjecutarAsync(() => _servicios.Botines.ContarActivosAsync());
-            var partidosMesTask = AsyncBackground.EjecutarAsync(() => _servicios.Partidos.ContarDelMesAsync(DateTime.Today));
-            var lesionesTask = AsyncBackground.EjecutarAsync(() => _servicios.Lesiones.ContarActivasAsync());
-            var totalPartidosTask = AsyncBackground.EjecutarAsync(() => _servicios.Partidos.ContarTodosAsync());
-
-            await Task.WhenAll(
-                camisetasTask,
-                canchasTask,
-                botinesTask,
-                partidosMesTask,
-                lesionesTask,
-                totalPartidosTask);
-
+            DateTime hoy = DateTime.Today;
+            var panelTask = AsyncBackground.EjecutarAsync(() => _servicios.Estadisticas.ObtenerPanelAsync(hoy));
+            var partidosTask = AsyncBackground.EjecutarAsync(() => _servicios.Estadisticas.ObtenerPartidosAsync());
+            await Task.WhenAll(panelTask, partidosTask);
             if (IsDisposed)
             {
                 return;
             }
 
-            var stats = new DashboardStats
+            DashboardStats panel = await panelTask;
+            List<PartidoListItem> partidos = await partidosTask;
+            ResumenEstadisticas resumen = await AsyncBackground.EjecutarAsync(
+                () => Task.FromResult(EstadisticasPartidos.Calcular(partidos, hoy)));
+            if (IsDisposed)
             {
-                CamisetasActivas = await camisetasTask,
-                CanchasActivas = await canchasTask,
-                BotinesActivos = await botinesTask,
-                PartidosDelMes = await partidosMesTask,
-                LesionesActivas = await lesionesTask,
-                PartidosTotales = await totalPartidosTask
-            };
+                return;
+            }
 
-            _lblCamisetas.Text = stats.CamisetasActivas.ToString();
-            _lblCanchas.Text = stats.CanchasActivas.ToString();
-            _lblBotines.Text = stats.BotinesActivos.ToString();
-            _lblPartidos.Text = stats.PartidosDelMes.ToString();
-            _lblLesiones.Text = stats.LesionesActivas.ToString();
-            _lblTotalPartidos.Text = stats.PartidosTotales.ToString();
-            _lblUsuario.Text = $"Usuario: {_servicios.Sesion.NombreMostrar}";
+            MostrarPanel(panel, resumen, partidos);
             _lblEstado.Text = $"Actualizado {DateTime.Now:HH:mm}";
         }
         catch (Exception ex)
         {
             _lblEstado.Text = "No se pudo actualizar el resumen.";
-            Infrastructure.Log.Error(ex, "actualizar el resumen");
+            Log.Error(ex, "actualizar el resumen");
         }
         finally
         {
@@ -368,47 +531,72 @@ public sealed class MainForm : ThemedForm
         }
     }
 
-    private async void AbrirCamisetas()
+    private void MostrarPanel(DashboardStats panel, ResumenEstadisticas resumen, List<PartidoListItem> partidos)
     {
-        using var form = new CamisetaListForm(_servicios);
+        string nombre = _servicios.Sesion.NombreMostrar;
+        _lblSaludo.Text = $"{Saludo(DateTime.Now)}, {nombre}";
+        _lblMensaje.Text = panel.PartidosTotales > 0
+            ? resumen.Mensaje
+            : panel.CanchasActivas == 0 || panel.CamisetasActivas == 0
+                ? "Primeros pasos: cree una cancha (3) y una camiseta (2); después registre su primer partido (6)."
+                : "Todo listo: registre su primer partido con «Registrar partido» o la tecla 6.";
+        _lblUsuario.Text = $"Usuario: {nombre}";
+
+        _kpiMes.Mostrar(panel.PartidosDelMes.ToString(), $"{panel.GolesDelMes} goles · {panel.AsistenciasDelMes} asist.");
+        _kpiTotal.Mostrar(panel.PartidosTotales.ToString(),
+            resumen.ConResultado == 0 ? "Ver estadísticas →" : $"{resumen.PorcentajeVictorias:0}% de victorias");
+        _kpiCamisetas.Mostrar(panel.CamisetasActivas.ToString());
+        _kpiCanchas.Mostrar(panel.CanchasActivas.ToString());
+        _kpiBotines.Mostrar(panel.BotinesActivos.ToString());
+        _kpiLesiones.Mostrar(panel.LesionesActivas.ToString(), panel.LesionesActivas == 0 ? "¡Sin lesiones activas!" : "");
+
+        _graficoResultados.ColoresCategoria = [Tema.Exito, Grafico.PaletaSeries[2], Tema.Peligro, Tema.TextoSecundario];
+        _graficoResultados.Establecer(
+            ["Victorias", "Empates", "Derrotas", "Sin resultado"],
+            new SerieGrafico("Partidos", [resumen.Victorias, resumen.Empates, resumen.Derrotas, resumen.SinResultado]));
+
+        var calificados = resumen.Ultimos.Where(p => p.Rendimiento > 0).ToList();
+        _graficoRendimiento.Establecer(
+            calificados.Select(p => p.Fecha.ToString("dd/MM")).ToList(),
+            new SerieGrafico("Rendimiento", calificados.Select(p => (double)p.Rendimiento).ToList()));
+
+        _gridUltimos.DataSource = partidos.Take(UltimosPartidos).ToList();
+    }
+
+    private static string Saludo(DateTime ahora) => ahora.Hour switch
+    {
+        < 6 => "Buenas noches",
+        < 13 => "Buen día",
+        < 20 => "Buenas tardes",
+        _ => "Buenas noches"
+    };
+
+    private async Task AbrirAsync(Func<Form> crear)
+    {
+        using Form form = crear();
         form.ShowDialog(this);
         await ActualizarResumenAsync();
     }
 
-    private async void AbrirCanchas()
-    {
-        using var form = new CanchaListForm(_servicios);
-        form.ShowDialog(this);
-        await ActualizarResumenAsync();
-    }
+    private async void AbrirCalendario() => await AbrirAsync(() => new CalendarioForm(_servicios));
 
-    private async void AbrirBotines()
-    {
-        using var form = new BotinListForm(_servicios);
-        form.ShowDialog(this);
-        await ActualizarResumenAsync();
-    }
+    private async void AbrirCamisetas() => await AbrirAsync(() => new CamisetaListForm(_servicios));
 
-    private async void AbrirPartidos()
-    {
-        using var form = new PartidoListForm(_servicios);
-        form.ShowDialog(this);
-        await ActualizarResumenAsync();
-    }
+    private async void AbrirCanchas() => await AbrirAsync(() => new CanchaListForm(_servicios));
 
-    private async void AbrirLesiones()
-    {
-        using var form = new LesionListForm(_servicios);
-        form.ShowDialog(this);
-        await ActualizarResumenAsync();
-    }
+    private async void AbrirBotines() => await AbrirAsync(() => new BotinListForm(_servicios));
 
-    private async void AbrirSincronizacion()
-    {
-        using var form = new SyncForm(_servicios);
-        form.ShowDialog(this);
-        await ActualizarResumenAsync();
-    }
+    private async void AbrirPartidos() => await AbrirAsync(() => new PartidoListForm(_servicios));
+
+    private async void AbrirLesiones() => await AbrirAsync(() => new LesionListForm(_servicios));
+
+    private async void AbrirEstadisticas() => await AbrirAsync(() => new EstadisticasForm(_servicios));
+
+    private async void AbrirSincronizacion() => await AbrirAsync(() => new SyncForm(_servicios));
+
+    private async void AbrirCopiasDeSeguridad() => await AbrirAsync(() => new BackupForm(_servicios));
+
+    private async Task EditarPartidoAsync(long id) => await AbrirAsync(() => new PartidoEditForm(_servicios, id));
 
     private void AbrirMiCuenta()
     {
@@ -422,6 +610,7 @@ public sealed class MainForm : ThemedForm
         if (editor.ShowDialog(this) == DialogResult.OK)
         {
             _lblUsuario.Text = $"Usuario: {_servicios.Sesion.NombreMostrar}";
+            _lblSaludo.Text = $"{Saludo(DateTime.Now)}, {_servicios.Sesion.NombreMostrar}";
             UiHelper.Informar(this, "Cuenta actualizada correctamente.");
         }
     }
@@ -451,11 +640,22 @@ public sealed class MainForm : ThemedForm
         }
     }
 
+    private void MostrarAtajos()
+    {
+        UiHelper.Informar(this,
+            "Como en el menú de MiFutbolC, cada módulo tiene su número:\n\n" +
+            "1  Calendario\n2  Camisetas\n3  Canchas\n4  Botines\n" +
+            "6  Partidos\n7  Lesiones\n8  Estadísticas\n\n" +
+            "F5  Actualizar el panel\nEsc  Cerrar la ventana de un módulo",
+            "Atajos de teclado");
+    }
+
     private void MostrarAcercaDe()
     {
         UiHelper.Informar(this,
             $"{AppBrand.Nombre}\n\n" +
-            "Gestión de camisetas, canchas, botines, partidos y lesiones.\n" +
+            "Gestión de camisetas, canchas, botines, partidos, lesiones,\n" +
+            "calendario, estadísticas, copias de seguridad y sincronización.\n" +
             "Datos locales en SQLite, en una base independiente de MiFutbolC.\n\n" +
             $"Usuario: {_servicios.Sesion.NombreMostrar}\n" +
             $"Base de datos:\n{_servicios.Database.DatabasePath}",

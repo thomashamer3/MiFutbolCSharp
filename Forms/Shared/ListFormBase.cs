@@ -162,6 +162,19 @@ public abstract class ListFormBase : ThemedForm
                 e.Handled = true;
                 await CrearAsync();
             }
+            else if (e.KeyCode == Keys.Escape && !e.Control)
+            {
+                // Esc primero limpia la búsqueda; con la búsqueda vacía vuelve al menú, como en MiFutbolC.
+                e.Handled = e.SuppressKeyPress = true;
+                if (TxtBuscar.Focused && TxtBuscar.TextLength > 0)
+                {
+                    TxtBuscar.Clear();
+                }
+                else
+                {
+                    Close();
+                }
+            }
         };
 
         Resize += (_, _) =>
