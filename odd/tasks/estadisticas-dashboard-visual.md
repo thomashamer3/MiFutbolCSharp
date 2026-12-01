@@ -77,5 +77,5 @@ Extra: `033d4c4` excluye `.claude/` (worktrees de agentes) del build y del repo.
 
 ## Pendiente / siguiente paso
 
-- Push y PR: decisión del usuario (≈2300 líneas; conviene `feature-branch-chain` o `stacked-to-main`).
+- Push y PR: decisión del usuario (≈3900 líneas cambiadas con pruebas y documentación, 30 archivos; conviene `feature-branch-chain` o `stacked-to-main`).
 - Fuera de alcance, para próximas features: equipos, torneos/temporadas, estadísticas por lesión, bienestar, finanzas, recordatorios, exportación avanzada.
