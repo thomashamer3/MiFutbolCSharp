@@ -106,6 +106,8 @@ public sealed class DashboardStats
     public int PartidosDelMes { get; init; }
     public int LesionesActivas { get; init; }
     public int PartidosTotales { get; init; }
+    public int GolesDelMes { get; init; }
+    public int AsistenciasDelMes { get; init; }
 }
 
 public sealed class OpcionDestino

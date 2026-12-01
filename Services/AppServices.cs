@@ -28,6 +28,7 @@ public sealed class AppServices
         Settings = new SettingsService(settingsRepo);
         Sesion = new SesionActual();
         Sync = new SyncService(database);
+        Estadisticas = new EstadisticasService(new EstadisticasRepository(database), partidoRepo);
     }
 
     public AppPaths Paths { get; }
@@ -41,4 +42,5 @@ public sealed class AppServices
     public SettingsService Settings { get; }
     public SesionActual Sesion { get; }
     public SyncService Sync { get; }
+    public EstadisticasService Estadisticas { get; }
 }

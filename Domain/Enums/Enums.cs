@@ -198,11 +198,18 @@ public sealed record EnumOption<T>(T Valor, string Texto) where T : struct, Enum
 
 public static class EnumHelper
 {
-    public static string Descripcion<T>(this T value) where T : struct, Enum
+    // Las grillas piden la descripción en cada repintado: se cachea para no usar reflexión por celda.
+    private static class CacheDescripcion<T> where T : struct, Enum
     {
-        var member = typeof(T).GetMember(value.ToString()).FirstOrDefault();
-        return member?.GetCustomAttribute<DescriptionAttribute>()?.Description ?? value.ToString();
+        public static readonly System.Collections.Concurrent.ConcurrentDictionary<T, string> Valores = new();
     }
+
+    public static string Descripcion<T>(this T value) where T : struct, Enum
+        => CacheDescripcion<T>.Valores.GetOrAdd(value, static v =>
+        {
+            var member = typeof(T).GetMember(v.ToString()).FirstOrDefault();
+            return member?.GetCustomAttribute<DescriptionAttribute>()?.Description ?? v.ToString();
+        });
 
     public static IReadOnlyList<EnumOption<T>> Opciones<T>() where T : struct, Enum
         => Enum.GetValues<T>()
