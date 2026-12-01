@@ -10,8 +10,10 @@ using MiFutbolC.Forms.Canchas;
 using MiFutbolC.Forms.Estadisticas;
 using MiFutbolC.Forms.Finanzas;
 using MiFutbolC.Forms.Lesiones;
+using MiFutbolC.Forms.Logros;
 using MiFutbolC.Forms.Partidos;
 using MiFutbolC.Forms.Recordatorios;
+using MiFutbolC.Forms.Records;
 using MiFutbolC.Forms.Shared;
 using MiFutbolC.Forms.Sync;
 using MiFutbolC.Forms.Tutorial;
@@ -148,8 +150,10 @@ public sealed class MainForm : ThemedForm
             [6] = ("Partidos", AbrirPartidos),
             [7] = ("Lesiones", AbrirLesiones),
             [8] = ("Estadísticas", AbrirEstadisticas),
+            [9] = ("Logros", AbrirLogros),
             [10] = ("Financiamiento", AbrirFinanzas),
             [16] = ("Recordatorios", AbrirRecordatorios),
+            [18] = ("Récords y rankings", AbrirRecords),
             [21] = ("Tutorial", AbrirTutorial),
             [24] = ("Ajustes", AbrirAjustes)
         };
@@ -195,8 +199,10 @@ public sealed class MainForm : ThemedForm
         juego.DropDownItems.Add(Item("&Partidos", "6", AbrirPartidos));
         juego.DropDownItems.Add(Item("&Lesiones", "7", AbrirLesiones));
         juego.DropDownItems.Add(Item("&Estadísticas", "8", AbrirEstadisticas));
+        juego.DropDownItems.Add(Item("Lo&gros", "9", AbrirLogros));
         juego.DropDownItems.Add(Item("&Financiamiento", "10", AbrirFinanzas));
         juego.DropDownItems.Add(Item("&Recordatorios", "16", AbrirRecordatorios));
+        juego.DropDownItems.Add(Item("Ré&cords y rankings", "18", AbrirRecords));
 
         var ver = new ToolStripMenuItem("&Ver");
         var menuTema = new ToolStripMenuItem("&Tema");
@@ -261,8 +267,8 @@ public sealed class MainForm : ThemedForm
         {
             Image = AppBrand.Logo,
             SizeMode = PictureBoxSizeMode.Zoom,
-            Size = new Size(200, 64),
-            Margin = new Padding(4, 4, 4, 10),
+            Size = new Size(190, 52),
+            Margin = new Padding(4, 2, 4, 6),
             BackColor = Color.Transparent
         };
         panel.Controls.Add(logo);
@@ -275,8 +281,10 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(new BotonLateral("6", "Partidos", AbrirPartidos));
         panel.Controls.Add(new BotonLateral("7", "Lesiones", AbrirLesiones));
         panel.Controls.Add(new BotonLateral("8", "Estadísticas", AbrirEstadisticas));
+        panel.Controls.Add(new BotonLateral("9", "Logros", AbrirLogros));
         panel.Controls.Add(new BotonLateral("10", "Financiamiento", AbrirFinanzas));
         panel.Controls.Add(new BotonLateral("16", "Recordatorios", AbrirRecordatorios));
+        panel.Controls.Add(new BotonLateral("18", "Récords y rankings", AbrirRecords));
         panel.Controls.Add(Titulo("HERRAMIENTAS"));
         panel.Controls.Add(new BotonLateral("", "Sincronización", AbrirSincronizacion));
         panel.Controls.Add(new BotonLateral("", "Copias de seguridad", AbrirCopiasDeSeguridad));
@@ -288,7 +296,8 @@ public sealed class MainForm : ThemedForm
         {
             if (control is BotonLateral boton)
             {
-                boton.Width = 206;
+                // Deja sitio a la barra vertical en ventanas bajas sin crear una horizontal.
+                boton.Width = 190;
             }
         }
 
@@ -746,6 +755,10 @@ public sealed class MainForm : ThemedForm
     private async void AbrirSincronizacion() => await AbrirAsync(() => new SyncForm(_servicios));
 
     private async void AbrirCopiasDeSeguridad() => await AbrirAsync(() => new BackupForm(_servicios));
+
+    private async void AbrirLogros() => await AbrirAsync(() => new LogrosForm(_servicios));
+
+    private async void AbrirRecords() => await AbrirAsync(() => new RecordsForm(_servicios));
 
     private async void AbrirFinanzas() => await AbrirAsync(() => new FinanzasForm(_servicios));
 

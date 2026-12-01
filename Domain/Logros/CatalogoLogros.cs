@@ -27,8 +27,11 @@ public sealed record LogroCalculado(DefinicionLogro Definicion, double Progreso,
 {
     public double Fraccion => Definicion.Objetivo <= 0 ? 1 : Math.Clamp(Progreso / Definicion.Objetivo, 0, 1);
 
+    // Completado se muestra como meta/meta ("58/1" confundía); el valor real queda en ValorTexto.
     public string ProgresoTexto
-        => $"{Progreso.ToString(Definicion.Formato)}/{Definicion.Objetivo.ToString(Definicion.Formato)}";
+        => $"{Math.Min(Progreso, Definicion.Objetivo).ToString(Definicion.Formato)}/{Definicion.Objetivo.ToString(Definicion.Formato)}";
+
+    public string ValorTexto => Progreso.ToString(Definicion.Formato);
 }
 
 /// <summary>

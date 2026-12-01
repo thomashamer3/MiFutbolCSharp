@@ -43,7 +43,7 @@ internal sealed class InsigniaLogro : Control
             if (value is not null)
             {
                 AccessibleName = $"{value.Definicion.Nombre}: {EstadoTexto(value.Estado)}";
-                AccessibleDescription = $"{value.Definicion.Descripcion}. Progreso {value.ProgresoTexto}.";
+                AccessibleDescription = $"{value.Definicion.Descripcion}. Progreso {value.ProgresoTexto} (valor actual {value.ValorTexto}).";
             }
             Invalidate();
         }

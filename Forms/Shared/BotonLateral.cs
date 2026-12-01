@@ -25,7 +25,7 @@ public sealed class BotonLateral : Control
         _accion = accion;
         Text = texto;
         Font = new Font("Segoe UI", 9.5f);
-        Height = 38;
+        Height = 33;
         Margin = new Padding(0, 1, 0, 1);
         Cursor = Cursors.Hand;
         TabStop = true;
