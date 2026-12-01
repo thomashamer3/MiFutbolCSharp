@@ -8,7 +8,9 @@ seguridad.
 ## Menú principal
 
 El panel principal tiene un menú lateral con los mismos números que el menú de
-MiFutbolC. Basta con pulsar la tecla:
+MiFutbolC y MiFutbolR. Basta con teclear el número; los de dos cifras se teclean
+seguidos (si el número puede seguir, por ejemplo 1 → 10, 16 o 18, la aplicación
+espera un momento o Enter; Esc cancela):
 
 | Tecla | Módulo |
 |---|---|
@@ -19,13 +21,40 @@ MiFutbolC. Basta con pulsar la tecla:
 | 6 | Partidos |
 | 7 | Lesiones |
 | 8 | Estadísticas |
+| 9 | Logros |
+| 10 | Financiamiento |
+| 16 | Recordatorios |
+| 18 | Récords y rankings |
+| 21 | Tutorial |
+| 24 | Ajustes |
 
 `F5` actualiza el panel y `Esc` cierra la ventana de un módulo (en los listados,
 primero limpia la búsqueda). El panel muestra indicadores clicables, la dona de
 resultados, la evolución del rendimiento, los últimos partidos (doble clic para
-editar) y, con la base vacía, los primeros pasos.
+editar), los recordatorios pendientes y, con la base vacía, los primeros pasos.
 
 ## Novedades de esta versión
+
+- **Logros (tecla 9):** 148 logros portados de `logros.c` (goles, asistencias,
+  victorias, rachas, hat-tricks, promedios, rendimiento y ánimo) con insignias
+  dibujadas, anillo y barra de progreso, filtros por estado, camiseta y texto.
+  Se corrigieron fallas de C: los logros "en N partidos" cuentan partidos y se
+  quitaron los de primer/segundo tiempo, que eran simulados.
+- **Financiamiento (tecla 10):** ingresos y gastos por categoría, resumen con
+  dona y barras mensuales, ítems de equipamiento, balance de gastos y
+  presupuesto mensual con alertas al 75 %, 90 % y al pasar el límite. El precio
+  de los partidos se suma solo como "Canchas (partidos)": no hace falta cargarlo
+  dos veces. Montos en centavos.
+- **Recordatorios (tecla 16):** con temática, hora opcional y periodicidad
+  (una vez, diario, semanal, mensual, con fecha de fin). Al iniciar, los
+  recurrentes avanzan a su próxima fecha. La pestaña *Agenda* mezcla
+  recordatorios y partidos en Próximos y Pasados.
+- **Récords y rankings (tecla 18):** 13 récords (más goles, asistencias, mejor y
+  peor rendimiento, combinaciones cancha + camiseta, temporadas, rachas) y
+  rankings con gráficos y el top 5 de partidos.
+- **Tutorial (tecla 21):** 7 pasos navegables, como `tutorial.c`.
+- **Ajustes (tecla 24):** vista previa de las 8 paletas y *Exportar todo* a un
+  JSON con todas las tablas de datos (sin cuentas ni contraseñas).
 
 - **Estadísticas (tecla 8):** resumen con indicadores, dona de resultados y
   evolución del rendimiento; goles, asistencias y partidos por mes (últimos 12
@@ -120,6 +149,10 @@ Puede cambiar la carpeta raíz con la variable de entorno
   vez que la ventana tomaba foco).
 - Las estadísticas leen los partidos una vez y calculan en memoria; cambiar el
   año no vuelve a consultar la base.
+- Medido en Release, fuera del hilo de interfaz: con 20 000 partidos la lista
+  completa tarda 134 ms, la búsqueda 93 ms, el panel 0,2 ms y el cálculo de
+  estadísticas 38 ms (con 1 000 partidos: 6,7 ms, 10 ms, 0,3 ms y 3,9 ms), así
+  que por ahora no hace falta paginar.
 - Las descripciones de los enums se cachean: las grillas ya no usan reflexión
   en cada celda pintada.
 - Gráficos, tarjetas y calendario se dibujan con GDI+ propio, con doble búfer y
