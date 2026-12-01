@@ -29,6 +29,7 @@ public sealed class AppServices
         Sesion = new SesionActual();
         Sync = new SyncService(database);
         Estadisticas = new EstadisticasService(new EstadisticasRepository(database), partidoRepo);
+        Backups = new BackupService(paths, database);
     }
 
     public AppPaths Paths { get; }
@@ -43,4 +44,5 @@ public sealed class AppServices
     public SesionActual Sesion { get; }
     public SyncService Sync { get; }
     public EstadisticasService Estadisticas { get; }
+    public BackupService Backups { get; }
 }

@@ -71,6 +71,17 @@ internal static class Program
                         await inicializador.InitializeAsync();
 
                         var svc = new AppServices(paths, database);
+                        progreso.Report("Creando copia de seguridad...");
+                        try
+                        {
+                            await svc.Backups.CrearBackupDeInicioAsync();
+                        }
+                        catch (Exception ex)
+                        {
+                            // Un backup fallido no debe impedir el arranque.
+                            Log.Error(ex, "crear la copia de seguridad de inicio");
+                        }
+
                         progreso.Report("Cargando preferencias...");
 
                         int tema = 0;
