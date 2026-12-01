@@ -1,3 +1,4 @@
+using MiFutbolC.Domain.Entities;
 using MiFutbolC.Domain.Estadisticas;
 using MiFutbolC.Domain.ViewModels;
 using MiFutbolC.Forms.Ajustes;
@@ -9,6 +10,7 @@ using MiFutbolC.Forms.Canchas;
 using MiFutbolC.Forms.Estadisticas;
 using MiFutbolC.Forms.Lesiones;
 using MiFutbolC.Forms.Partidos;
+using MiFutbolC.Forms.Recordatorios;
 using MiFutbolC.Forms.Shared;
 using MiFutbolC.Forms.Sync;
 using MiFutbolC.Forms.Tutorial;
@@ -52,6 +54,8 @@ public sealed class MainForm : ThemedForm
     };
 
     private readonly DataGridView _gridUltimos = UiHelper.CrearGrid();
+
+    private readonly DataGridView _gridRecordatorios = UiHelper.CrearGrid();
 
     private readonly Label _lblSaludo = new()
     {
@@ -143,6 +147,7 @@ public sealed class MainForm : ThemedForm
             [6] = ("Partidos", AbrirPartidos),
             [7] = ("Lesiones", AbrirLesiones),
             [8] = ("Estadísticas", AbrirEstadisticas),
+            [16] = ("Recordatorios", AbrirRecordatorios),
             [21] = ("Tutorial", AbrirTutorial),
             [24] = ("Ajustes", AbrirAjustes)
         };
@@ -151,7 +156,11 @@ public sealed class MainForm : ThemedForm
         FormClosed += (_, _) => _esperaAtajo.Dispose();
         KeyDown += AlPresionarTecla;
         // Solo se refresca al mostrarse y al volver de cada módulo: los datos no cambian por fuera.
-        Shown += async (_, _) => await ActualizarResumenAsync();
+        Shown += async (_, _) =>
+        {
+            await AvanzarRecordatoriosAsync();
+            await ActualizarResumenAsync();
+        };
     }
 
     public bool CambioUsuarioSolicitado { get; private set; }
@@ -184,6 +193,7 @@ public sealed class MainForm : ThemedForm
         juego.DropDownItems.Add(Item("&Partidos", "6", AbrirPartidos));
         juego.DropDownItems.Add(Item("&Lesiones", "7", AbrirLesiones));
         juego.DropDownItems.Add(Item("&Estadísticas", "8", AbrirEstadisticas));
+        juego.DropDownItems.Add(Item("&Recordatorios", "16", AbrirRecordatorios));
 
         var ver = new ToolStripMenuItem("&Ver");
         var menuTema = new ToolStripMenuItem("&Tema");
@@ -262,6 +272,7 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(new BotonLateral("6", "Partidos", AbrirPartidos));
         panel.Controls.Add(new BotonLateral("7", "Lesiones", AbrirLesiones));
         panel.Controls.Add(new BotonLateral("8", "Estadísticas", AbrirEstadisticas));
+        panel.Controls.Add(new BotonLateral("16", "Recordatorios", AbrirRecordatorios));
         panel.Controls.Add(Titulo("HERRAMIENTAS"));
         panel.Controls.Add(new BotonLateral("", "Sincronización", AbrirSincronizacion));
         panel.Controls.Add(new BotonLateral("", "Copias de seguridad", AbrirCopiasDeSeguridad));
@@ -355,13 +366,13 @@ public sealed class MainForm : ThemedForm
         graficos.Controls.Add(_graficoResultados, 0, 0);
         graficos.Controls.Add(_graficoRendimiento, 1, 0);
 
-        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.FechaTexto), "Fecha", 95);
-        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.TipoTexto), "Tipo", 75);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.FechaTexto), "Fecha", 118);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.TipoTexto), "Tipo", 68);
         UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Cancha), "Cancha", 120);
-        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Rival), "Rival", 110);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Rival), "Rival", 95);
         UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Goles), "Goles", 45);
         UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Asistencias), "Asist.", 45);
-        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.ResultadoTexto), "Resultado", 80);
+        UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.ResultadoTexto), "Resultado", 70);
         UiHelper.AgregarColumna(_gridUltimos, nameof(PartidoListItem.Rendimiento), "Rend.", 45);
         _gridUltimos.VirtualMode = false;
         _gridUltimos.AccessibleName = "Últimos partidos";
@@ -412,8 +423,78 @@ public sealed class MainForm : ThemedForm
         tabla.Controls.Add(cabecera, 0, 0);
         tabla.Controls.Add(tarjetas, 0, 1);
         tabla.Controls.Add(graficos, 0, 2);
-        tabla.Controls.Add(bloqueUltimos, 0, 3);
+        tabla.Controls.Add(CrearFilaInferior(bloqueUltimos), 0, 3);
         return tabla;
+    }
+
+    private Control CrearFilaInferior(Control bloqueUltimos)
+    {
+        UiHelper.AgregarColumna(_gridRecordatorios, nameof(Recordatorio.FechaTexto), "Fecha", 80);
+        UiHelper.AgregarColumna(_gridRecordatorios, nameof(Recordatorio.HoraTexto), "Hora", 70);
+        UiHelper.AgregarColumna(_gridRecordatorios, nameof(Recordatorio.Titulo), "Recordatorio", 140);
+        _gridRecordatorios.VirtualMode = false;
+        _gridRecordatorios.AccessibleName = "Próximos recordatorios";
+        _gridRecordatorios.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) AbrirRecordatorios(); };
+        _gridRecordatorios.CellFormatting += (_, e) =>
+        {
+            if (e.RowIndex >= 0 && _gridRecordatorios.Rows[e.RowIndex].DataBoundItem is Recordatorio r && (r.Vencido || r.EsHoy))
+            {
+                e.CellStyle!.ForeColor = r.Vencido ? Tema.Peligro : Tema.Acento;
+            }
+        };
+
+        var bloque = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 2,
+            Margin = new Padding(0, 8, 16, 12),
+            BackColor = Tema.Superficie,
+            Tag = RolTema.Superficie
+        };
+        bloque.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        bloque.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        bloque.Controls.Add(new Label
+        {
+            Text = "Recordatorios pendientes  ·  doble clic (16)",
+            AutoSize = true,
+            Font = new Font("Segoe UI Semibold", 10f),
+            Margin = new Padding(10, 10, 10, 6),
+            Tag = RolTema.Texto
+        }, 0, 0);
+        bloque.Controls.Add(_gridRecordatorios, 0, 1);
+
+        var fila = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            Margin = new Padding(0),
+            BackColor = Tema.Fondo,
+            Tag = RolTema.Fondo
+        };
+        fila.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 66));
+        fila.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
+        fila.Controls.Add(bloqueUltimos, 0, 0);
+        fila.Controls.Add(bloque, 1, 0);
+        return fila;
+    }
+
+    private async Task AvanzarRecordatoriosAsync()
+    {
+        try
+        {
+            int avanzados = await AsyncBackground.EjecutarAsync(
+                () => _servicios.Recordatorios.AvanzarRecurrentesAsync(DateTime.Today));
+            if (avanzados > 0)
+            {
+                Log.Info($"Recordatorios recurrentes avanzados: {avanzados}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "avanzar los recordatorios recurrentes");
+        }
     }
 
     private void ColorearResultado(object? sender, DataGridViewCellFormattingEventArgs e)
@@ -566,7 +647,8 @@ public sealed class MainForm : ThemedForm
             DateTime hoy = DateTime.Today;
             var panelTask = AsyncBackground.EjecutarAsync(() => _servicios.Estadisticas.ObtenerPanelAsync(hoy));
             var partidosTask = AsyncBackground.EjecutarAsync(() => _servicios.Estadisticas.ObtenerPartidosAsync());
-            await Task.WhenAll(panelTask, partidosTask);
+            var recordatoriosTask = AsyncBackground.EjecutarAsync(() => _servicios.Recordatorios.ObtenerProximosAsync(hoy.AddDays(-30), 37));
+            await Task.WhenAll(panelTask, partidosTask, recordatoriosTask);
             if (IsDisposed)
             {
                 return;
@@ -582,6 +664,7 @@ public sealed class MainForm : ThemedForm
             }
 
             MostrarPanel(panel, resumen, partidos);
+            _gridRecordatorios.DataSource = await recordatoriosTask;
             _lblEstado.Text = $"Actualizado {DateTime.Now:HH:mm}";
         }
         catch (Exception ex)
@@ -659,6 +742,8 @@ public sealed class MainForm : ThemedForm
     private async void AbrirSincronizacion() => await AbrirAsync(() => new SyncForm(_servicios));
 
     private async void AbrirCopiasDeSeguridad() => await AbrirAsync(() => new BackupForm(_servicios));
+
+    private async void AbrirRecordatorios() => await AbrirAsync(() => new RecordatoriosForm(_servicios));
 
     private async void AbrirTutorial() => await AbrirAsync(() => new TutorialForm(_servicios));
 

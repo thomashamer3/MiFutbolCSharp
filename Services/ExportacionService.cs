@@ -10,7 +10,7 @@ namespace MiFutbolC.Services;
 public sealed class ExportacionService
 {
     // Solo datos del usuario: sin cuentas, contraseñas ni estado de sincronización.
-    public static readonly IReadOnlyList<string> Tablas = ["camiseta", "cancha", "botin", "partido", "lesion"];
+    public static readonly IReadOnlyList<string> Tablas = ["camiseta", "cancha", "botin", "partido", "lesion", "recordatorio"];
 
     private readonly Database _db;
 
