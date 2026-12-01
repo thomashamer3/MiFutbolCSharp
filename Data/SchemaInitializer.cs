@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using MiFutbolC.Data.Esquemas;
 using MiFutbolC.Domain.Sync;
 
 namespace MiFutbolC.Data;
@@ -378,6 +379,12 @@ public sealed class SchemaInitializer
         await using (var cmd = cn.CreateCommand())
         {
             cmd.CommandText = Indices;
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+
+        await using (var cmd = cn.CreateCommand())
+        {
+            cmd.CommandText = RecordatoriosSchema.Sql;
             await cmd.ExecuteNonQueryAsync(ct);
         }
 
