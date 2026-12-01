@@ -1422,12 +1422,12 @@ Estos módulos existen en el proyecto original y se pueden agregar después:
 
 - Equipos y jugadores.
 - Torneos y temporadas.
-- Estadísticas generales, por año, por mes, por cancha y por lesión.
-- Análisis de rendimiento y evolución.
+- ~~Estadísticas generales, por año, por mes y por cancha.~~ Implementadas con gráficos (`Juego > Estadísticas`, tecla 8). Por lesión: pendiente.
+- ~~Análisis de rendimiento y evolución.~~ Análisis básico y evolución mensual implementados; comparador A/B y química: pendientes.
 - Financiamiento y presupuestos.
 - Bienestar (hábitos, entrenamientos, nutrición, salud mental).
 - Carrera futbolística, logros y progresión.
-- Recordatorios y calendario.
+- Recordatorios. (~~Calendario~~ implementado: `Juego > Calendario`, tecla 1.)
 - Colecciones e inventario.
 - Records y rankings, ranking de amigos.
 - Tiendas y equipamiento histórico.
@@ -1435,8 +1435,8 @@ Estos módulos existen en el proyecto original y se pueden agregar después:
 - Entrenador IA.
 - Exportación/importación avanzada (CSV, JSON, HTML, PDF, ODS).
 - ~~Sincronización con PocketBase.~~ Implementada para cancha, camiseta, botín y partido (ver sección 14).
-- Multi-idioma y temas.
-- Copias de seguridad.
+- Multi-idioma. (~~Temas~~ implementados: 8 paletas claras y oscuras.)
+- ~~Copias de seguridad.~~ Implementadas: copia de inicio diaria (últimos 7 días), copias manuales y restauración con vuelta atrás automática.
 
 ---
 

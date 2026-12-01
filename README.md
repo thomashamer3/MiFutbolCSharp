@@ -1,10 +1,46 @@
 # MiFutbolC#
 
 Aplicación de escritorio WinForms para gestionar camisetas, canchas, botines,
-partidos y lesiones de fútbol.
+partidos y lesiones de fútbol. Funciona como MiFutbolC (C) y MiFutbolR (Rust),
+pero con interfaz gráfica: calendario, estadísticas con gráficos y copias de
+seguridad.
+
+## Menú principal
+
+El panel principal tiene un menú lateral con los mismos números que el menú de
+MiFutbolC. Basta con pulsar la tecla:
+
+| Tecla | Módulo |
+|---|---|
+| 1 | Calendario mensual de partidos y lesiones |
+| 2 | Camisetas |
+| 3 | Canchas |
+| 4 | Botines |
+| 6 | Partidos |
+| 7 | Lesiones |
+| 8 | Estadísticas |
+
+`F5` actualiza el panel y `Esc` cierra la ventana de un módulo (en los listados,
+primero limpia la búsqueda). El panel muestra indicadores clicables, la dona de
+resultados, la evolución del rendimiento, los últimos partidos (doble clic para
+editar) y, con la base vacía, los primeros pasos.
 
 ## Novedades de esta versión
 
+- **Estadísticas (tecla 8):** resumen con indicadores, dona de resultados y
+  evolución del rendimiento; goles, asistencias y partidos por mes (últimos 12
+  meses); tablas y gráficos por cancha, camiseta, clima o tipo; análisis básico
+  como `analisis.c` (últimos 5 partidos frente al promedio, rachas, mejor
+  partido y mensaje). Filtro por año.
+- **Calendario (tecla 1):** cuadrícula mensual dibujada con el tema, con un
+  punto por partido coloreado por resultado, goles del día y lesiones. Se navega
+  con flechas y RePág/AvPág; Enter o doble clic abre el partido.
+- **Copias de seguridad:** al iniciar se guarda una copia del día (se conservan
+  las de los últimos 7 días); desde `Archivo > Copias de seguridad...` se crean
+  copias manuales y se restaura. Antes de restaurar se guarda la base actual
+  (`_pre_restaurar`) y, si la restauración falla, se vuelve a ella sola.
+- **Lesiones:** botón *Avanzar estado* (Activa → En tratamiento → Mejorando →
+  Recuperado; una recuperada pasa a Recaída), como la tecla `u` de MiFutbolR.
 - **Marca e iconografía:** el logotipo de MiFutbolC# aparece en el encabezado
   superior izquierdo de todos los formularios y como icono de la ventana y del
   ejecutable.
@@ -62,6 +98,8 @@ La base SQLite, las imágenes y el log se guardan en:
 
 ```text
 %LOCALAPPDATA%\MiFutbolCSharp\
+├── backups\
+│   └── backup_<AAAAMMDD_HHMMSS>_<inicio|manual|pre_restaurar>.db
 ├── data\
 │   ├── mifutbolcsharp.db
 │   └── mifutbolcsharp.log
@@ -77,6 +115,15 @@ Puede cambiar la carpeta raíz con la variable de entorno
   se pintan las filas visibles. Si el volumen de datos crece, el siguiente paso
   es paginar las consultas con `LIMIT/OFFSET`.
 - `DataGridView` se activa con doble búfer por reflexión.
+- El panel principal lee todos sus contadores en una sola consulta y solo se
+  refresca al mostrarse o al volver de un módulo (antes eran 6 conexiones cada
+  vez que la ventana tomaba foco).
+- Las estadísticas leen los partidos una vez y calculan en memoria; cambiar el
+  año no vuelve a consultar la base.
+- Las descripciones de los enums se cachean: las grillas ya no usan reflexión
+  en cada celda pintada.
+- Gráficos, tarjetas y calendario se dibujan con GDI+ propio, con doble búfer y
+  los pinceles cacheados del tema; no se agregaron dependencias.
 - Las consultas usan columnas específicas, parámetros e índices; las conexiones
   se abren y cierran por operación.
 - El tema reutiliza pinceles y lápices GDI, y suspende el layout mientras recorre
