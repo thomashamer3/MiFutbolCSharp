@@ -32,6 +32,7 @@ public sealed class AppServices
         Backups = new BackupService(paths, database);
         Exportacion = new ExportacionService(database);
         Recordatorios = new RecordatorioService(new RecordatorioRepository(database), Partidos);
+        Finanzas = new FinanzasService(new FinanzasRepository(database));
     }
 
     public AppPaths Paths { get; }
@@ -49,4 +50,5 @@ public sealed class AppServices
     public BackupService Backups { get; }
     public ExportacionService Exportacion { get; }
     public RecordatorioService Recordatorios { get; }
+    public FinanzasService Finanzas { get; }
 }
