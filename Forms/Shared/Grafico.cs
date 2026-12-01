@@ -109,6 +109,11 @@ public sealed class Grafico : Control
             return porCategoria[indiceCategoria % porCategoria.Count];
         }
 
+        if (_series.Count == 1 && Tipo == TipoGrafico.Dona)
+        {
+            return PaletaSeries[indiceCategoria % PaletaSeries.Count];
+        }
+
         return _series[indiceSerie].Color ?? PaletaSeries[indiceSerie % PaletaSeries.Count];
     }
 
@@ -212,12 +217,13 @@ public sealed class Grafico : Control
 
         using var formatoDerecha = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center };
         using var guia = new Pen(Tema.Mezclar(Tema.Superficie, Tema.Borde, 0.7)) { DashStyle = DashStyle.Dot };
-        const int lineasGuia = 4;
+        // 5 divisiones si el máximo es múltiplo de 5 (10 → 0,2,4...), si no 4: así el eje muestra números exactos.
+        int lineasGuia = Math.Abs(max / 5 - Math.Round(max / 5)) < 1e-9 && Math.Abs(max % 4) > 1e-9 ? 5 : 4;
         for (int i = 0; i <= lineasGuia; i++)
         {
             float yy = plot.Bottom - plot.Height * i / lineasGuia;
             g.DrawLine(i == 0 ? Tema.Lapiz(Tema.Borde) : guia, plot.Left, yy, plot.Right, yy);
-            g.DrawString(Formatear(max * i / lineasGuia), Font, Tema.Pincel(Tema.TextoSecundario),
+            g.DrawString((max * i / lineasGuia).ToString("0.##", CultureInfo.CurrentCulture), Font, Tema.Pincel(Tema.TextoSecundario),
                 new RectangleF(area.Left, yy - altoTexto / 2, margenIzq - 4, altoTexto), formatoDerecha);
         }
 

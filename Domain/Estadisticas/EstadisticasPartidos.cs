@@ -205,21 +205,21 @@ public static class EstadisticasPartidos
     {
         if (partidos == 0)
         {
-            return "Todavía no hay partidos. ¡Registrá el primero para ver tus estadísticas!";
+            return "Todavía no hay partidos. ¡Registre el primero para ver sus estadísticas!";
         }
 
         if (comparacion is null)
         {
-            return $"Llevás {partidos} partido(s). Con {PartidosRecientes} o más vas a ver tu tendencia.";
+            return $"Lleva {partidos} partido(s). Con {PartidosRecientes} o más verá su tendencia.";
         }
 
         double delta = (comparacion.GolesRecientes + comparacion.AsistenciasRecientes)
                        - (comparacion.GolesGeneral + comparacion.AsistenciasGeneral);
         return delta switch
         {
-            > 0.25 => "¡Estás en racha! Tus últimos partidos superan tu promedio.",
-            < -0.25 => "Tus últimos partidos están por debajo de tu promedio. ¡A recuperar el nivel!",
-            _ => "Rendimiento estable: mantenés tu nivel habitual."
+            > 0.25 => "¡Está en racha! Sus últimos partidos superan su promedio.",
+            < -0.25 => "Sus últimos partidos están por debajo de su promedio. ¡A recuperar el nivel!",
+            _ => "Rendimiento estable: mantiene su nivel habitual."
         };
     }
 }
