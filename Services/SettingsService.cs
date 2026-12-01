@@ -22,6 +22,13 @@ public sealed class SettingsService
         return modoSeguro * PaletasPorModo + temaSeguro;
     }
 
+    /// <summary>Marca del tutorial (settings.tutorial_completed, como tutorial.c).</summary>
+    public Task<bool> TutorialCompletadoAsync(CancellationToken ct = default)
+        => _repo.GetTutorialCompletadoAsync(ct);
+
+    public Task MarcarTutorialAsync(bool completado, CancellationToken ct = default)
+        => _repo.SetTutorialCompletadoAsync(completado, ct);
+
     public Task GuardarIndiceTemaAsync(int indice, CancellationToken ct = default)
     {
         int seguro = Math.Clamp(indice, 0, PaletasPorModo * 2 - 1);

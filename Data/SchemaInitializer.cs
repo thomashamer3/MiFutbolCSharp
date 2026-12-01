@@ -307,6 +307,7 @@ public sealed class SchemaInitializer
         ("settings", "text_size", "INTEGER NOT NULL DEFAULT 1"),
         ("settings", "image_viewer", "TEXT NOT NULL DEFAULT ''"),
         ("settings", "botin_predeterminado", "INTEGER NOT NULL DEFAULT 0"),
+        ("settings", "tutorial_completed", "INTEGER NOT NULL DEFAULT 0"),
 
         ("usuario", "nombre_usuario", "TEXT NOT NULL DEFAULT ''"),
         ("usuario", "nombre_visible", "TEXT NOT NULL DEFAULT ''"),
