@@ -13,6 +13,9 @@
 
   <ItemGroup>
     <Compile Remove="tests\**\*.cs" />
+    <Compile Remove=".claude\**\*.cs" />
+    <EmbeddedResource Remove=".claude\**\*" />
+    <None Remove=".claude\**\*" />
     <EmbeddedResource Remove="tests\**\*" />
     <None Remove="tests\**\*" />
   </ItemGroup>
