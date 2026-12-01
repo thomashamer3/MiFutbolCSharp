@@ -11,6 +11,7 @@ using MiFutbolC.Forms.Lesiones;
 using MiFutbolC.Forms.Partidos;
 using MiFutbolC.Forms.Shared;
 using MiFutbolC.Forms.Sync;
+using MiFutbolC.Forms.Tutorial;
 using MiFutbolC.Forms.Usuarios;
 using MiFutbolC.Infrastructure;
 using MiFutbolC.Services;
@@ -79,6 +80,13 @@ public sealed class MainForm : ThemedForm
 
     private readonly List<ToolStripMenuItem> _itemsTema = [];
 
+    private readonly SortedDictionary<int, (string Nombre, Action Abrir)> _modulos;
+
+    private readonly AtajoNumerico _atajo;
+
+    // Espera de la segunda cifra (1 → 10, 16, 18), como el menú numerado de C/R.
+    private readonly System.Windows.Forms.Timer _esperaAtajo = new() { Interval = 900 };
+
     private bool _actualizando;
 
     public MainForm(AppServices servicios)
@@ -126,6 +134,21 @@ public sealed class MainForm : ThemedForm
         raiz.SetColumnSpan(status, 2);
         Controls.Add(raiz);
 
+        _modulos = new()
+        {
+            [1] = ("Calendario", AbrirCalendario),
+            [2] = ("Camisetas", AbrirCamisetas),
+            [3] = ("Canchas", AbrirCanchas),
+            [4] = ("Botines", AbrirBotines),
+            [6] = ("Partidos", AbrirPartidos),
+            [7] = ("Lesiones", AbrirLesiones),
+            [8] = ("Estadísticas", AbrirEstadisticas),
+            [21] = ("Tutorial", AbrirTutorial),
+            [24] = ("Ajustes", AbrirAjustes)
+        };
+        _atajo = new AtajoNumerico(_modulos.Keys);
+        _esperaAtajo.Tick += (_, _) => ConfirmarAtajo();
+        FormClosed += (_, _) => _esperaAtajo.Dispose();
         KeyDown += AlPresionarTecla;
         // Solo se refresca al mostrarse y al volver de cada módulo: los datos no cambian por fuera.
         Shown += async (_, _) => await ActualizarResumenAsync();
@@ -181,7 +204,7 @@ public sealed class MainForm : ThemedForm
         menuTema.DropDownItems.Add(claras);
         menuTema.DropDownItems.Add(oscuras);
         ver.DropDownItems.Add(menuTema);
-        ver.DropDownItems.Add("A&justes...", null, (_, _) => AbrirAjustes());
+        ver.DropDownItems.Add(Item("A&justes...", "24", AbrirAjustes));
         ver.DropDownItems.Add(new ToolStripSeparator());
         var actualizar = new ToolStripMenuItem("&Actualizar resumen", null, async (_, _) => await ActualizarResumenAsync())
         {
@@ -196,6 +219,7 @@ public sealed class MainForm : ThemedForm
         sesion.DropDownItems.Add("Cerrar &sesión", null, (_, _) => CambiarUsuario());
 
         var ayuda = new ToolStripMenuItem("A&yuda");
+        ayuda.DropDownItems.Add(Item("&Tutorial", "21", AbrirTutorial));
         ayuda.DropDownItems.Add("&Atajos de teclado", null, (_, _) => MostrarAtajos());
         ayuda.DropDownItems.Add("A&cerca de", null, (_, _) => MostrarAcercaDe());
 
@@ -241,7 +265,8 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(Titulo("HERRAMIENTAS"));
         panel.Controls.Add(new BotonLateral("", "Sincronización", AbrirSincronizacion));
         panel.Controls.Add(new BotonLateral("", "Copias de seguridad", AbrirCopiasDeSeguridad));
-        panel.Controls.Add(new BotonLateral("", "Ajustes", AbrirAjustes));
+        panel.Controls.Add(new BotonLateral("21", "Tutorial", AbrirTutorial));
+        panel.Controls.Add(new BotonLateral("24", "Ajustes", AbrirAjustes));
         panel.Controls.Add(new BotonLateral("", "Mi cuenta", AbrirMiCuenta));
 
         foreach (Control control in panel.Controls)
@@ -442,28 +467,64 @@ public sealed class MainForm : ThemedForm
             return;
         }
 
-        Action? accion = e.KeyCode switch
+        int digito = e.KeyCode switch
         {
-            Keys.D1 or Keys.NumPad1 => AbrirCalendario,
-            Keys.D2 or Keys.NumPad2 => AbrirCamisetas,
-            Keys.D3 or Keys.NumPad3 => AbrirCanchas,
-            Keys.D4 or Keys.NumPad4 => AbrirBotines,
-            Keys.D6 or Keys.NumPad6 => AbrirPartidos,
-            Keys.D7 or Keys.NumPad7 => AbrirLesiones,
-            Keys.D8 or Keys.NumPad8 => AbrirEstadisticas,
-            _ => null
+            >= Keys.D0 and <= Keys.D9 => e.KeyCode - Keys.D0,
+            >= Keys.NumPad0 and <= Keys.NumPad9 => e.KeyCode - Keys.NumPad0,
+            _ => -1
         };
 
-        if (accion is not null)
+        if (digito >= 0)
         {
             e.Handled = e.SuppressKeyPress = true;
-            accion();
+            _esperaAtajo.Stop();
+            switch (_atajo.Teclear(digito, out int codigo))
+            {
+                case AtajoNumerico.Accion.Abrir:
+                    AbrirModulo(codigo);
+                    break;
+                case AtajoNumerico.Accion.Esperar:
+                    _lblEstado.Text = $"Opción: {_atajo.Buffer}…  (Enter para abrir)";
+                    _esperaAtajo.Start();
+                    break;
+                default:
+                    _lblEstado.Text = $"No hay ninguna opción {digito}. Vea Ayuda > Atajos de teclado.";
+                    break;
+            }
+        }
+        else if (e.KeyCode == Keys.Enter && _atajo.Buffer.Length > 0)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            ConfirmarAtajo();
+        }
+        else if (e.KeyCode == Keys.Escape && _atajo.Buffer.Length > 0)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            _esperaAtajo.Stop();
+            _atajo.Cancelar();
+            _lblEstado.Text = "Listo";
         }
         else if (e.KeyCode == Keys.F5)
         {
             e.Handled = true;
             await ActualizarResumenAsync();
         }
+    }
+
+    private void ConfirmarAtajo()
+    {
+        _esperaAtajo.Stop();
+        if (_atajo.Confirmar(out int codigo) == AtajoNumerico.Accion.Abrir)
+        {
+            AbrirModulo(codigo);
+        }
+    }
+
+    private void AbrirModulo(int codigo)
+    {
+        var (nombre, abrir) = _modulos[codigo];
+        _lblEstado.Text = $"{codigo}  {nombre}";
+        abrir();
     }
 
     private async Task CambiarTemaAsync(int indice)
@@ -599,6 +660,8 @@ public sealed class MainForm : ThemedForm
 
     private async void AbrirCopiasDeSeguridad() => await AbrirAsync(() => new BackupForm(_servicios));
 
+    private async void AbrirTutorial() => await AbrirAsync(() => new TutorialForm(_servicios));
+
     private async void AbrirAjustes()
     {
         await AbrirAsync(() => new AjustesForm(_servicios));
@@ -654,10 +717,11 @@ public sealed class MainForm : ThemedForm
 
     private void MostrarAtajos()
     {
+        string lista = string.Join("\n", _modulos.Select(m => $"{m.Key,2}  {m.Value.Nombre}"));
         UiHelper.Informar(this,
-            "Como en el menú de MiFutbolC, cada módulo tiene su número:\n\n" +
-            "1  Calendario\n2  Camisetas\n3  Canchas\n4  Botines\n" +
-            "6  Partidos\n7  Lesiones\n8  Estadísticas\n\n" +
+            "Como en el menú de MiFutbolC, escriba el número del módulo\n" +
+            "(los de dos cifras, seguidos; Enter abre sin esperar):\n\n" +
+            lista + "\n\n" +
             "F5  Actualizar el panel\nEsc  Cerrar la ventana de un módulo",
             "Atajos de teclado");
     }
