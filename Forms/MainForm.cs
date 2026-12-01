@@ -8,6 +8,7 @@ using MiFutbolC.Forms.Calendario;
 using MiFutbolC.Forms.Camisetas;
 using MiFutbolC.Forms.Canchas;
 using MiFutbolC.Forms.Estadisticas;
+using MiFutbolC.Forms.Finanzas;
 using MiFutbolC.Forms.Lesiones;
 using MiFutbolC.Forms.Partidos;
 using MiFutbolC.Forms.Recordatorios;
@@ -147,6 +148,7 @@ public sealed class MainForm : ThemedForm
             [6] = ("Partidos", AbrirPartidos),
             [7] = ("Lesiones", AbrirLesiones),
             [8] = ("Estadísticas", AbrirEstadisticas),
+            [10] = ("Financiamiento", AbrirFinanzas),
             [16] = ("Recordatorios", AbrirRecordatorios),
             [21] = ("Tutorial", AbrirTutorial),
             [24] = ("Ajustes", AbrirAjustes)
@@ -193,6 +195,7 @@ public sealed class MainForm : ThemedForm
         juego.DropDownItems.Add(Item("&Partidos", "6", AbrirPartidos));
         juego.DropDownItems.Add(Item("&Lesiones", "7", AbrirLesiones));
         juego.DropDownItems.Add(Item("&Estadísticas", "8", AbrirEstadisticas));
+        juego.DropDownItems.Add(Item("&Financiamiento", "10", AbrirFinanzas));
         juego.DropDownItems.Add(Item("&Recordatorios", "16", AbrirRecordatorios));
 
         var ver = new ToolStripMenuItem("&Ver");
@@ -272,6 +275,7 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(new BotonLateral("6", "Partidos", AbrirPartidos));
         panel.Controls.Add(new BotonLateral("7", "Lesiones", AbrirLesiones));
         panel.Controls.Add(new BotonLateral("8", "Estadísticas", AbrirEstadisticas));
+        panel.Controls.Add(new BotonLateral("10", "Financiamiento", AbrirFinanzas));
         panel.Controls.Add(new BotonLateral("16", "Recordatorios", AbrirRecordatorios));
         panel.Controls.Add(Titulo("HERRAMIENTAS"));
         panel.Controls.Add(new BotonLateral("", "Sincronización", AbrirSincronizacion));
@@ -742,6 +746,8 @@ public sealed class MainForm : ThemedForm
     private async void AbrirSincronizacion() => await AbrirAsync(() => new SyncForm(_servicios));
 
     private async void AbrirCopiasDeSeguridad() => await AbrirAsync(() => new BackupForm(_servicios));
+
+    private async void AbrirFinanzas() => await AbrirAsync(() => new FinanzasForm(_servicios));
 
     private async void AbrirRecordatorios() => await AbrirAsync(() => new RecordatoriosForm(_servicios));
 

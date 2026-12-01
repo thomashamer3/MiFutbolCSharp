@@ -153,7 +153,11 @@ public sealed class FinanzasForm : ThemedForm
     private static string Abreviado(long centavos)
     {
         decimal pesos = centavos / 100m;
-        return Math.Abs(pesos) >= 1_000_000 ? $"{pesos / 1_000_000:0.#} M" : $"{pesos:#,0}";
+        decimal abs = Math.Abs(pesos);
+        // Con 24 pt caben unas 7 cifras: "-223.800" ya se corta.
+        return abs >= 1_000_000 ? $"{pesos / 1_000_000:0.#} M"
+            : abs >= 100_000 && pesos < 0 ? $"{pesos / 1_000:0} mil"
+            : $"{pesos:#,0}";
     }
 
     private static TabPage CrearPagina(string titulo, Control contenido)

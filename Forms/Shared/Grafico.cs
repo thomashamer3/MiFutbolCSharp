@@ -223,7 +223,7 @@ public sealed class Grafico : Control
         {
             float yy = plot.Bottom - plot.Height * i / lineasGuia;
             g.DrawLine(i == 0 ? Tema.Lapiz(Tema.Borde) : guia, plot.Left, yy, plot.Right, yy);
-            g.DrawString((max * i / lineasGuia).ToString("0.##", CultureInfo.CurrentCulture), Font, Tema.Pincel(Tema.TextoSecundario),
+            g.DrawString((max * i / lineasGuia).ToString("#,0.##", CultureInfo.CurrentCulture), Font, Tema.Pincel(Tema.TextoSecundario),
                 new RectangleF(area.Left, yy - altoTexto / 2, margenIzq - 4, altoTexto), formatoDerecha);
         }
 
