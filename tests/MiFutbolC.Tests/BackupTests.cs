@@ -114,4 +114,39 @@ public sealed class BackupTests : DatabaseTestBase
         await CrearCamisetaAsync("Después");
         Assert.Equal(2, Contar(Paths.DatabasePath, "camiseta"));
     }
+
+    [Fact]
+    public async Task Restaurar_MigracionFallida_RecuperaLaBasePrevia()
+    {
+        await CargarDatosAsync();
+        // Pasa la validación (SQLite íntegro con tabla partido) pero rompe la migración: no se indexa una vista.
+        string rara = Path.Combine(Root, "incompatible.db");
+        using (var cn = new SqliteConnection($"Data Source={rara};Pooling=False"))
+        {
+            cn.Open();
+            using var cmd = cn.CreateCommand();
+            cmd.CommandText = "CREATE TABLE partido (x INTEGER); CREATE VIEW camiseta AS SELECT 1 AS nombre, 1 AS activa;";
+            cmd.ExecuteNonQuery();
+        }
+
+        var error = await Assert.ThrowsAsync<ValidationException>(() => Services.Backups.RestaurarAsync(rara));
+
+        Assert.Contains("se recuperó", error.Message);
+        Assert.Equal(1, Contar(Paths.DatabasePath, "partido"));
+        await CrearCamisetaAsync("Después");
+        Assert.Equal(2, Contar(Paths.DatabasePath, "camiseta"));
+    }
+
+    [Fact]
+    public async Task BackupDeInicio_DosVecesElMismoDia_DejaUnaSola()
+    {
+        await CargarDatosAsync();
+        await Services.Backups.CrearBackupDeInicioAsync();
+        await Task.Delay(1100);
+        string? segunda = await Services.Backups.CrearBackupDeInicioAsync();
+
+        var deHoy = Services.Backups.Listar().Where(f => f.Name.EndsWith("_inicio.db")).ToList();
+        Assert.Single(deHoy);
+        Assert.Equal(Path.GetFileName(segunda), deHoy[0].Name);
+    }
 }

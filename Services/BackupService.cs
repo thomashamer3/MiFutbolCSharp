@@ -57,13 +57,15 @@ public sealed class BackupService
             }
         }
 
-        Directory.CreateDirectory(_paths.BackupsPath);
+        // Primero se crea la nueva y después se borra la anterior del día: si la copia falla, no se pierde la de hoy.
+        string ruta = await CrearAsync(SufijoInicio);
         foreach (var previo in Directory.GetFiles(_paths.BackupsPath, $"backup_{DateTime.Now:yyyyMMdd}_*_{SufijoInicio}.db"))
         {
-            File.Delete(previo);
+            if (!string.Equals(Path.GetFullPath(previo), Path.GetFullPath(ruta), StringComparison.OrdinalIgnoreCase))
+            {
+                File.Delete(previo);
+            }
         }
-
-        string ruta = await CrearAsync(SufijoInicio);
 
         // Solo se podan las copias automáticas; las manuales y pre_restaurar las borra el usuario.
         var viejas = Directory.GetFiles(_paths.BackupsPath, $"backup_*_{SufijoInicio}.db")
@@ -105,9 +107,26 @@ public sealed class BackupService
 
         Validar(origen);
 
-        await CrearAsync("pre_restaurar", ct);
-        SqliteConnection.ClearAllPools();
+        string previa = await CrearAsync("pre_restaurar", ct);
+        try
+        {
+            await CopiarSobreLaActualAsync(origen, ct);
+        }
+        catch (Exception ex)
+        {
+            // La copia o la migración fallaron con la base ya reemplazada: se vuelve a la previa.
+            Log.Error(ex, "restaurar la copia de seguridad; se recupera la base previa");
+            await CopiarSobreLaActualAsync(previa, CancellationToken.None);
+            throw new ValidationException(
+                $"No se pudo restaurar la copia y se recuperó la base que había antes.\n\n{ex.Message}");
+        }
 
+        Log.Info($"Base restaurada desde: {origen}");
+    }
+
+    private async Task CopiarSobreLaActualAsync(string origen, CancellationToken ct)
+    {
+        SqliteConnection.ClearAllPools();
         await using (var fuente = AbrirSinPool(origen, SqliteOpenMode.ReadOnly))
         await using (var actual = AbrirSinPool(_db.DatabasePath, SqliteOpenMode.ReadWrite))
         {
@@ -119,7 +138,6 @@ public sealed class BackupService
         }
 
         await new SchemaInitializer(_db).InitializeAsync(ct);
-        Log.Info($"Base restaurada desde: {origen}");
     }
 
     private static void Validar(string origen)
