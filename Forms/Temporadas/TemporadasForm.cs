@@ -61,12 +61,35 @@ public sealed class TemporadasForm : ListFormBase
         division.RowStyles.Clear();
         division.RowStyles.Add(new RowStyle(SizeType.Percent, 28));
         division.RowStyles.Add(new RowStyle(SizeType.Percent, 72));
+        // La grilla recuerda la fila que tenía en la base: hay que fijarla.
+        division.SetCellPosition(Grid, new TableLayoutPanelCellPosition(0, 0));
         division.Controls.Add(pestanas, 0, 1);
         raiz.Controls.Add(division, celda.Column, celda.Row);
 
         Grid.SelectionChanged += (_, _) => MostrarResumen();
+        Tema.Cambio += AlCambiarTema;
         _cboA.SelectedIndexChanged += (_, _) => MostrarComparacion();
         _cboB.SelectedIndexChanged += (_, _) => MostrarComparacion();
+    }
+
+    // Las series guardan colores fijos: se vuelven a pintar con los del tema nuevo.
+    private void AlCambiarTema()
+    {
+        if (IsHandleCreated && !IsDisposed && !InvokeRequired)
+        {
+            MostrarResumen();
+            MostrarAnios();
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Tema.Cambio -= AlCambiarTema;
+        }
+
+        base.Dispose(disposing);
     }
 
     private Temporada? Seleccionada => _datos.Temporadas.FirstOrDefault(t => t.Id == IdSeleccionado);

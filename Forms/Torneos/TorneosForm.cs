@@ -89,12 +89,23 @@ public sealed class TorneosForm : ListFormBase
         raiz.Controls.Add(division, celda.Column, celda.Row);
 
         Grid.SelectionChanged += (_, _) => MostrarTorneo();
+        Tema.Cambio += AlCambiarTema;
+    }
+
+    // Las series guardan colores fijos: se vuelven a pintar con los del tema nuevo.
+    private void AlCambiarTema()
+    {
+        if (IsHandleCreated && !IsDisposed && !InvokeRequired)
+        {
+            MostrarTorneo();
+        }
     }
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
+            Tema.Cambio -= AlCambiarTema;
             _fuenteMiEquipo.Dispose();
         }
 
@@ -207,9 +218,7 @@ public sealed class TorneosForm : ListFormBase
         _btnFinalizar.Text = f?.Torneo.Finalizado == true ? "Reabrir" : "Finalizar";
         bool conGrupos = f?.Torneo.Tipo == TipoTorneo.GruposYEliminacion;
         _gridPosiciones.Columns[0].Visible = conGrupos;
-        _gridPosiciones.DataSource = f is null ? new List<FilaPosicion>()
-            : conGrupos ? CalculoTorneos.TablaPorGrupos(f.Equipos, f.Encuentros)
-            : f.Clasificacion.ToList();
+        _gridPosiciones.DataSource = f is null ? [] : TablaVisible(f);
         _gridFixture.DataSource = f?.Encuentros.ToList() ?? [];
 
         var filas = f is { Jugados: > 0 } ? f.Clasificacion.OrderByDescending(c => c.Puntos).ToList() : [];
@@ -221,6 +230,11 @@ public sealed class TorneosForm : ListFormBase
         _lblResumen.Text = f is null ? "Cree un torneo para ver su tabla y su fixture." : Resumir(f);
     }
 
+    private static List<FilaPosicion> TablaVisible(TorneoFicha f)
+        => f.Torneo.Tipo == TipoTorneo.GruposYEliminacion
+            ? CalculoTorneos.TablaPorGrupos(f.Equipos, f.Encuentros)
+            : f.Clasificacion.ToList();
+
     private static string Resumir(TorneoFicha f)
     {
         var partes = new List<string> { f.Nombre };
@@ -228,9 +242,9 @@ public sealed class TorneosForm : ListFormBase
         {
             partes.Add($"campeón: {campeon}");
         }
-        if (f.Clasificacion.FirstOrDefault(c => c.EquipoId == f.Torneo.EquipoFijoId) is FilaPosicion mio)
+        if (TablaVisible(f).FirstOrDefault(c => c.EquipoId == f.Torneo.EquipoFijoId) is FilaPosicion mio)
         {
-            partes.Add($"mi equipo: {mio.Posicion}.º con {mio.Puntos} pts");
+            partes.Add($"mi equipo: {mio.Posicion}.º{(mio.Grupo.Length > 0 ? $" del {mio.Grupo}" : "")} con {mio.Puntos} pts");
         }
         if (f.Encuentros.FirstOrDefault(e => !e.Jugado) is EncuentroTorneo proximo)
         {

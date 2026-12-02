@@ -31,7 +31,7 @@ public sealed class TorneoFicha(
     public string? Campeon => Equipos.FirstOrDefault(e => e.Id == CampeonId)?.Nombre
         ?? (Torneo.Finalizado ? Clasificacion.FirstOrDefault()?.Equipo : null);
 
-    public string LiderTexto => Campeon is string c ? $"🏆 {c}"
+    public string LiderTexto => Campeon is string c ? $"{c} (campeón)"
         : Jugados == 0 ? "" : Clasificacion.FirstOrDefault()?.Equipo ?? "";
 
     public string EstadoTexto => Torneo.Finalizado ? "Finalizado"
