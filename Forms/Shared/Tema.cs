@@ -237,6 +237,11 @@ public static class Tema
         }
 
         RolTema rol = ObtenerRol(control);
+        if (control is ScrollBar or TextBoxBase { Multiline: true } or ListBox or ScrollableControl { AutoScroll: true })
+        {
+            AplicarTemaNativo(control);
+        }
+
         switch (control)
         {
             case Form form:
@@ -582,8 +587,12 @@ public static class Tema
         AplicarTemaNativo(combo);
     }
 
+    private static void AlCrearHandle(object? sender, EventArgs e) => AplicarTemaNativo((Control)sender!);
+
     private static void AplicarTemaNativo(Control control)
     {
+        control.HandleCreated -= AlCrearHandle;
+        control.HandleCreated += AlCrearHandle;
         if (!control.IsHandleCreated)
         {
             return;

@@ -34,7 +34,7 @@ Desactivado (sin configuración). Runner: `dotnet test "tests\MiFutbolC.Tests\Mi
 ## Tareas
 
 - [ ] V1 Equipos (5) + Torneos (11) + Temporada (12). Ruta: delegado (worktree; disparador writer).
-- [ ] V2 Bienestar (14) + Carrera (15). Ruta: delegado (worktree; disparador writer).
+- [x] V2 Bienestar (14) + Carrera (15). Ruta: delegado (worktree; disparador writer). Commits `94b4e79` y `8b9b2ef` (cherry-pick de `934469b` y `d39288f`) + integración en el panel y la exportación. Capturas claro/oscuro revisadas. Extra: aviso al descartar la ficha sin guardar y barras de desplazamiento oscuras. La fórmula de nivel es propia (ni C ni R tienen una). RDD: unavailable.
 - [ ] V3 Colecciones (17) + Tiendas (19) + Referencias multimedia (20). Ruta: delegado (worktree; disparador writer).
 - [ ] V4 Resumen compartible (22, HTML/texto) + Ranking de amigos (23). Ruta: delegado (worktree; disparador writer).
 - [x] V5 Panel: 13 y 25, verificación de atajos con eventos de teclado reales. Ruta: inline. 54 casos con WM_KEYDOWN sobre el MainForm real (15 números, Enter, Esc, teclado numérico; foco en barra lateral, botón y grilla). Encontró y corrigió: Enter con un botón enfocado lo pulsaba; un número a medio teclear podía abrir una segunda ventana. RDD: unavailable.

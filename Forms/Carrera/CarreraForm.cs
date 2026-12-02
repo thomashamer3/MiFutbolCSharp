@@ -56,6 +56,8 @@ public sealed class CarreraForm : ThemedForm
         Tag = RolTema.Texto
     };
 
+    private string? _fichaGuardada;
+
     private readonly TextBox _txtNombre = UiHelper.Texto(maxLength: 128);
     private readonly NumericUpDown _numEdad = UiHelper.Numero(0, 120);
     private readonly ComboBox _cboPie = UiHelper.Combo();
@@ -105,7 +107,7 @@ public sealed class CarreraForm : ThemedForm
                 e.Handled = e.SuppressKeyPress = true;
                 Close();
             }
-            else if (e.KeyCode == Keys.F5)
+            else if (e.KeyCode == Keys.F5 && DescartarFicha())
             {
                 await CargarAsync();
             }
@@ -341,6 +343,24 @@ public sealed class CarreraForm : ThemedForm
                 $"{Environment.NewLine}  {p.FechaHora.Year}: {AnalisisCarrera.Describir(p)}"));
     }
 
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (e.CloseReason == CloseReason.UserClosing && !e.Cancel)
+        {
+            e.Cancel = !DescartarFicha();
+        }
+    }
+
+    /// <summary>true si no hay cambios sin guardar en la ficha o si el usuario acepta perderlos.</summary>
+    private bool DescartarFicha()
+        => _fichaGuardada is null || _fichaGuardada == HuellaFicha()
+            || UiHelper.Confirmar(this, "La ficha del jugador tiene cambios sin guardar. ¿Desea descartarlos?");
+
+    private string HuellaFicha() => string.Join('',
+        _txtNombre.Text, _numEdad.Value, _cboPie.SelectedIndex, _txtPosiciones.Text, _numAltura.Value,
+        _numPeso.Value, _txtEstilo.Text, _numDorsal.Value, _txtObjetivos.Text, _txtHistoria.Text);
+
     private void MostrarFicha()
     {
         CarreraIdentidad i = _datos.Identidad;
@@ -354,12 +374,14 @@ public sealed class CarreraForm : ThemedForm
         _numDorsal.Value = Math.Clamp(i.Dorsal, _numDorsal.Minimum, _numDorsal.Maximum);
         _txtObjetivos.Text = i.Objetivos;
         _txtHistoria.Text = i.Historia;
+        _fichaGuardada = HuellaFicha();
     }
 
     private async Task GuardarFichaAsync()
     {
         try
         {
+            string huella = HuellaFicha();
             var i = new CarreraIdentidad
             {
                 Nombre = _txtNombre.Text,
@@ -376,6 +398,7 @@ public sealed class CarreraForm : ThemedForm
             await AsyncBackground.EjecutarAsync(() => _servicios.Carrera.GuardarIdentidadAsync(i));
             if (!IsDisposed)
             {
+                _fichaGuardada = huella;
                 _lblEstado.Text = "Ficha guardada.";
             }
         }
