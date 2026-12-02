@@ -15,7 +15,7 @@ public sealed class ExportacionTests : DatabaseTestBase
 
         int total = await Services.Exportacion.ExportarJsonAsync(destino);
 
-        Assert.Equal(4, total);
+        Assert.Equal(4 + 3, total); // 3 colecciones iniciales
         using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(destino));
         Assert.Equal("Azul", doc.RootElement.GetProperty("camiseta")[0].GetProperty("nombre").GetString());
         Assert.Equal(1, doc.RootElement.GetProperty("partido").GetArrayLength());

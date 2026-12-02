@@ -10,11 +10,13 @@ using MiFutbolC.Forms.Calendario;
 using MiFutbolC.Forms.Camisetas;
 using MiFutbolC.Forms.Canchas;
 using MiFutbolC.Forms.Carrera;
+using MiFutbolC.Forms.Colecciones;
 using MiFutbolC.Forms.Equipos;
 using MiFutbolC.Forms.Estadisticas;
 using MiFutbolC.Forms.Finanzas;
 using MiFutbolC.Forms.Lesiones;
 using MiFutbolC.Forms.Logros;
+using MiFutbolC.Forms.Media;
 using MiFutbolC.Forms.Partidos;
 using MiFutbolC.Forms.Recordatorios;
 using MiFutbolC.Forms.Records;
@@ -22,6 +24,7 @@ using MiFutbolC.Forms.Resumen;
 using MiFutbolC.Forms.Shared;
 using MiFutbolC.Forms.Sync;
 using MiFutbolC.Forms.Temporadas;
+using MiFutbolC.Forms.Tiendas;
 using MiFutbolC.Forms.Torneos;
 using MiFutbolC.Forms.Tutorial;
 using MiFutbolC.Forms.Usuarios;
@@ -166,7 +169,10 @@ public sealed class MainForm : ThemedForm
             [14] = ("Bienestar", AbrirBienestar),
             [15] = ("Carrera futbolística", AbrirCarrera),
             [16] = ("Recordatorios", AbrirRecordatorios),
+            [17] = ("Colecciones", AbrirColecciones),
             [18] = ("Récords y rankings", AbrirRecords),
+            [19] = ("Tiendas", AbrirTiendas),
+            [20] = ("Referencias multimedia", AbrirMedia),
             [21] = ("Tutorial", AbrirTutorial),
             [22] = ("Resumen compartible", AbrirResumen),
             [23] = ("Ranking de amigos", AbrirAmigos),
@@ -210,6 +216,9 @@ public sealed class MainForm : ThemedForm
         catalogos.DropDownItems.Add(Item("Ca&nchas", "3", AbrirCanchas));
         catalogos.DropDownItems.Add(Item("&Botines", "4", AbrirBotines));
         catalogos.DropDownItems.Add(Item("&Equipos", "5", AbrirEquipos));
+        catalogos.DropDownItems.Add(Item("C&olecciones", "17", AbrirColecciones));
+        catalogos.DropDownItems.Add(Item("&Tiendas", "19", AbrirTiendas));
+        catalogos.DropDownItems.Add(Item("Referencias &multimedia", "20", AbrirMedia));
 
         var juego = new ToolStripMenuItem("&Juego");
         juego.DropDownItems.Add(Item("&Calendario", "1", AbrirCalendario));
@@ -314,7 +323,10 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(new BotonLateral("14", "Bienestar", AbrirBienestar));
         panel.Controls.Add(new BotonLateral("15", "Carrera", AbrirCarrera));
         panel.Controls.Add(new BotonLateral("16", "Recordatorios", AbrirRecordatorios));
+        panel.Controls.Add(new BotonLateral("17", "Colecciones", AbrirColecciones));
         panel.Controls.Add(new BotonLateral("18", "Récords y rankings", AbrirRecords));
+        panel.Controls.Add(new BotonLateral("19", "Tiendas", AbrirTiendas));
+        panel.Controls.Add(new BotonLateral("20", "Multimedia", AbrirMedia));
         panel.Controls.Add(new BotonLateral("22", "Resumen compartible", AbrirResumen));
         panel.Controls.Add(new BotonLateral("23", "Ranking de amigos", AbrirAmigos));
         panel.Controls.Add(Titulo("HERRAMIENTAS"));
@@ -823,6 +835,12 @@ public sealed class MainForm : ThemedForm
     private async void AbrirCarrera() => await AbrirAsync(() => new CarreraForm(_servicios));
 
     private async void AbrirRecordatorios() => await AbrirAsync(() => new RecordatoriosForm(_servicios));
+
+    private async void AbrirColecciones() => await AbrirAsync(() => new ColeccionesForm(_servicios));
+
+    private async void AbrirTiendas() => await AbrirAsync(() => new TiendasForm(_servicios));
+
+    private async void AbrirMedia() => await AbrirAsync(() => new MediaForm(_servicios));
 
     private async void AbrirResumen() => await AbrirAsync(() => new ResumenCompartibleForm(_servicios));
 
