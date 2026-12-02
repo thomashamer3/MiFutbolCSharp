@@ -33,16 +33,7 @@ public sealed class BienestarForm : ThemedForm
     private readonly Grafico _graficoAreas = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Índice por área (0-100)", Maximo = 100, FormatoValor = "0" };
     private readonly Grafico _graficoRendimiento = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Rendimiento en partidos según el día", Maximo = 10, FormatoValor = "0.0" };
 
-    private readonly TextBox _txtResumen = new()
-    {
-        Dock = DockStyle.Fill,
-        Multiline = true,
-        ReadOnly = true,
-        ScrollBars = ScrollBars.Vertical,
-        Font = new Font("Segoe UI", 9.5f),
-        Margin = new Padding(8),
-        Tag = RolTema.Campo
-    };
+    private readonly TextBox _txtResumen = Paginas.TextoLectura();
 
     private DatosBienestar _datos = DatosBienestar.Vacio;
 
@@ -57,7 +48,10 @@ public sealed class BienestarForm : ThemedForm
         Font = new Font("Segoe UI", 9f);
         KeyPreview = true;
 
-        _pestanas.TabPages.Add(CrearPaginaResumen());
+        _graficoRendimiento.TextoVacio = "Registre partidos calificados y datos de bienestar del mismo día";
+        _pestanas.TabPages.Add(Paginas.Pagina("Resumen", Paginas.Tablero(
+            [_kpiGeneral, _kpiHabitos, _kpiNutricion, _kpiMental, _kpiEntrenamiento, _kpiObjetivos],
+            _graficoIndice, _graficoAreas, _graficoRendimiento, _txtResumen)));
         foreach (SeccionBienestar s in SeccionesBienestar.Todas)
         {
             _pestanas.TabPages.Add(CrearPaginaSeccion(s));
@@ -65,7 +59,7 @@ public sealed class BienestarForm : ThemedForm
 
         _lblEstado.Tag = RolTema.TextoSecundario;
         _lblEstado.Margin = new Padding(12, 6, 12, 6);
-        Controls.Add(Columna(
+        Controls.Add(Paginas.Columna(
             (AppBrand.CrearEncabezado("Bienestar: hábitos, entrenamientos, nutrición, estado mental y objetivos", 62, 34, 14f), SizeType.AutoSize, 0),
             (_pestanas, SizeType.Percent, 100),
             (_lblEstado, SizeType.AutoSize, 0)));
@@ -114,78 +108,6 @@ public sealed class BienestarForm : ThemedForm
         base.Dispose(disposing);
     }
 
-    private static TableLayoutPanel Columna(params (Control Control, SizeType Tipo, float Alto)[] filas)
-    {
-        var tabla = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            RowCount = filas.Length,
-            BackColor = Tema.Fondo,
-            Tag = RolTema.Fondo
-        };
-        foreach (var (control, tipo, alto) in filas)
-        {
-            tabla.RowStyles.Add(new RowStyle(tipo, alto));
-            if (tipo != SizeType.AutoSize)
-            {
-                control.Dock = DockStyle.Fill;
-            }
-            tabla.Controls.Add(control);
-        }
-        return tabla;
-    }
-
-    private static TabPage CrearPagina(string titulo, Control contenido)
-    {
-        TabPage pagina = UiHelper.Pagina(titulo);
-        pagina.BackColor = Tema.Fondo;
-        pagina.Tag = RolTema.Fondo;
-        contenido.Dock = DockStyle.Fill;
-        pagina.Controls.Add(contenido);
-        return pagina;
-    }
-
-    private TabPage CrearPaginaResumen()
-    {
-        var tarjetas = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            Padding = new Padding(8, 8, 8, 0),
-            BackColor = Tema.Fondo,
-            Tag = RolTema.Fondo
-        };
-        tarjetas.Controls.AddRange([_kpiGeneral, _kpiHabitos, _kpiNutricion, _kpiMental, _kpiEntrenamiento, _kpiObjetivos]);
-        foreach (Control tarjeta in tarjetas.Controls)
-        {
-            tarjeta.Width = 166;
-        }
-
-        var graficos = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            RowCount = 2,
-            Padding = new Padding(8),
-            BackColor = Tema.Fondo,
-            Tag = RolTema.Fondo
-        };
-        graficos.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        graficos.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        graficos.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        graficos.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        _graficoRendimiento.TextoVacio = "Registre partidos calificados y datos de bienestar del mismo día";
-        foreach (Control control in new Control[] { _graficoIndice, _graficoAreas, _graficoRendimiento, _txtResumen })
-        {
-            control.Dock = DockStyle.Fill;
-            control.Margin = new Padding(8);
-            graficos.Controls.Add(control);
-        }
-
-        return CrearPagina("Resumen", Columna((tarjetas, SizeType.AutoSize, 0), (graficos, SizeType.Percent, 100)));
-    }
-
     private TabPage CrearPaginaSeccion(SeccionBienestar s)
     {
         DataGridView grid = UiHelper.CrearGrid();
@@ -193,7 +115,8 @@ public sealed class BienestarForm : ThemedForm
         grid.Margin = new Padding(8);
         foreach (CampoBienestar c in s.Campos.Where(c => c.EnGrilla))
         {
-            UiHelper.AgregarColumna(grid, c.Clave, c.Etiqueta, c.Tipo == TipoCampoBienestar.Texto ? 150 : 90);
+            // El rango "(0-10)" solo hace falta en el editor: en el encabezado no entra.
+            UiHelper.AgregarColumna(grid, c.Clave, c.Etiqueta.Split(" (")[0], c.Tipo == TipoCampoBienestar.Texto ? 150 : 90);
         }
         grid.CellDoubleClick += async (_, e) =>
         {
@@ -227,18 +150,9 @@ public sealed class BienestarForm : ThemedForm
         btnEliminar.Click += async (_, _) => await EliminarAsync(s);
         var btnExportar = UiHelper.Boton("Exportar CSV");
         btnExportar.Click += async (_, _) => await ExportarAsync(s);
-        var barra = new FlowLayoutPanel
-        {
-            AutoSize = true,
-            Dock = DockStyle.Fill,
-            Padding = new Padding(8, 6, 8, 2),
-            BackColor = Tema.Superficie,
-            Tag = RolTema.Superficie
-        };
-        barra.Controls.AddRange([btnNuevo, btnEditar, btnEliminar, btnExportar]);
 
-        return CrearPagina(s.Titulo, Columna(
-            (barra, SizeType.AutoSize, 0),
+        return Paginas.Pagina(s.Titulo, Paginas.Columna(
+            (Paginas.Barra(btnNuevo, btnEditar, btnEliminar, btnExportar), SizeType.AutoSize, 0),
             (grafico, SizeType.Percent, 42),
             (grid, SizeType.Percent, 58)));
     }
@@ -384,6 +298,12 @@ public sealed class BienestarForm : ThemedForm
         g = _vistas[SeccionesBienestar.DiasNutricionales].Grafico;
         g.Tipo = TipoGrafico.Linea;
         g.Titulo = "Evolución del peso corporal (kg)";
+        if (pesos.Count > 1)
+        {
+            // El eje empieza en 0 y la curva se ve casi plana: el título muestra el cambio exacto.
+            double primero = pesos[0].Decimal("peso_corporal")!.Value, ultimo = pesos[^1].Decimal("peso_corporal")!.Value;
+            g.Titulo += $": {primero:0.0} → {ultimo:0.0} ({ultimo - primero:+0.0;-0.0;0.0})";
+        }
         g.FormatoValor = "0.0";
         g.TextoVacio = "Registre su peso en un día nutricional para ver la evolución";
         g.Establecer(pesos.Select(d => d.Fecha().ToString("dd/MM")).ToList(),

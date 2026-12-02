@@ -135,7 +135,7 @@ public static class SeccionesBienestar
         [
             Fecha(),
             Opcion("tipo", "Tipo", "Charla", "Visualizacion", "Reflexion"),
-            Opcion("momento", "Momento del partido", "N/A", "Antes", "Despues"),
+            Opcion("momento", "Momento", "N/A", "Antes", "Despues"),
             Escala("confianza", "Confianza"),
             Escala("estres", "Estrés"),
             Escala("motivacion", "Motivación"),

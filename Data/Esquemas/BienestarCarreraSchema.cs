@@ -79,5 +79,28 @@ public static class BienestarCarreraSchema
         CREATE INDEX IF NOT EXISTS idx_bienestar_comida_fecha        ON bienestar_comida(fecha);
         CREATE INDEX IF NOT EXISTS idx_bienestar_mental_fecha        ON bienestar_sesion_mental(fecha);
         CREATE INDEX IF NOT EXISTS idx_bienestar_mental_partido      ON bienestar_sesion_mental(partido_id);
+
+        CREATE TABLE IF NOT EXISTS carrera_identidad (
+            id              INTEGER PRIMARY KEY CHECK (id = 1),
+            nombre          TEXT    NOT NULL DEFAULT '',
+            edad            INTEGER NOT NULL DEFAULT 0 CHECK (edad BETWEEN 0 AND 120),
+            pie_habil       TEXT    NOT NULL DEFAULT '',
+            posiciones      TEXT    NOT NULL DEFAULT '',
+            altura_cm       REAL,
+            peso_kg         REAL,
+            estilo          TEXT    NOT NULL DEFAULT '',
+            dorsal_favorito INTEGER NOT NULL DEFAULT 0 CHECK (dorsal_favorito BETWEEN 0 AND 99),
+            objetivos       TEXT    NOT NULL DEFAULT '',
+            historia        TEXT    NOT NULL DEFAULT '',
+            updated_at      TEXT    NOT NULL DEFAULT ''
+        );
+
+        CREATE TABLE IF NOT EXISTS carrera_partido_hito (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            partido_id INTEGER NOT NULL UNIQUE REFERENCES partido(id) ON DELETE CASCADE,
+            tipo_hito  TEXT    NOT NULL,
+            nota       TEXT    NOT NULL DEFAULT '',
+            created_at TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+        );
         """;
 }
