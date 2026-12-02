@@ -27,7 +27,11 @@ public sealed class EquiposForm : ListFormBase
 
     private readonly Label _lblPlantel = UiHelper.Separador("Plantel");
 
+    private readonly DataGridView _gridHistorial = UiHelper.CrearGrid();
+
     private List<EquipoListItem> _lista = [];
+
+    private ILookup<long, HistorialTorneo>? _historial;
 
     public EquiposForm(AppServices servicios) : base(servicios, "Equipos")
     {
@@ -48,6 +52,15 @@ public sealed class EquiposForm : ListFormBase
         UiHelper.AgregarColumna(_gridPlantel, nameof(Jugador.PosicionTexto), "Posición", 110);
         UiHelper.AgregarColumna(_gridPlantel, nameof(Jugador.CapitanTexto), "Capitán", 70);
         _gridPlantel.VirtualMode = false;
+
+        UiHelper.AgregarColumna(_gridHistorial, nameof(HistorialTorneo.Torneo), "Torneo", 140);
+        UiHelper.AgregarColumna(_gridHistorial, nameof(HistorialTorneo.Posicion), "Pos.", 40);
+        UiHelper.AgregarColumna(_gridHistorial, nameof(HistorialTorneo.Ganados), "PG", 35);
+        UiHelper.AgregarColumna(_gridHistorial, nameof(HistorialTorneo.Empatados), "PE", 35);
+        UiHelper.AgregarColumna(_gridHistorial, nameof(HistorialTorneo.Perdidos), "PP", 35);
+        UiHelper.AgregarColumna(_gridHistorial, nameof(HistorialTorneo.GolesFavor), "GF", 35);
+        UiHelper.AgregarColumna(_gridHistorial, nameof(HistorialTorneo.GolesContra), "GC", 35);
+        _gridHistorial.VirtualMode = false;
 
         // La grilla de la base se queda a la izquierda; el plantel va a la derecha.
         var raiz = (TableLayoutPanel)Grid.Parent!;
@@ -76,16 +89,20 @@ public sealed class EquiposForm : ListFormBase
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 3,
+            RowCount = 5,
             BackColor = Tema.Superficie,
             Tag = RolTema.Superficie
         };
         panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
-        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 45));
+        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
+        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 35));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
         panel.Controls.Add(_lblPlantel, 0, 0);
         panel.Controls.Add(_gridPlantel, 0, 1);
         panel.Controls.Add(_grafico, 0, 2);
+        panel.Controls.Add(UiHelper.Separador("Torneos finalizados"), 0, 3);
+        panel.Controls.Add(_gridHistorial, 0, 4);
         return panel;
     }
 
@@ -130,7 +147,9 @@ public sealed class EquiposForm : ListFormBase
         bool? activa = (_cboEstado.SelectedItem as FiltroOpcion<bool>)?.Valor;
         string buscar = TxtBuscar.Text;
 
-        _lista = await EnSegundoPlano(() => Servicios.Equipos.ObtenerListaAsync(buscar, futbol, tipo, activa));
+        (_lista, _historial) = await EnSegundoPlano(async () => (
+            await Servicios.Equipos.ObtenerListaAsync(buscar, futbol, tipo, activa),
+            await Servicios.Torneos.ObtenerHistorialAsync()));
         MostrarLista(_lista);
         MostrarPlantel();
         MensajeEstado = $"{_lista.Count} equipo(s) · {_lista.Sum(e => e.Equipo.Jugadores.Count)} jugador(es)";
@@ -147,6 +166,7 @@ public sealed class EquiposForm : ListFormBase
         List<Jugador> jugadores = equipo?.Jugadores ?? [];
         _lblPlantel.Text = equipo is null ? "Plantel" : $"Plantel de {equipo.Nombre}";
         _gridPlantel.DataSource = jugadores;
+        _gridHistorial.DataSource = equipo is null ? new List<HistorialTorneo>() : _historial?[equipo.Id].ToList();
 
         var porPosicion = jugadores.GroupBy(j => j.Posicion).OrderBy(g => g.Key).ToList();
         _grafico.Establecer(porPosicion.Select(g => g.Key.Descripcion()).ToList(),

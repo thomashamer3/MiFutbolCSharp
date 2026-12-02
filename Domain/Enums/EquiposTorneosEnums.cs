@@ -32,3 +32,26 @@ public enum PosicionJugador
 
     [Description("Delantero")] Delantero = 3
 }
+
+public enum TipoTorneo
+{
+    [Description("Liga ida y vuelta")] IdaYVuelta = 0,
+
+    [Description("Liga solo ida")] SoloIda = 1,
+
+    [Description("Eliminación directa")] EliminacionDirecta = 2,
+
+    [Description("Grupos y eliminación")] GruposYEliminacion = 3
+}
+
+/// <summary>Se guarda como texto con el nombre del miembro (MiFutbolC usa "Jugado" y NULL).</summary>
+public enum EstadoEncuentro
+{
+    [Description("Pendiente")] Pendiente,
+
+    [Description("Jugado")] Jugado,
+
+    [Description("Ganó el local por penales")] PenalesLocal,
+
+    [Description("Ganó el visitante por penales")] PenalesVisitante
+}
