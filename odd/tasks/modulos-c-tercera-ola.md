@@ -36,7 +36,7 @@ Desactivado (sin configuración). Runner: `dotnet test "tests\MiFutbolC.Tests\Mi
 - [x] V1 Equipos (5) + Torneos (11) + Temporada (12). Ruta: delegado (worktree; disparador writer). Commits `77f588c`, `22a3d3d`, `a5266ee`, `2c17630` (cherry-pick) + integración en panel y exportación. Capturas claro/oscuro revisadas. 239/239 pruebas. Extra: pie de listas sin corte; exportación por rowid. RDD: unavailable.
 - [x] V2 Bienestar (14) + Carrera (15). Ruta: delegado (worktree; disparador writer). Commits `94b4e79` y `8b9b2ef` (cherry-pick de `934469b` y `d39288f`) + integración en el panel y la exportación. Capturas claro/oscuro revisadas. Extra: aviso al descartar la ficha sin guardar y barras de desplazamiento oscuras. La fórmula de nivel es propia (ni C ni R tienen una). RDD: unavailable.
 - [ ] V3 Colecciones (17) + Tiendas (19) + Referencias multimedia (20). Ruta: delegado (worktree; disparador writer).
-- [ ] V4 Resumen compartible (22, HTML/texto) + Ranking de amigos (23). Ruta: delegado (worktree; disparador writer).
+- [x] V4 Resumen compartible (22, HTML/texto/PNG) + Ranking de amigos (23). Ruta: delegado (worktree; disparador writer). Commits `f4be874`, `2f19848` (cherry-pick) + integración en panel y exportación. 259/259 pruebas. Capturas revisadas. RDD: unavailable.
 - [x] V5 Panel: 13 y 25, verificación de atajos con eventos de teclado reales. Ruta: inline. 54 casos con WM_KEYDOWN sobre el MainForm real (15 números, Enter, Esc, teclado numérico; foco en barra lateral, botón y grilla). Encontró y corrigió: Enter con un botón enfocado lo pulsaba; un número a medio teclear podía abrir una segunda ventana. RDD: unavailable.
 - [ ] V6 Integración (teclas, barra lateral, menús, exportar todo), capturas claro/oscuro, docs. Ruta: inline.
 
