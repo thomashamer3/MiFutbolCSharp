@@ -38,6 +38,7 @@ public sealed class AppServices
         Equipos = new EquipoService(new EquipoRepository(database));
         Torneos = new TorneoService(new TorneoRepository(database));
         Temporadas = new TemporadaService(new TemporadaRepository(database), Partidos, Lesiones, Finanzas, Torneos);
+        Amigos = new AmigosService(new AmigoRepository(database), Estadisticas);
     }
 
     public AppPaths Paths { get; }
@@ -61,4 +62,5 @@ public sealed class AppServices
     public EquipoService Equipos { get; }
     public TorneoService Torneos { get; }
     public TemporadaService Temporadas { get; }
+    public AmigosService Amigos { get; }
 }
