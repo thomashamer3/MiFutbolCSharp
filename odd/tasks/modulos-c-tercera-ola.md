@@ -50,3 +50,4 @@ Desactivado (sin configuración). Runner: `dotnet test "tests\MiFutbolC.Tests\Mi
 
 - Inicio: 176/176 pruebas, 0 advertencias (commit `dca5ce4`).
 - 2026-12-02: los primeros agentes se cortaron por límite de uso sin dejar cambios; V1 y V2 relanzados (commit por módulo); V3 y V4 después.
+- Espejo Engram: PENDIENTE (el servidor rechazó la escritura: "Claude host session already ended").
