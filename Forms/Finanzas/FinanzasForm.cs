@@ -147,10 +147,10 @@ public sealed class FinanzasForm : ThemedForm
         base.Dispose(disposing);
     }
 
-    private static string Dinero(long centavos) => $"$ {centavos / 100m:N2}";
+    internal static string Dinero(long centavos) => $"$ {centavos / 100m:N2}";
 
     /// <summary>Valor grande de la tarjeta: sin decimales y en millones si no entra.</summary>
-    private static string Abreviado(long centavos)
+    internal static string Abreviado(long centavos)
     {
         decimal pesos = centavos / 100m;
         decimal abs = Math.Abs(pesos);
