@@ -33,6 +33,7 @@ public sealed class AppServices
         Exportacion = new ExportacionService(database);
         Recordatorios = new RecordatorioService(new RecordatorioRepository(database), Partidos);
         Finanzas = new FinanzasService(new FinanzasRepository(database));
+        Bienestar = new BienestarService(new BienestarRepository(database), Estadisticas);
     }
 
     public AppPaths Paths { get; }
@@ -51,4 +52,5 @@ public sealed class AppServices
     public ExportacionService Exportacion { get; }
     public RecordatorioService Recordatorios { get; }
     public FinanzasService Finanzas { get; }
+    public BienestarService Bienestar { get; }
 }
