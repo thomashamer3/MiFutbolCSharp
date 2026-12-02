@@ -12,7 +12,8 @@ public sealed class ExportacionService
     // Solo datos del usuario: sin cuentas, contraseñas ni estado de sincronización.
     public static readonly IReadOnlyList<string> Tablas = ["camiseta", "cancha", "botin", "partido", "lesion", "recordatorio", "movimiento_financiero", "presupuesto_mensual",
         "bienestar_habito", "bienestar_entrenamiento", "bienestar_comida", "bienestar_dia_nutricional", "bienestar_sesion_mental", "bienestar_objetivo",
-        "carrera_identidad", "carrera_partido_hito"];
+        "carrera_identidad", "carrera_partido_hito",
+        "equipo", "jugador", "torneo", "equipo_torneo", "partido_torneo", "equipo_historial", "temporada", "torneo_temporada"];
 
     private readonly Database _db;
 
@@ -31,7 +32,7 @@ public sealed class ExportacionService
         foreach (string tabla in Tablas)
         {
             await using var cmd = cn.CreateCommand();
-            cmd.CommandText = $"SELECT * FROM {tabla} ORDER BY id;";
+            cmd.CommandText = $"SELECT * FROM {tabla} ORDER BY rowid;";
             var filas = new List<Dictionary<string, object?>>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))

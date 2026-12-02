@@ -87,6 +87,7 @@ public abstract class ListFormBase : ThemedForm
         LblEstado = new Label
         {
             Dock = DockStyle.Fill,
+            AutoSize = true,
             Text = "Cargando...",
             Padding = new Padding(10, 6, 10, 6),
             ForeColor = Tema.TextoSecundario,

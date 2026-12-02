@@ -9,6 +9,7 @@ using MiFutbolC.Forms.Calendario;
 using MiFutbolC.Forms.Camisetas;
 using MiFutbolC.Forms.Canchas;
 using MiFutbolC.Forms.Carrera;
+using MiFutbolC.Forms.Equipos;
 using MiFutbolC.Forms.Estadisticas;
 using MiFutbolC.Forms.Finanzas;
 using MiFutbolC.Forms.Lesiones;
@@ -18,6 +19,8 @@ using MiFutbolC.Forms.Recordatorios;
 using MiFutbolC.Forms.Records;
 using MiFutbolC.Forms.Shared;
 using MiFutbolC.Forms.Sync;
+using MiFutbolC.Forms.Temporadas;
+using MiFutbolC.Forms.Torneos;
 using MiFutbolC.Forms.Tutorial;
 using MiFutbolC.Forms.Usuarios;
 using MiFutbolC.Infrastructure;
@@ -149,11 +152,14 @@ public sealed class MainForm : ThemedForm
             [2] = ("Camisetas", AbrirCamisetas),
             [3] = ("Canchas", AbrirCanchas),
             [4] = ("Botines", AbrirBotines),
+            [5] = ("Equipos", AbrirEquipos),
             [6] = ("Partidos", AbrirPartidos),
             [7] = ("Lesiones", AbrirLesiones),
             [8] = ("Estadísticas", AbrirEstadisticas),
             [9] = ("Logros", AbrirLogros),
             [10] = ("Financiamiento", AbrirFinanzas),
+            [11] = ("Torneos", AbrirTorneos),
+            [12] = ("Temporada", AbrirTemporadas),
             [13] = ("Análisis", AbrirAnalisis),
             [14] = ("Bienestar", AbrirBienestar),
             [15] = ("Carrera futbolística", AbrirCarrera),
@@ -199,12 +205,15 @@ public sealed class MainForm : ThemedForm
         catalogos.DropDownItems.Add(Item("&Camisetas", "2", AbrirCamisetas));
         catalogos.DropDownItems.Add(Item("Ca&nchas", "3", AbrirCanchas));
         catalogos.DropDownItems.Add(Item("&Botines", "4", AbrirBotines));
+        catalogos.DropDownItems.Add(Item("&Equipos", "5", AbrirEquipos));
 
         var juego = new ToolStripMenuItem("&Juego");
         juego.DropDownItems.Add(Item("&Calendario", "1", AbrirCalendario));
         juego.DropDownItems.Add(Item("&Partidos", "6", AbrirPartidos));
         juego.DropDownItems.Add(Item("&Lesiones", "7", AbrirLesiones));
         juego.DropDownItems.Add(Item("&Estadísticas", "8", AbrirEstadisticas));
+        juego.DropDownItems.Add(Item("&Torneos", "11", AbrirTorneos));
+        juego.DropDownItems.Add(Item("Te&mporada", "12", AbrirTemporadas));
         juego.DropDownItems.Add(Item("&Análisis", "13", AbrirAnalisis));
         juego.DropDownItems.Add(Item("Lo&gros", "9", AbrirLogros));
         juego.DropDownItems.Add(Item("&Financiamiento", "10", AbrirFinanzas));
@@ -287,11 +296,14 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(new BotonLateral("2", "Camisetas", AbrirCamisetas));
         panel.Controls.Add(new BotonLateral("3", "Canchas", AbrirCanchas));
         panel.Controls.Add(new BotonLateral("4", "Botines", AbrirBotines));
+        panel.Controls.Add(new BotonLateral("5", "Equipos", AbrirEquipos));
         panel.Controls.Add(new BotonLateral("6", "Partidos", AbrirPartidos));
         panel.Controls.Add(new BotonLateral("7", "Lesiones", AbrirLesiones));
         panel.Controls.Add(new BotonLateral("8", "Estadísticas", AbrirEstadisticas));
         panel.Controls.Add(new BotonLateral("9", "Logros", AbrirLogros));
         panel.Controls.Add(new BotonLateral("10", "Financiamiento", AbrirFinanzas));
+        panel.Controls.Add(new BotonLateral("11", "Torneos", AbrirTorneos));
+        panel.Controls.Add(new BotonLateral("12", "Temporada", AbrirTemporadas));
         panel.Controls.Add(new BotonLateral("13", "Análisis", AbrirAnalisis));
         panel.Controls.Add(new BotonLateral("14", "Bienestar", AbrirBienestar));
         panel.Controls.Add(new BotonLateral("15", "Carrera", AbrirCarrera));
@@ -772,6 +784,12 @@ public sealed class MainForm : ThemedForm
     private async void AbrirCanchas() => await AbrirAsync(() => new CanchaListForm(_servicios));
 
     private async void AbrirBotines() => await AbrirAsync(() => new BotinListForm(_servicios));
+
+    private async void AbrirEquipos() => await AbrirAsync(() => new EquiposForm(_servicios));
+
+    private async void AbrirTorneos() => await AbrirAsync(() => new TorneosForm(_servicios));
+
+    private async void AbrirTemporadas() => await AbrirAsync(() => new TemporadasForm(_servicios));
 
     private async void AbrirPartidos() => await AbrirAsync(() => new PartidoListForm(_servicios));
 
