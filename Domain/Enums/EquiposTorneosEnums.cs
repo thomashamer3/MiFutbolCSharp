@@ -44,6 +44,15 @@ public enum TipoTorneo
     [Description("Grupos y eliminación")] GruposYEliminacion = 3
 }
 
+public enum EstadoTemporada
+{
+    [Description("Planificada")] Planificada,
+
+    [Description("Activa")] Activa,
+
+    [Description("Finalizada")] Finalizada
+}
+
 /// <summary>Se guarda como texto con el nombre del miembro (MiFutbolC usa "Jugado" y NULL).</summary>
 public enum EstadoEncuentro
 {
