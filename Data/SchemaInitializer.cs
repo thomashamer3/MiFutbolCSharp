@@ -384,7 +384,7 @@ public sealed class SchemaInitializer
 
         await using (var cmd = cn.CreateCommand())
         {
-            cmd.CommandText = RecordatoriosSchema.Sql + FinanzasSchema.Sql + BienestarCarreraSchema.Sql;
+            cmd.CommandText = RecordatoriosSchema.Sql + FinanzasSchema.Sql + BienestarCarreraSchema.Sql + EquiposTorneosSchema.Sql;
             await cmd.ExecuteNonQueryAsync(ct);
         }
 

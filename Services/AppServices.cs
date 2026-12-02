@@ -35,6 +35,7 @@ public sealed class AppServices
         Finanzas = new FinanzasService(new FinanzasRepository(database));
         Bienestar = new BienestarService(new BienestarRepository(database), Estadisticas);
         Carrera = new CarreraService(new CarreraRepository(database), Estadisticas, Lesiones);
+        Equipos = new EquipoService(new EquipoRepository(database));
     }
 
     public AppPaths Paths { get; }
@@ -55,4 +56,5 @@ public sealed class AppServices
     public FinanzasService Finanzas { get; }
     public BienestarService Bienestar { get; }
     public CarreraService Carrera { get; }
+    public EquipoService Equipos { get; }
 }
