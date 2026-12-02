@@ -41,6 +41,7 @@ public sealed class AppServices
         Amigos = new AmigosService(new AmigoRepository(database), Estadisticas);
         Colecciones = new ColeccionesService(new ColeccionesRepository(database));
         Tiendas = new TiendaService(new TiendaRepository(database));
+        Media = new MediaService(new MediaRepository(database));
     }
 
     public AppPaths Paths { get; }
@@ -67,4 +68,5 @@ public sealed class AppServices
     public AmigosService Amigos { get; }
     public ColeccionesService Colecciones { get; }
     public TiendaService Tiendas { get; }
+    public MediaService Media { get; }
 }
