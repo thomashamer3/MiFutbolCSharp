@@ -10,7 +10,7 @@ public sealed class EquipamientoEditForm : ThemedForm
 {
     private readonly AppServices _servicios;
 
-    private readonly Equipamiento? _original;
+    private readonly long _id;
 
     private readonly ValidadorForm _validador;
 
@@ -38,26 +38,34 @@ public sealed class EquipamientoEditForm : ThemedForm
 
     private readonly NumericUpDown _numRating = UiHelper.Numero(1, 10, 5);
 
+    private readonly ComboBox _cboTienda = UiHelper.Combo();
+
     private readonly TextBox _txtNotas = UiHelper.Texto(multiline: true, maxLength: 500);
 
     private readonly CheckBox _chkActivo = UiHelper.Check("Lo sigue usando");
 
-    public EquipamientoEditForm(AppServices servicios, Equipamiento? equipo)
+    /// <param name="servicios">Servicios de la aplicación.</param>
+    /// <param name="tiendas">Tiendas que se pueden elegir.</param>
+    /// <param name="equipo">Compra a editar; con Id 0 es nueva y sus datos son los iniciales.</param>
+    public EquipamientoEditForm(AppServices servicios, IReadOnlyList<Tienda> tiendas, Equipamiento? equipo)
     {
         _servicios = servicios;
-        _original = equipo;
+        Equipamiento e = equipo ?? new Equipamiento();
+        _id = e.Id;
         _validador = new ValidadorForm(this);
 
-        Text = equipo is null ? "Nueva compra de equipamiento" : "Editar equipamiento";
+        Text = e.Id == 0 ? "Nueva compra de equipamiento" : "Editar equipamiento";
         StartPosition = FormStartPosition.CenterParent;
         MinimumSize = new Size(520, 480);
-        ClientSize = new Size(620, 590);
+        ClientSize = new Size(620, 620);
         BackColor = Tema.Fondo;
         Font = new Font("Segoe UI", 9f);
 
         UiHelper.CargarComboEnum(_cboTipo, EnumHelper.Opciones<TipoEquipamiento>());
         UiHelper.CargarComboEnum(_cboEstado, EnumHelper.Opciones<EstadoEquipamiento>());
-        Equipamiento e = equipo ?? new Equipamiento();
+        var opciones = tiendas.Select(t => new OpcionEntidad(t.Id, t.Nombre)).Prepend(new(null, "(Sin tienda)")).ToList();
+        UiHelper.CargarOpciones(_cboTienda, opciones);
+        _cboTienda.SelectedIndex = Math.Max(0, opciones.FindIndex(o => o.Id == e.TiendaId));
         UiHelper.SeleccionarValor(_cboTipo, e.Tipo);
         UiHelper.SeleccionarValor(_cboEstado, e.EstadoFisico);
         _txtMarca.Text = e.Marca;
@@ -74,6 +82,7 @@ public sealed class EquipamientoEditForm : ThemedForm
         Label lblTipo = UiHelper.AgregarFila(tabla, "Tipo", _cboTipo, obligatorio: true);
         Label lblMarca = UiHelper.AgregarFila(tabla, "Marca", _txtMarca);
         UiHelper.AgregarFila(tabla, "Modelo", _txtModelo);
+        UiHelper.AgregarFila(tabla, "Tienda", _cboTienda);
         UiHelper.AgregarFila(tabla, "Fecha de compra", _dtpCompra);
         UiHelper.AgregarFila(tabla, "Precio", _numPrecio);
         UiHelper.AgregarFila(tabla, "Partidos usados", _numPartidos);
@@ -108,7 +117,7 @@ public sealed class EquipamientoEditForm : ThemedForm
         {
             var e = new Equipamiento
             {
-                Id = _original?.Id ?? 0,
+                Id = _id,
                 Tipo = ((EnumOption<TipoEquipamiento>)_cboTipo.SelectedItem!).Valor,
                 Marca = _txtMarca.Text,
                 Modelo = _txtModelo.Text,
@@ -119,7 +128,7 @@ public sealed class EquipamientoEditForm : ThemedForm
                 Rating = (int)_numRating.Value,
                 Notas = _txtNotas.Text,
                 Activo = _chkActivo.Checked,
-                TiendaId = _original?.TiendaId
+                TiendaId = (_cboTienda.SelectedItem as OpcionEntidad)?.Id
             };
             await AsyncBackground.EjecutarAsync(() => _servicios.Colecciones.GuardarEquipamientoAsync(e));
             DialogResult = DialogResult.OK;

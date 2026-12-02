@@ -368,10 +368,18 @@ public sealed class ColeccionesForm : ThemedForm
 
     private async Task AbrirEquipamientoAsync(Equipamiento? equipo)
     {
-        using var editor = new EquipamientoEditForm(_servicios, equipo);
-        if (editor.ShowDialog(this) == DialogResult.OK)
+        try
         {
-            await CargarAsync();
+            var tiendas = await AsyncBackground.EjecutarAsync(() => _servicios.Tiendas.ObtenerTodasAsync());
+            using var editor = new EquipamientoEditForm(_servicios, tiendas, equipo);
+            if (editor.ShowDialog(this) == DialogResult.OK)
+            {
+                await CargarAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            UiHelper.MostrarError(this, ex, "abrir el equipamiento");
         }
     }
 
