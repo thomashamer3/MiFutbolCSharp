@@ -2,6 +2,7 @@ using MiFutbolC.Domain.Entities;
 using MiFutbolC.Domain.Estadisticas;
 using MiFutbolC.Domain.ViewModels;
 using MiFutbolC.Forms.Ajustes;
+using MiFutbolC.Forms.Amigos;
 using MiFutbolC.Forms.Backups;
 using MiFutbolC.Forms.Bienestar;
 using MiFutbolC.Forms.Botines;
@@ -17,6 +18,7 @@ using MiFutbolC.Forms.Logros;
 using MiFutbolC.Forms.Partidos;
 using MiFutbolC.Forms.Recordatorios;
 using MiFutbolC.Forms.Records;
+using MiFutbolC.Forms.Resumen;
 using MiFutbolC.Forms.Shared;
 using MiFutbolC.Forms.Sync;
 using MiFutbolC.Forms.Temporadas;
@@ -166,6 +168,8 @@ public sealed class MainForm : ThemedForm
             [16] = ("Recordatorios", AbrirRecordatorios),
             [18] = ("Récords y rankings", AbrirRecords),
             [21] = ("Tutorial", AbrirTutorial),
+            [22] = ("Resumen compartible", AbrirResumen),
+            [23] = ("Ranking de amigos", AbrirAmigos),
             [24] = ("Ajustes", AbrirAjustes),
             [25] = ("Sincronización", AbrirSincronizacion)
         };
@@ -221,6 +225,8 @@ public sealed class MainForm : ThemedForm
         juego.DropDownItems.Add(Item("Carrera &futbolística", "15", AbrirCarrera));
         juego.DropDownItems.Add(Item("&Recordatorios", "16", AbrirRecordatorios));
         juego.DropDownItems.Add(Item("Ré&cords y rankings", "18", AbrirRecords));
+        juego.DropDownItems.Add(Item("Resumen compartible", "22", AbrirResumen));
+        juego.DropDownItems.Add(Item("Ranking de amigos", "23", AbrirAmigos));
 
         var ver = new ToolStripMenuItem("&Ver");
         var menuTema = new ToolStripMenuItem("&Tema");
@@ -309,6 +315,8 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(new BotonLateral("15", "Carrera", AbrirCarrera));
         panel.Controls.Add(new BotonLateral("16", "Recordatorios", AbrirRecordatorios));
         panel.Controls.Add(new BotonLateral("18", "Récords y rankings", AbrirRecords));
+        panel.Controls.Add(new BotonLateral("22", "Resumen compartible", AbrirResumen));
+        panel.Controls.Add(new BotonLateral("23", "Ranking de amigos", AbrirAmigos));
         panel.Controls.Add(Titulo("HERRAMIENTAS"));
         panel.Controls.Add(new BotonLateral("25", "Sincronización", AbrirSincronizacion));
         panel.Controls.Add(new BotonLateral("", "Copias de seguridad", AbrirCopiasDeSeguridad));
@@ -815,6 +823,10 @@ public sealed class MainForm : ThemedForm
     private async void AbrirCarrera() => await AbrirAsync(() => new CarreraForm(_servicios));
 
     private async void AbrirRecordatorios() => await AbrirAsync(() => new RecordatoriosForm(_servicios));
+
+    private async void AbrirResumen() => await AbrirAsync(() => new ResumenCompartibleForm(_servicios));
+
+    private async void AbrirAmigos() => await AbrirAsync(() => new AmigosForm(_servicios));
 
     private async void AbrirTutorial() => await AbrirAsync(() => new TutorialForm(_servicios));
 

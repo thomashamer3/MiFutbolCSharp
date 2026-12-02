@@ -13,7 +13,7 @@ public sealed class ExportacionService
     public static readonly IReadOnlyList<string> Tablas = ["camiseta", "cancha", "botin", "partido", "lesion", "recordatorio", "movimiento_financiero", "presupuesto_mensual",
         "bienestar_habito", "bienestar_entrenamiento", "bienestar_comida", "bienestar_dia_nutricional", "bienestar_sesion_mental", "bienestar_objetivo",
         "carrera_identidad", "carrera_partido_hito",
-        "equipo", "jugador", "torneo", "equipo_torneo", "partido_torneo", "equipo_historial", "temporada", "torneo_temporada"];
+        "equipo", "jugador", "torneo", "equipo_torneo", "partido_torneo", "equipo_historial", "temporada", "torneo_temporada", "amigo"];
 
     private readonly Database _db;
 
