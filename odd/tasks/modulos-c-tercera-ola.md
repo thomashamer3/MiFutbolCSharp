@@ -37,7 +37,7 @@ Desactivado (sin configuración). Runner: `dotnet test "tests\MiFutbolC.Tests\Mi
 - [ ] V2 Bienestar (14) + Carrera (15). Ruta: delegado (worktree; disparador writer).
 - [ ] V3 Colecciones (17) + Tiendas (19) + Referencias multimedia (20). Ruta: delegado (worktree; disparador writer).
 - [ ] V4 Resumen compartible (22, HTML/texto) + Ranking de amigos (23). Ruta: delegado (worktree; disparador writer).
-- [ ] V5 Panel: 13 y 25, verificación de atajos con eventos de teclado reales. Ruta: inline.
+- [x] V5 Panel: 13 y 25, verificación de atajos con eventos de teclado reales. Ruta: inline. 54 casos con WM_KEYDOWN sobre el MainForm real (15 números, Enter, Esc, teclado numérico; foco en barra lateral, botón y grilla). Encontró y corrigió: Enter con un botón enfocado lo pulsaba; un número a medio teclear podía abrir una segunda ventana. RDD: unavailable.
 - [ ] V6 Integración (teclas, barra lateral, menús, exportar todo), capturas claro/oscuro, docs. Ruta: inline.
 
 ## Criterios de aceptación
@@ -49,3 +49,4 @@ Desactivado (sin configuración). Runner: `dotnet test "tests\MiFutbolC.Tests\Mi
 ## Progreso y evidencia
 
 - Inicio: 176/176 pruebas, 0 advertencias (commit `dca5ce4`).
+- 2026-12-02: los primeros agentes se cortaron por límite de uso sin dejar cambios; V1 y V2 relanzados (commit por módulo); V3 y V4 después.

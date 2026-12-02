@@ -152,10 +152,12 @@ public sealed class MainForm : ThemedForm
             [8] = ("Estadísticas", AbrirEstadisticas),
             [9] = ("Logros", AbrirLogros),
             [10] = ("Financiamiento", AbrirFinanzas),
+            [13] = ("Análisis", AbrirAnalisis),
             [16] = ("Recordatorios", AbrirRecordatorios),
             [18] = ("Récords y rankings", AbrirRecords),
             [21] = ("Tutorial", AbrirTutorial),
-            [24] = ("Ajustes", AbrirAjustes)
+            [24] = ("Ajustes", AbrirAjustes),
+            [25] = ("Sincronización", AbrirSincronizacion)
         };
         _atajo = new AtajoNumerico(_modulos.Keys);
         _esperaAtajo.Tick += (_, _) => ConfirmarAtajo();
@@ -184,7 +186,7 @@ public sealed class MainForm : ThemedForm
 
         var archivo = new ToolStripMenuItem("&Archivo");
         archivo.DropDownItems.Add("&Copias de seguridad...", null, (_, _) => AbrirCopiasDeSeguridad());
-        archivo.DropDownItems.Add("S&incronización...", null, (_, _) => AbrirSincronizacion());
+        archivo.DropDownItems.Add(Item("S&incronización...", "25", AbrirSincronizacion));
         archivo.DropDownItems.Add("&Abrir carpeta de datos", null, (_, _) => AbrirCarpetaDatos());
         archivo.DropDownItems.Add(new ToolStripSeparator());
         archivo.DropDownItems.Add("&Salir", null, (_, _) => Close());
@@ -199,6 +201,7 @@ public sealed class MainForm : ThemedForm
         juego.DropDownItems.Add(Item("&Partidos", "6", AbrirPartidos));
         juego.DropDownItems.Add(Item("&Lesiones", "7", AbrirLesiones));
         juego.DropDownItems.Add(Item("&Estadísticas", "8", AbrirEstadisticas));
+        juego.DropDownItems.Add(Item("&Análisis", "13", AbrirAnalisis));
         juego.DropDownItems.Add(Item("Lo&gros", "9", AbrirLogros));
         juego.DropDownItems.Add(Item("&Financiamiento", "10", AbrirFinanzas));
         juego.DropDownItems.Add(Item("&Recordatorios", "16", AbrirRecordatorios));
@@ -283,10 +286,11 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(new BotonLateral("8", "Estadísticas", AbrirEstadisticas));
         panel.Controls.Add(new BotonLateral("9", "Logros", AbrirLogros));
         panel.Controls.Add(new BotonLateral("10", "Financiamiento", AbrirFinanzas));
+        panel.Controls.Add(new BotonLateral("13", "Análisis", AbrirAnalisis));
         panel.Controls.Add(new BotonLateral("16", "Recordatorios", AbrirRecordatorios));
         panel.Controls.Add(new BotonLateral("18", "Récords y rankings", AbrirRecords));
         panel.Controls.Add(Titulo("HERRAMIENTAS"));
-        panel.Controls.Add(new BotonLateral("", "Sincronización", AbrirSincronizacion));
+        panel.Controls.Add(new BotonLateral("25", "Sincronización", AbrirSincronizacion));
         panel.Controls.Add(new BotonLateral("", "Copias de seguridad", AbrirCopiasDeSeguridad));
         panel.Controls.Add(new BotonLateral("21", "Tutorial", AbrirTutorial));
         panel.Controls.Add(new BotonLateral("24", "Ajustes", AbrirAjustes));
@@ -586,23 +590,36 @@ public sealed class MainForm : ThemedForm
                     break;
             }
         }
-        else if (e.KeyCode == Keys.Enter && _atajo.Buffer.Length > 0)
-        {
-            e.Handled = e.SuppressKeyPress = true;
-            ConfirmarAtajo();
-        }
-        else if (e.KeyCode == Keys.Escape && _atajo.Buffer.Length > 0)
-        {
-            e.Handled = e.SuppressKeyPress = true;
-            _esperaAtajo.Stop();
-            _atajo.Cancelar();
-            _lblEstado.Text = "Listo";
-        }
         else if (e.KeyCode == Keys.F5)
         {
             e.Handled = true;
             await ActualizarResumenAsync();
         }
+    }
+
+    // Enter y Esc van aquí: con un botón enfocado, WinForms los consume antes de KeyDown.
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (_atajo.Buffer.Length > 0 && keyData == Keys.Enter)
+        {
+            ConfirmarAtajo();
+            return true;
+        }
+
+        if (_atajo.Buffer.Length > 0 && keyData == Keys.Escape)
+        {
+            CancelarAtajo();
+            _lblEstado.Text = "Listo";
+            return true;
+        }
+
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    private void CancelarAtajo()
+    {
+        _esperaAtajo.Stop();
+        _atajo.Cancelar();
     }
 
     private void ConfirmarAtajo()
@@ -733,6 +750,8 @@ public sealed class MainForm : ThemedForm
 
     private async Task AbrirAsync(Func<Form> crear)
     {
+        // Un número a medio teclear no debe abrir otra ventana encima de esta.
+        CancelarAtajo();
         using Form form = crear();
         form.ShowDialog(this);
         await ActualizarResumenAsync();
@@ -751,6 +770,9 @@ public sealed class MainForm : ThemedForm
     private async void AbrirLesiones() => await AbrirAsync(() => new LesionListForm(_servicios));
 
     private async void AbrirEstadisticas() => await AbrirAsync(() => new EstadisticasForm(_servicios));
+
+    private async void AbrirAnalisis()
+        => await AbrirAsync(() => new EstadisticasForm(_servicios, EstadisticasForm.PestanaAnalisis));
 
     private async void AbrirSincronizacion() => await AbrirAsync(() => new SyncForm(_servicios));
 

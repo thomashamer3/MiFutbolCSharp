@@ -61,7 +61,9 @@ public sealed class EstadisticasForm : ThemedForm
 
     private ResumenEstadisticas? _resumen;
 
-    public EstadisticasForm(AppServices servicios)
+    public const int PestanaAnalisis = 3;
+
+    public EstadisticasForm(AppServices servicios, int pestana = 0)
     {
         _servicios = servicios;
         Text = "Estadísticas";
@@ -99,6 +101,7 @@ public sealed class EstadisticasForm : ThemedForm
         pestanas.TabPages.Add(CrearPagina("Por mes", Grilla(1, 2, _graficoMesGoles, _graficoMesPartidos)));
         pestanas.TabPages.Add(CrearPaginaGrupos());
         pestanas.TabPages.Add(CrearPaginaAnalisis());
+        pestanas.SelectedIndex = pestana;
 
         var raiz = new TableLayoutPanel
         {
