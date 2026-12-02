@@ -382,11 +382,7 @@ public sealed class SchemaInitializer
             await cmd.ExecuteNonQueryAsync(ct);
         }
 
-        await using (var cmd = cn.CreateCommand())
-        {
-            cmd.CommandText = RecordatoriosSchema.Sql + FinanzasSchema.Sql + BienestarCarreraSchema.Sql + EquiposTorneosSchema.Sql + AmigosSchema.Sql + ColeccionesSchema.Sql;
-            await cmd.ExecuteNonQueryAsync(ct);
-        }
+        await EsquemasModulos.AplicarAsync(cn, ct);
 
         await using (var tx = (SqliteTransaction)await cn.BeginTransactionAsync(ct))
         {
