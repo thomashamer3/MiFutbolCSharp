@@ -3,10 +3,12 @@ using MiFutbolC.Domain.Estadisticas;
 using MiFutbolC.Domain.ViewModels;
 using MiFutbolC.Forms.Ajustes;
 using MiFutbolC.Forms.Backups;
+using MiFutbolC.Forms.Bienestar;
 using MiFutbolC.Forms.Botines;
 using MiFutbolC.Forms.Calendario;
 using MiFutbolC.Forms.Camisetas;
 using MiFutbolC.Forms.Canchas;
+using MiFutbolC.Forms.Carrera;
 using MiFutbolC.Forms.Estadisticas;
 using MiFutbolC.Forms.Finanzas;
 using MiFutbolC.Forms.Lesiones;
@@ -153,6 +155,8 @@ public sealed class MainForm : ThemedForm
             [9] = ("Logros", AbrirLogros),
             [10] = ("Financiamiento", AbrirFinanzas),
             [13] = ("Análisis", AbrirAnalisis),
+            [14] = ("Bienestar", AbrirBienestar),
+            [15] = ("Carrera futbolística", AbrirCarrera),
             [16] = ("Recordatorios", AbrirRecordatorios),
             [18] = ("Récords y rankings", AbrirRecords),
             [21] = ("Tutorial", AbrirTutorial),
@@ -204,6 +208,8 @@ public sealed class MainForm : ThemedForm
         juego.DropDownItems.Add(Item("&Análisis", "13", AbrirAnalisis));
         juego.DropDownItems.Add(Item("Lo&gros", "9", AbrirLogros));
         juego.DropDownItems.Add(Item("&Financiamiento", "10", AbrirFinanzas));
+        juego.DropDownItems.Add(Item("&Bienestar", "14", AbrirBienestar));
+        juego.DropDownItems.Add(Item("Carrera &futbolística", "15", AbrirCarrera));
         juego.DropDownItems.Add(Item("&Recordatorios", "16", AbrirRecordatorios));
         juego.DropDownItems.Add(Item("Ré&cords y rankings", "18", AbrirRecords));
 
@@ -287,6 +293,8 @@ public sealed class MainForm : ThemedForm
         panel.Controls.Add(new BotonLateral("9", "Logros", AbrirLogros));
         panel.Controls.Add(new BotonLateral("10", "Financiamiento", AbrirFinanzas));
         panel.Controls.Add(new BotonLateral("13", "Análisis", AbrirAnalisis));
+        panel.Controls.Add(new BotonLateral("14", "Bienestar", AbrirBienestar));
+        panel.Controls.Add(new BotonLateral("15", "Carrera", AbrirCarrera));
         panel.Controls.Add(new BotonLateral("16", "Recordatorios", AbrirRecordatorios));
         panel.Controls.Add(new BotonLateral("18", "Récords y rankings", AbrirRecords));
         panel.Controls.Add(Titulo("HERRAMIENTAS"));
@@ -783,6 +791,10 @@ public sealed class MainForm : ThemedForm
     private async void AbrirRecords() => await AbrirAsync(() => new RecordsForm(_servicios));
 
     private async void AbrirFinanzas() => await AbrirAsync(() => new FinanzasForm(_servicios));
+
+    private async void AbrirBienestar() => await AbrirAsync(() => new BienestarForm(_servicios));
+
+    private async void AbrirCarrera() => await AbrirAsync(() => new CarreraForm(_servicios));
 
     private async void AbrirRecordatorios() => await AbrirAsync(() => new RecordatoriosForm(_servicios));
 
