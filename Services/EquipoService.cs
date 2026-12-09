@@ -156,7 +156,7 @@ public sealed class EquipoService
             // El archivo pudo moverse: solo se valida la forma de la ruta, como al abrirla.
             if (!ReferenciaExterna.EsImagenLocal(ReferenciaExterna.Validar(ruta, debeExistir: false)))
             {
-                throw new ValidationException("La imagen del equipo debe ser un archivo de imagen de este equipo.");
+                throw new ValidationException("La imagen del equipo debe ser un archivo de imagen de esta computadora.");
             }
         }
         catch (ValidationException ex) when (!ex.Message.StartsWith("La imagen"))
