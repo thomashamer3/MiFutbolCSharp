@@ -25,8 +25,8 @@ public sealed class BotonLateral : Control
         _accion = accion;
         Text = texto;
         Font = new Font("Segoe UI", 9.5f);
-        Height = 33;
-        Margin = new Padding(0, 1, 0, 1);
+        Height = 28;
+        Margin = new Padding(0);
         Cursor = Cursors.Hand;
         TabStop = true;
         AccessibleRole = AccessibleRole.PushButton;

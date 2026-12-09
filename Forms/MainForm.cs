@@ -234,8 +234,8 @@ public sealed class MainForm : ThemedForm
         juego.DropDownItems.Add(Item("Carrera &futbolística", "15", AbrirCarrera));
         juego.DropDownItems.Add(Item("&Recordatorios", "16", AbrirRecordatorios));
         juego.DropDownItems.Add(Item("Ré&cords y rankings", "18", AbrirRecords));
-        juego.DropDownItems.Add(Item("Resumen compartible", "22", AbrirResumen));
-        juego.DropDownItems.Add(Item("Ranking de amigos", "23", AbrirAmigos));
+        juego.DropDownItems.Add(Item("Res&umen compartible", "22", AbrirResumen));
+        juego.DropDownItems.Add(Item("Ran&king de amigos", "23", AbrirAmigos));
 
         var ver = new ToolStripMenuItem("&Ver");
         var menuTema = new ToolStripMenuItem("&Tema");

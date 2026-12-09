@@ -1420,20 +1420,20 @@ private async Task CargarCombosAsync()
 
 Estos módulos existen en el proyecto original y se pueden agregar después:
 
-- Equipos y jugadores.
-- Torneos y temporadas.
+- ~~Equipos y jugadores.~~ Implementados (tecla 5).
+- ~~Torneos y temporadas.~~ Implementados (teclas 11 y 12).
 - ~~Estadísticas generales, por año, por mes y por cancha.~~ Implementadas con gráficos (`Juego > Estadísticas`, tecla 8). Por lesión: pendiente.
 - ~~Análisis de rendimiento y evolución.~~ Análisis básico y evolución mensual implementados; comparador A/B y química: pendientes.
 - ~~Financiamiento y presupuestos.~~ Implementados (tecla 10); el gasto de canchas se deriva del precio de los partidos.
-- Bienestar (hábitos, entrenamientos, nutrición, salud mental).
-- Carrera futbolística y progresión. (~~Logros~~ implementados: tecla 9.)
+- ~~Bienestar (hábitos, entrenamientos, nutrición, salud mental).~~ Implementado (tecla 14).
+- ~~Carrera futbolística y progresión.~~ Implementada (tecla 15; fórmula de nivel propia). (~~Logros~~ implementados: tecla 9.)
 - ~~Recordatorios.~~ Implementados (tecla 16) con agenda. (~~Calendario~~ implementado: tecla 1.)
-- Colecciones e inventario.
-- ~~Records y rankings~~ implementados (tecla 18); ranking de amigos: pendiente.
-- Tiendas y equipamiento histórico.
-- Referencias multimedia.
+- ~~Colecciones e inventario.~~ Implementados (tecla 17).
+- ~~Records y rankings~~ implementados (tecla 18); ~~ranking de amigos~~ implementado (tecla 23).
+- ~~Tiendas y equipamiento histórico.~~ Implementados (teclas 19 y 17).
+- ~~Referencias multimedia.~~ Implementadas (tecla 20).
 - Entrenador IA.
-- Exportación/importación avanzada (CSV, JSON, HTML, PDF, ODS). Hecho: CSV por listado y *Exportar todo* a JSON (Ajustes, tecla 24); resto pendiente.
+- Exportación/importación avanzada (CSV, JSON, HTML, PDF, ODS). Hecho: CSV por listado y *Exportar todo* a JSON (Ajustes, tecla 24) y resumen en HTML, texto y PNG (tecla 22); PDF, ODS e importación: pendientes.
 - ~~Sincronización con PocketBase.~~ Implementada para cancha, camiseta, botín y partido (ver sección 14).
 - Multi-idioma. (~~Temas~~ implementados: 8 paletas claras y oscuras. ~~Tutorial~~ implementado: tecla 21.)
 - ~~Copias de seguridad.~~ Implementadas: copia de inicio diaria (últimos 7 días), copias manuales y restauración con vuelta atrás automática.

@@ -1,7 +1,7 @@
 # MiFutbolC#
 
-Aplicación de escritorio WinForms para gestionar camisetas, canchas, botines,
-partidos y lesiones de fútbol. Funciona como MiFutbolC (C) y MiFutbolR (Rust),
+Aplicación de escritorio WinForms para gestionar su vida futbolera: partidos,
+equipos, torneos, finanzas, bienestar, carrera y más. Funciona como MiFutbolC (C) y MiFutbolR (Rust),
 pero con interfaz gráfica: calendario, estadísticas con gráficos y copias de
 seguridad.
 
@@ -18,15 +18,27 @@ espera un momento o Enter; Esc cancela):
 | 2 | Camisetas |
 | 3 | Canchas |
 | 4 | Botines |
+| 5 | Equipos |
 | 6 | Partidos |
 | 7 | Lesiones |
 | 8 | Estadísticas |
 | 9 | Logros |
 | 10 | Financiamiento |
+| 11 | Torneos |
+| 12 | Temporada |
+| 13 | Análisis |
+| 14 | Bienestar |
+| 15 | Carrera |
 | 16 | Recordatorios |
+| 17 | Colecciones |
 | 18 | Récords y rankings |
+| 19 | Tiendas |
+| 20 | Referencias multimedia |
 | 21 | Tutorial |
+| 22 | Resumen compartible |
+| 23 | Ranking de amigos |
 | 24 | Ajustes |
+| 25 | Sincronización |
 
 `F5` actualiza el panel y `Esc` cierra la ventana de un módulo (en los listados,
 primero limpia la búsqueda). El panel muestra indicadores clicables, la dona de
@@ -35,6 +47,16 @@ editar), los recordatorios pendientes y, con la base vacía, los primeros pasos.
 
 ## Novedades de esta versión
 
+- **Equipos, Torneos y Temporada (5, 11 y 12):** planteles con capitán, fixture,
+  posiciones con desempates, eliminatorias y comparación entre temporadas.
+- **Bienestar y Carrera (14 y 15):** hábitos, entrenamientos, comidas y estado
+  mental; nivel, hitos y ficha del jugador. La fórmula del nivel es propia.
+- **Colecciones, Tiendas y Multimedia (17, 19 y 20):** inventario, historial de
+  equipamiento, compras y enlaces o fotos asociados a otros registros.
+- **Resumen compartible y Ranking de amigos (22 y 23):** resumen en texto, HTML
+  o imagen PNG (nada se publica solo) y comparación con amigos.
+- **Bases de MiFutbolC:** si tienen tablas con el mismo nombre y otras columnas,
+  se conservan como `<tabla>_mifutbolc`; sus datos no se importan.
 - **Logros (tecla 9):** 148 logros portados de `logros.c` (goles, asistencias,
   victorias, rachas, hat-tricks, promedios, rendimiento y ánimo) con insignias
   dibujadas, anillo y barra de progreso, filtros por estado, camiseta y texto.
