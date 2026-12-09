@@ -279,6 +279,72 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
         ];
     }
 
+    private static T Campo<T>(Form form, string nombre)
+        => (T)form.GetType().GetField(nombre, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .GetValue(form)!;
+
+    [Fact]
+    public async Task Edicion_ValoresConFormatoInvalido_SeRechazanConSuMensaje()
+    {
+        Datos d = await SembrarEdicionAsync();
+        AppServices s = Services;
+        var tienda = (await s.Tiendas.ObtenerTodasAsync())[0];
+        var media = (await s.Media.ObtenerTodasAsync())[0];
+        var entidades = Enum.GetValues<EntidadMedia>().ToDictionary(e => e, _ => new List<OpcionEntidad> { new(d.Partido, "Partido") });
+        // (nombre, formulario con un registro válido, cómo volverlo inválido, parte del mensaje esperado)
+        (string, Func<Form>, Action<Form>, string)[] casos =
+        [
+            ("Tienda: web sin http", () => new MiFutbolC.Forms.Tiendas.TiendaEditForm(s, tienda),
+                f => Campo<TextBox>(f, "_txtUrl").Text = "example.com", "La dirección web debe empezar con http:// o https://."),
+            ("Cancha: teléfono sin dígitos", () => new MiFutbolC.Forms.Canchas.CanchaEditForm(s, d.CanchaCompleta, true),
+                f => Campo<TextBox>(f, "_txtTelefono").Text = "sin número", "El teléfono debe contener al menos un dígito."),
+            ("Camiseta: compra futura", () => new MiFutbolC.Forms.Camisetas.CamisetaEditForm(s, d.CamisetaCompleta, true),
+                f => Campo<DateTimePicker>(f, "_dtpFechaCompra").Value = DateTime.Today.AddDays(10), "La fecha de compra no puede ser futura."),
+            ("Temporada: fin antes del inicio", () => new MiFutbolC.Forms.Temporadas.TemporadaEditForm(s, d.Temporada),
+                f => Campo<DateTimePicker>(f, "_dtpFin").Value = Campo<DateTimePicker>(f, "_dtpInicio").Value.AddDays(-1),
+                "La fecha de fin no puede ser anterior al inicio."),
+            ("Usuario: contraseñas distintas", () => new MiFutbolC.Forms.Usuarios.UsuarioEditForm(s, d.Usuario), f =>
+            {
+                // El usuario sembrado no tiene contraseña: se le pone una, como haría la persona.
+                Campo<CheckBox>(f, "_chkSinPassword").Checked = false;
+                Campo<CheckBox>(f, "_chkCambiarPassword").Checked = true;
+                Campo<TextBox>(f, "_txtPassword").Text = "clave-segura-1";
+                Campo<TextBox>(f, "_txtConfirmar").Text = "otra-clave";
+            }, "Las contraseñas no coinciden."),
+            ("Multimedia: dirección que no es web ni archivo", () => new MiFutbolC.Forms.Media.MediaEditForm(s, entidades, media),
+                f => Campo<TextBox>(f, "_txtUrl").Text = "no es una dirección", "")
+        ];
+        var avisos = new List<string>();
+        var problemas = new List<string>();
+
+        EnHiloUi(avisos, () =>
+        {
+            foreach (var (nombre, crear, invalidar, esperado) in casos)
+            {
+                int antes = avisos.Count;
+                try
+                {
+                    var (guardo, validacion) = PulsarGuardar(crear(), invalidar);
+                    string mensaje = validacion ?? string.Join(" | ", avisos.Skip(antes));
+                    if (guardo)
+                    {
+                        problemas.Add($"{nombre}: se guardó.");
+                    }
+                    else if (mensaje.Length == 0 || !mensaje.Contains(esperado) || mensaje.Contains("error inesperado"))
+                    {
+                        problemas.Add($"{nombre}: mensaje «{mensaje}», se esperaba «{esperado}».");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    problemas.Add($"{nombre}: {ex.GetType().Name}: {ex.Message}");
+                }
+            }
+        });
+
+        Assert.True(problemas.Count == 0, string.Join(Environment.NewLine, problemas));
+    }
+
     [Fact]
     public async Task Edicion_VacioNoGuardaYAvisaQueFalta_ExistenteGuardaSinCambios()
     {
