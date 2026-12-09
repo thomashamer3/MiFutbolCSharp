@@ -27,4 +27,4 @@ Supuestos (no pedidos explícitamente): no se agregan reglas de unicidad de nomb
 - L1 (2026-12-09) Usuario: "Continua con el Desarrollo del Proyecto y haz todos los Test Necesarios y agrega todas las Validaciones Necesarias."
 - L2 Auditoría de solo lectura de `Services/*.cs` (explorador): huecos de FK, fechas, topes, edición de registros borrados, `EquipoService.ImagenRuta` sin validar y validaciones sin prueba. Base: 339/339, commit `d0b9d46` (agrega `Database.ExisteAsync`).
 - L3 W1-W3 integrados por cherry-pick. Revisión de fronteras no auditadas: `BackupService.RestaurarAsync` (existencia, base en uso, integridad, tabla partido; con pruebas) y `SyncService.AplicarRemoto` (parseo con error, savepoint por registro) ya validan; `UsuarioService`, `BotinService` y `LesionService` también. Sin cambios ahí.
-- L4 Pendiente opcional, no pedido: unicidad de nombres en torneos, temporadas y amigos (decisión de producto).
+- L4 Unicidad de nombres en torneos, temporadas y amigos: fuera de alcance. Ni MiFutbolR (`migrations/001_init.sql`, `008_ola2.sql`: `nombre TEXT NOT NULL` sin UNIQUE) ni MiFutbolC la exigen; C# conserva ese comportamiento.
