@@ -68,6 +68,13 @@ public sealed class TorneoService
         Torneo t, IReadOnlyCollection<long> equipos, bool esNuevo, CancellationToken ct = default)
     {
         Validar(t, equipos);
+        foreach (long equipo in equipos.Distinct())
+        {
+            if (equipo <= 0 || !await _repo.ExisteAsync("equipo", equipo, ct))
+            {
+                throw new ValidationException("Uno de los equipos seleccionados no existe.");
+            }
+        }
         bool borrarFixture = false;
         if (!esNuevo)
         {
@@ -155,6 +162,10 @@ public sealed class TorneoService
     {
         TorneoFicha f = await ExigirAsync(id, ct);
         ExigirAbierto(f.Torneo);
+        if (fecha.Year is < 1900 or > 2100)
+        {
+            throw new ValidationException("La fecha no es válida.");
+        }
         if (f.Jugados == 0)
         {
             throw new ValidationException("Todavía no hay partidos jugados para finalizar el torneo.");

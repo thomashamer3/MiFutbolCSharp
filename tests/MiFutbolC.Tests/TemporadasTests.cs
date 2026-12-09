@@ -33,6 +33,24 @@ public sealed class TemporadasTests : DatabaseTestBase
         TemporadaService.Validar(new Temporada { Nombre = "X", Inicio = new DateTime(2026, 1, 1), Fin = new DateTime(2026, 1, 1) });
     }
 
+    [Fact]
+    public void Validar_RechazaDescripcionLargaYAnioFuturo()
+    {
+        Assert.Contains("descripción", Assert.Throws<ValidationException>(() => TemporadaService.Validar(
+            new Temporada { Nombre = "X", Descripcion = new string('x', 501), Inicio = T2026.Inicio, Fin = T2026.Fin })).Message);
+        Assert.Contains("fechas", Assert.Throws<ValidationException>(() => TemporadaService.Validar(
+            new Temporada { Nombre = "X", Inicio = new DateTime(2101, 1, 1), Fin = new DateTime(2101, 2, 1) })).Message);
+    }
+
+    [Fact]
+    public async Task Guardar_RechazaTorneoInexistenteYTemporadaBorrada()
+    {
+        Assert.Contains("torneo", (await Assert.ThrowsAsync<ValidationException>(() => Services.Temporadas.GuardarAsync(
+            new Temporada { Nombre = "X", Inicio = T2026.Inicio, Fin = T2026.Fin, TorneoIds = [9999] }, true))).Message);
+        Assert.Contains("ya no existe", (await Assert.ThrowsAsync<ValidationException>(() => Services.Temporadas.GuardarAsync(
+            new Temporada { Id = 9999, Nombre = "X", Inicio = T2026.Inicio, Fin = T2026.Fin }, false))).Message);
+    }
+
     [Theory]
     [InlineData("2025-12-31", EstadoTemporada.Planificada)]
     [InlineData("2026-01-01", EstadoTemporada.Activa)]

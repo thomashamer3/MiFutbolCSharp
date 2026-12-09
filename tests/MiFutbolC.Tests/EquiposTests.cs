@@ -35,6 +35,36 @@ public sealed class EquiposTests : DatabaseTestBase
         });
     }
 
+    [Fact]
+    public void Validar_RechazaNombreLargoPosicionInvalidaYDorsalNegativo()
+    {
+        static void Falla(string campo, Jugador j) => Assert.Contains(campo, Assert.Throws<ValidationException>(
+            () => EquipoService.Validar(new Equipo { Nombre = "X", Jugadores = [j] })).Message);
+
+        Falla("nombre", J(new string('x', 101), 1));
+        Falla("posición", J("Ana", 1, (PosicionJugador)99));
+        Falla("dorsal", J("Ana", -1));
+    }
+
+    [Fact]
+    public async Task Guardar_RechazaImagenNoValidaReferenciasInexistentesYEquipoBorrado()
+    {
+        static Equipo E(string imagen) => new() { Nombre = "Con imagen", ImagenRuta = imagen };
+        foreach (string mala in new[] { @"\\servidor\carpeta\escudo.png", @"C:\tmp\escudo.exe", new string('x', 1025) })
+        {
+            Assert.Contains("imagen", (await Assert.ThrowsAsync<ValidationException>(
+                () => Services.Equipos.GuardarAsync(E(mala), esNuevo: true))).Message);
+        }
+        Assert.Contains("partido", (await Assert.ThrowsAsync<ValidationException>(
+            () => Services.Equipos.GuardarAsync(new Equipo { Nombre = "Sin partido", PartidoId = 9999 }, esNuevo: true))).Message);
+        Assert.Contains("ya no existe", (await Assert.ThrowsAsync<ValidationException>(
+            () => Services.Equipos.GuardarAsync(new Equipo { Id = 9999, Nombre = "Fantasma" }, esNuevo: false))).Message);
+
+        // Una imagen local con extensión permitida (aunque el archivo ya no esté) y la vacía siguen guardando.
+        await Services.Equipos.GuardarAsync(E(@"C:\fotos\escudo.png"), esNuevo: true);
+        await Services.Equipos.GuardarAsync(new Equipo { Nombre = "Sin imagen" }, esNuevo: true);
+    }
+
     [Theory]
     [InlineData(TipoFutbol.Futbol5, 4, "4/5 (falta 1)")]
     [InlineData(TipoFutbol.Futbol7, 5, "5/7 (faltan 2)")]

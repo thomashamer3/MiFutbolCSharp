@@ -3,6 +3,7 @@ using MiFutbolC.Domain;
 using MiFutbolC.Domain.Entities;
 using MiFutbolC.Domain.Enums;
 using MiFutbolC.Domain.ViewModels;
+using MiFutbolC.Infrastructure;
 
 namespace MiFutbolC.Services;
 
@@ -52,6 +53,14 @@ public sealed class EquipoService
     public async Task<long> GuardarAsync(Equipo e, bool esNuevo, CancellationToken ct = default)
     {
         Validar(e);
+        if (!esNuevo && !await _repo.ExisteAsync("equipo", e.Id, ct))
+        {
+            throw new ValidationException("El equipo ya no existe.");
+        }
+        if (e.PartidoId is long partido && !await _repo.ExisteAsync("partido", partido, ct))
+        {
+            throw new ValidationException("El partido seleccionado no existe.");
+        }
         bool repetido = (await _repo.GetAllAsync(ct)).Any(o =>
             (esNuevo || o.Id != e.Id) && string.Equals(o.Nombre, e.Nombre, StringComparison.CurrentCultureIgnoreCase));
         if (repetido)
@@ -112,6 +121,7 @@ public sealed class EquipoService
     {
         e.Nombre = (e.Nombre ?? "").Trim();
         e.ImagenRuta = (e.ImagenRuta ?? "").Trim();
+        ValidarImagen(e.ImagenRuta);
         if (e.Nombre.Length == 0)
         {
             throw new ValidationException("El nombre del equipo es obligatorio.");
@@ -132,6 +142,26 @@ public sealed class EquipoService
         foreach (Jugador j in e.Jugadores)
         {
             ValidarJugador(j, e.Jugadores);
+        }
+    }
+
+    private static void ValidarImagen(string ruta)
+    {
+        if (ruta.Length == 0)
+        {
+            return;
+        }
+        try
+        {
+            // El archivo pudo moverse: solo se valida la forma de la ruta, como al abrirla.
+            if (!ReferenciaExterna.EsImagenLocal(ReferenciaExterna.Validar(ruta, debeExistir: false)))
+            {
+                throw new ValidationException("La imagen del equipo debe ser un archivo de imagen de este equipo.");
+            }
+        }
+        catch (ValidationException ex) when (!ex.Message.StartsWith("La imagen"))
+        {
+            throw new ValidationException("La imagen del equipo no es válida. " + ex.Message);
         }
     }
 

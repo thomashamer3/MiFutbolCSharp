@@ -160,6 +160,37 @@ public sealed class TorneosTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task Resultado_RechazaGolesYFechaFueraDeRango()
+    {
+        long id = await CrearTorneoAsync(TipoTorneo.SoloIda, 3);
+        await Services.Torneos.GenerarFixtureAsync(id);
+        long partido = (await FichaAsync(id)).Encuentros[0].Id;
+        Assert.Contains("goles", (await Assert.ThrowsAsync<ValidationException>(
+            () => Services.Torneos.RegistrarResultadoAsync(id, partido, 100, 0, null, Hoy))).Message);
+        Assert.Contains("fecha", (await Assert.ThrowsAsync<ValidationException>(
+            () => Services.Torneos.RegistrarResultadoAsync(id, partido, 1, 0, null, new DateTime(1899, 12, 31)))).Message);
+        await Services.Torneos.RegistrarResultadoAsync(id, partido, 99, 0, null, Hoy);
+    }
+
+    [Fact]
+    public async Task Guardar_RechazaEquiposInexistentesYFinalizar_FechaFueraDeRango()
+    {
+        long a = await Services.Equipos.GuardarAsync(new Equipo { Nombre = "A" }, esNuevo: true);
+        foreach (long malo in new long[] { 9999, 0, -1 })
+        {
+            Assert.Contains("equipo", (await Assert.ThrowsAsync<ValidationException>(
+                () => Services.Torneos.GuardarAsync(new Torneo { Nombre = "Copa" }, [a, malo], true))).Message);
+        }
+
+        long id = await CrearTorneoAsync(TipoTorneo.SoloIda, 3);
+        await Services.Torneos.GenerarFixtureAsync(id);
+        await JugarTodoAsync(id);
+        Assert.Contains("fecha", (await Assert.ThrowsAsync<ValidationException>(
+            () => Services.Torneos.FinalizarAsync(id, new DateTime(2101, 1, 1)))).Message);
+        await Services.Torneos.FinalizarAsync(id, Hoy);
+    }
+
+    [Fact]
     public async Task Editar_CambiarEquiposSinResultadosDescartaElFixture()
     {
         long id = await CrearTorneoAsync(TipoTorneo.SoloIda, 3);

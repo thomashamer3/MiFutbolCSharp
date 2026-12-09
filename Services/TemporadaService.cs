@@ -100,6 +100,18 @@ public sealed class TemporadaService
     public async Task<long> GuardarAsync(Temporada t, bool esNueva, CancellationToken ct = default)
     {
         Validar(t);
+        if (!esNueva && !await _repo.ExisteAsync("temporada", t.Id, ct))
+        {
+            throw new ValidationException("La temporada ya no existe.");
+        }
+        t.TorneoIds = t.TorneoIds.Distinct().ToList();
+        foreach (long torneo in t.TorneoIds)
+        {
+            if (!await _repo.ExisteAsync("torneo", torneo, ct))
+            {
+                throw new ValidationException("Uno de los torneos seleccionados no existe.");
+            }
+        }
         var ajenos = (await _repo.GetAllAsync(ct))
             .Where(o => esNueva || o.Id != t.Id)
             .SelectMany(o => o.TorneoIds)

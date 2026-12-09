@@ -10,6 +10,8 @@ public sealed class EquipoRepository
 
     public EquipoRepository(Database db) => _db = db;
 
+    public Task<bool> ExisteAsync(string tabla, long id, CancellationToken ct = default) => _db.ExisteAsync(tabla, id, ct);
+
     /// <summary>Todos los equipos con su plantel, ordenados por nombre.</summary>
     public async Task<List<Equipo>> GetAllAsync(CancellationToken ct = default)
     {
