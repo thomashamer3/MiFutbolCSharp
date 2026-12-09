@@ -1423,7 +1423,7 @@ Estos módulos existen en el proyecto original y se pueden agregar después:
 - ~~Equipos y jugadores.~~ Implementados (tecla 5).
 - ~~Torneos y temporadas.~~ Implementados (teclas 11 y 12).
 - ~~Estadísticas generales, por año, por mes y por cancha.~~ Implementadas con gráficos (`Juego > Estadísticas`, tecla 8). ~~Por lesión~~ implementada: pestaña *Lesiones* (por tipo, mes y camiseta; días entre lesiones; goles + asistencias antes y después).
-- ~~Análisis de rendimiento y evolución.~~ Análisis básico y evolución mensual implementados; ~~comparador A/B~~ implementado (Estadísticas, pestaña *Comparar*: camisetas, canchas o periodos); química: pendiente.
+- ~~Análisis de rendimiento y evolución.~~ Análisis básico y evolución mensual implementados; ~~comparador A/B~~ implementado (Estadísticas, pestaña *Comparar*: camisetas, canchas o periodos); ~~química~~ implementada (botón *Química de jugadores* en la pestaña Análisis).
 - ~~Financiamiento y presupuestos.~~ Implementados (tecla 10); el gasto de canchas se deriva del precio de los partidos.
 - ~~Bienestar (hábitos, entrenamientos, nutrición, salud mental).~~ Implementado (tecla 14).
 - ~~Carrera futbolística y progresión.~~ Implementada (tecla 15; fórmula de nivel propia). (~~Logros~~ implementados: tecla 9.)
