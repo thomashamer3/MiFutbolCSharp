@@ -57,6 +57,8 @@ editar), los recordatorios pendientes y, con la base vacía, los primeros pasos.
   o imagen PNG (nada se publica solo) y comparación con amigos.
 - **Estadísticas de lesiones (tecla 8, pestaña Lesiones):** por tipo, mes y camiseta,
   días promedio entre lesiones y goles + asistencias antes y después de lesionarse.
+- **Comparador A/B (tecla 8, pestaña Comparar):** dos camisetas, dos canchas o dos
+  periodos; promedios por partido, diferencia y mejor por métrica.
 - **Validaciones:** guardar con una referencia a un registro borrado, editar algo que
   ya no existe, fechas fuera de 1900-2100 o importes mayores a $ 10.000.000.000
   muestran un mensaje claro en lugar de un error de la base de datos.

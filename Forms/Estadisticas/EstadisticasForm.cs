@@ -48,6 +48,21 @@ public sealed class EstadisticasForm : ThemedForm
 
     private readonly DataGridView _gridGrupos = UiHelper.CrearGrid();
 
+    private readonly ComboBox _cboComparar = UiHelper.Combo();
+    private readonly ComboBox _cboA = UiHelper.Combo();
+    private readonly ComboBox _cboB = UiHelper.Combo();
+    private readonly TemaDateTimePicker _dtpDesdeA = FechaComparar(-12);
+    private readonly TemaDateTimePicker _dtpHastaA = FechaComparar(-6);
+    private readonly TemaDateTimePicker _dtpDesdeB = FechaComparar(-6);
+    private readonly TemaDateTimePicker _dtpHastaB = FechaComparar(0);
+    private readonly FlowLayoutPanel _panelEntidades = PanelFiltros();
+    private readonly FlowLayoutPanel _panelPeriodos = PanelFiltros();
+    private readonly Label _lblComparacion = UiHelper.Etiqueta("");
+    private readonly DataGridView _gridComparacion = UiHelper.CrearGrid();
+    private readonly Grafico _graficoComparar = new() { Tipo = TipoGrafico.Barras, Titulo = "Promedio por partido", FormatoValor = "0.##" };
+
+    private IReadOnlyList<PartidoListItem> _partidosFiltrados = [];
+
     private readonly Label _lblMensaje = new()
     {
         AutoSize = false,
@@ -113,6 +128,7 @@ public sealed class EstadisticasForm : ThemedForm
         pestanas.TabPages.Add(CrearPaginaGrupos());
         pestanas.TabPages.Add(CrearPaginaAnalisis());
         pestanas.TabPages.Add(CrearPaginaLesiones());
+        pestanas.TabPages.Add(CrearPaginaComparar());
         pestanas.SelectedIndex = pestana;
 
         var raiz = new TableLayoutPanel
@@ -329,6 +345,157 @@ public sealed class EstadisticasForm : ThemedForm
         return CrearPagina("Lesiones", tabla);
     }
 
+    private static TemaDateTimePicker FechaComparar(int meses) => new()
+    {
+        Format = DateTimePickerFormat.Short,
+        Width = 110,
+        Value = DateTime.Today.AddMonths(meses)
+    };
+
+    private static FlowLayoutPanel PanelFiltros() => new()
+    {
+        Dock = DockStyle.Fill,
+        AutoSize = true,
+        WrapContents = true,
+        Padding = new Padding(8, 0, 8, 0),
+        BackColor = Tema.Fondo,
+        Tag = RolTema.Fondo
+    };
+
+    /// <summary>Comparador A/B de analisis.c: dos camisetas, dos canchas o dos periodos.</summary>
+    private TabPage CrearPaginaComparar()
+    {
+        _cboComparar.Width = 130;
+        UiHelper.CargarOpciones(_cboComparar, new[] { "Camisetas", "Canchas", "Periodos" });
+        _cboA.Width = 200;
+        _cboB.Width = 200;
+        _cboComparar.SelectedIndexChanged += (_, _) => { CargarOpcionesComparar(); CompararAB(); };
+        _cboA.SelectedIndexChanged += (_, _) => CompararAB();
+        _cboB.SelectedIndexChanged += (_, _) => CompararAB();
+        foreach (DateTimePicker fecha in new[] { _dtpDesdeA, _dtpHastaA, _dtpDesdeB, _dtpHastaB })
+        {
+            fecha.ValueChanged += (_, _) => CompararAB();
+        }
+
+        var barra = PanelFiltros();
+        barra.Padding = new Padding(8, 8, 8, 0);
+        barra.Controls.Add(UiHelper.CampoFiltro("Comparar:", _cboComparar));
+        _panelEntidades.Controls.Add(UiHelper.CampoFiltro("A:", _cboA));
+        _panelEntidades.Controls.Add(UiHelper.CampoFiltro("B:", _cboB));
+        _panelPeriodos.Controls.Add(UiHelper.CampoFiltro("A desde:", _dtpDesdeA));
+        _panelPeriodos.Controls.Add(UiHelper.CampoFiltro("hasta:", _dtpHastaA));
+        _panelPeriodos.Controls.Add(UiHelper.CampoFiltro("B desde:", _dtpDesdeB));
+        _panelPeriodos.Controls.Add(UiHelper.CampoFiltro("hasta:", _dtpHastaB));
+        _panelPeriodos.Visible = false;
+        barra.Controls.Add(_panelEntidades);
+        barra.Controls.Add(_panelPeriodos);
+
+        UiHelper.AgregarColumna(_gridComparacion, nameof(FilaComparador.Metrica), "Métrica", 110);
+        UiHelper.AgregarColumna(_gridComparacion, nameof(FilaComparador.A), "A", 90, "0.##");
+        UiHelper.AgregarColumna(_gridComparacion, nameof(FilaComparador.B), "B", 90, "0.##");
+        UiHelper.AgregarColumna(_gridComparacion, nameof(FilaComparador.Diferencia), "Diferencia", 80, "+0.##;-0.##;0");
+        UiHelper.AgregarColumna(_gridComparacion, nameof(FilaComparador.Porcentaje), "% sobre B", 80, "+0.#'%';-0.#'%';0'%'");
+        UiHelper.AgregarColumna(_gridComparacion, nameof(FilaComparador.Ganador), "Mejor", 140);
+        _gridComparacion.VirtualMode = false;
+        _gridComparacion.Margin = new Padding(8);
+
+        _lblComparacion.Margin = new Padding(16, 8, 8, 4);
+        _lblComparacion.Tag = RolTema.TextoSecundario;
+
+        var tabla = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 3,
+            BackColor = Tema.Fondo,
+            Tag = RolTema.Fondo
+        };
+        tabla.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tabla.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        tabla.Controls.Add(barra, 0, 0);
+        tabla.Controls.Add(_lblComparacion, 0, 1);
+        tabla.Controls.Add(Grilla(2, 1, _gridComparacion, _graficoComparar), 0, 2);
+        return CrearPagina("Comparar", tabla);
+    }
+
+    private void CargarOpcionesComparar()
+    {
+        bool periodos = _cboComparar.SelectedIndex == 2;
+        _panelEntidades.Visible = !periodos;
+        _panelPeriodos.Visible = periodos;
+        if (periodos)
+        {
+            return;
+        }
+
+        bool camisetas = _cboComparar.SelectedIndex == 0;
+        var opciones = _partidosFiltrados
+            .GroupBy(p => camisetas ? p.CamisetaId : p.CanchaId)
+            .Select(g => new OpcionEntidad(g.Key, camisetas ? g.First().Camiseta : g.First().Cancha))
+            .OrderBy(o => o.Texto, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        long? a = (_cboA.SelectedItem as OpcionEntidad)?.Id;
+        long? b = (_cboB.SelectedItem as OpcionEntidad)?.Id;
+        UiHelper.CargarOpciones(_cboA, opciones, seleccionarPrimero: false);
+        UiHelper.CargarOpciones(_cboB, opciones, seleccionarPrimero: false);
+        // Conserva la elección si sigue disponible; si no, propone las dos primeras.
+        _cboA.SelectedIndex = Math.Max(opciones.FindIndex(o => o.Id == a), opciones.Count > 0 ? 0 : -1);
+        int indiceB = opciones.FindIndex(o => o.Id == b);
+        _cboB.SelectedIndex = indiceB >= 0 ? indiceB : Math.Min(1, opciones.Count - 1);
+    }
+
+    private void CompararAB()
+    {
+        List<PartidoListItem> a, b;
+        string nombreA, nombreB;
+        string? error;
+        if (_cboComparar.SelectedIndex == 2)
+        {
+            error = Comparador.ValidarPeriodos(_dtpDesdeA.Value, _dtpHastaA.Value, _dtpDesdeB.Value, _dtpHastaB.Value);
+            // Los periodos fijan sus fechas: no se limitan al año elegido arriba.
+            a = Comparador.EnPeriodo(_partidos, _dtpDesdeA.Value, _dtpHastaA.Value);
+            b = Comparador.EnPeriodo(_partidos, _dtpDesdeB.Value, _dtpHastaB.Value);
+            (nombreA, nombreB) = ("Periodo A", "Periodo B");
+        }
+        else
+        {
+            var opcionA = _cboA.SelectedItem as OpcionEntidad;
+            var opcionB = _cboB.SelectedItem as OpcionEntidad;
+            error = Comparador.ValidarSeleccion(opcionA?.Id, opcionB?.Id);
+            Func<PartidoListItem, long> clave = _cboComparar.SelectedIndex == 0 ? p => p.CamisetaId : p => p.CanchaId;
+            a = [.. _partidosFiltrados.Where(p => clave(p) == opcionA?.Id)];
+            b = [.. _partidosFiltrados.Where(p => clave(p) == opcionB?.Id)];
+            (nombreA, nombreB) = (opcionA?.Texto ?? "A", opcionB?.Texto ?? "B");
+        }
+
+        if (error is not null)
+        {
+            _lblComparacion.Text = error;
+            _gridComparacion.DataSource = null;
+            _graficoComparar.Establecer([]);
+            return;
+        }
+
+        MetricasLado ma = Comparador.Medir(a);
+        MetricasLado mb = Comparador.Medir(b);
+        IReadOnlyList<FilaComparador> filas = Comparador.Comparar(ma, mb, nombreA, nombreB);
+        _lblComparacion.Text = $"{nombreA}: {ma.Partidos} partido(s) · {nombreB}: {mb.Partidos} partido(s). El rendimiento promedia solo los partidos calificados.";
+        foreach (DataGridViewColumn columna in _gridComparacion.Columns)
+        {
+            columna.HeaderText = columna.DataPropertyName switch
+            {
+                nameof(FilaComparador.A) => nombreA,
+                nameof(FilaComparador.B) => nombreB,
+                _ => columna.HeaderText
+            };
+        }
+        _gridComparacion.DataSource = filas.ToList();
+        _graficoComparar.Establecer(filas.Select(f => f.Metrica).ToList(),
+            new SerieGrafico(nombreA, filas.Select(f => f.A).ToList(), Grafico.PaletaSeries[0]),
+            new SerieGrafico(nombreB, filas.Select(f => f.B).ToList(), Grafico.PaletaSeries[2]));
+    }
+
     private async Task CargarAsync()
     {
         _lblEstado.Text = "Cargando...";
@@ -375,6 +542,9 @@ public sealed class EstadisticasForm : ThemedForm
         }
 
         _resumen = EstadisticasPartidos.Calcular(partidos, hoy);
+        _partidosFiltrados = partidos;
+        CargarOpcionesComparar();
+        CompararAB();
         MostrarResumen(_resumen);
         MostrarGrupos();
         MostrarLesiones(EstadisticasLesiones.Calcular(lesiones, partidos));
