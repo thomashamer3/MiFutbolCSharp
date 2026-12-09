@@ -202,6 +202,20 @@ public sealed class Grafico : Control
         return pasos.Select(p => p * magnitud).First(v => v >= max);
     }
 
+    /// <summary>
+    /// 5 divisiones si el máximo es múltiplo de 5 (10 → 0,2,4...), si no 4: así el eje muestra números exactos.
+    /// Con valores enteros y máximo menor que 4, una división por unidad (sin marcas de 0,5).
+    /// </summary>
+    public static int LineasGuia(double max, bool enteros)
+    {
+        if (enteros && max < 4)
+        {
+            return Math.Max(1, (int)max);
+        }
+
+        return Math.Abs(max / 5 - Math.Round(max / 5)) < 1e-9 && Math.Abs(max % 4) > 1e-9 ? 5 : 4;
+    }
+
     private void DibujarEjes(Graphics g, RectangleF area, bool linea)
     {
         double max = MaximoEje();
@@ -217,8 +231,7 @@ public sealed class Grafico : Control
 
         using var formatoDerecha = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center };
         using var guia = new Pen(Tema.Mezclar(Tema.Superficie, Tema.Borde, 0.7)) { DashStyle = DashStyle.Dot };
-        // 5 divisiones si el máximo es múltiplo de 5 (10 → 0,2,4...), si no 4: así el eje muestra números exactos.
-        int lineasGuia = Math.Abs(max / 5 - Math.Round(max / 5)) < 1e-9 && Math.Abs(max % 4) > 1e-9 ? 5 : 4;
+        int lineasGuia = LineasGuia(max, enteros: !FormatoValor.Contains('.'));
         for (int i = 0; i <= lineasGuia; i++)
         {
             float yy = plot.Bottom - plot.Height * i / lineasGuia;
