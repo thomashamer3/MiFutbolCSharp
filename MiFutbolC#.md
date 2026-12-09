@@ -1435,7 +1435,7 @@ Estos módulos existen en el proyecto original y se pueden agregar después:
 - Entrenador IA.
 - Exportación/importación avanzada (CSV, JSON, HTML, PDF, ODS). Hecho: CSV por listado y *Exportar todo* a JSON (Ajustes, tecla 24) y resumen en HTML, texto y PNG (tecla 22); PDF, ODS e importación: pendientes.
 - ~~Sincronización con PocketBase.~~ Implementada para cancha, camiseta, botín y partido (ver sección 14).
-- Multi-idioma. (~~Temas~~ implementados: 8 paletas claras y oscuras. ~~Tutorial~~ implementado: tecla 21.)
+- Multi-idioma: fuera de alcance por decisión del usuario (2026-12-09); la app queda en español. (~~Temas~~ implementados: 8 paletas claras y oscuras. ~~Tutorial~~ implementado: tecla 21.)
 - ~~Copias de seguridad.~~ Implementadas: copia de inicio diaria (últimos 7 días), copias manuales y restauración con vuelta atrás automática.
 
 ---
