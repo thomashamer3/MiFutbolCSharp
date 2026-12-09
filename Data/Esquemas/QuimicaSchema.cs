@@ -23,4 +23,16 @@ public static class QuimicaSchema
 
         CREATE INDEX IF NOT EXISTS idx_quimica_partido ON quimica_jugador_estadistica(partido_id);
         """;
+
+    /// <summary>
+    /// La tabla que crea MiFutbolC tiene la FK sin CASCADE: sin este disparador no se podría borrar
+    /// el partido. Va aparte porque necesita la tabla partido (la comparación de esquemas no la tiene).
+    /// </summary>
+    public const string Disparadores = """
+        CREATE TRIGGER IF NOT EXISTS trg_quimica_borrar_con_partido
+        BEFORE DELETE ON partido
+        BEGIN
+            DELETE FROM quimica_jugador_estadistica WHERE partido_id = OLD.id;
+        END;
+        """;
 }

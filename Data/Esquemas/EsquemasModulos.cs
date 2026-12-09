@@ -34,6 +34,7 @@ public static class EsquemasModulos
             await EjecutarAsync(cn, tx, sql, ct);
         }
 
+        await EjecutarAsync(cn, tx, QuimicaSchema.Disparadores, ct);
         await EjecutarAsync(cn, tx, $"INSERT OR IGNORE INTO schema_meta (key, value) VALUES ('{Marca}', '1');", ct);
         await tx.CommitAsync(ct);
     }
