@@ -43,14 +43,14 @@ public sealed class Database
     }
 
     /// <summary>
-    /// True if <paramref name="tabla"/> has a row with that id. Services use it to
-    /// report a missing reference as a friendly message instead of a raw FK error.
+    /// Indica si <paramref name="tabla"/> tiene una fila con ese id. Los servicios la usan
+    /// para informar una referencia inexistente con un mensaje claro y no con el error de FK.
     /// </summary>
     public async Task<bool> ExisteAsync(string tabla, long id, CancellationToken ct = default)
     {
         await using var cn = await OpenAsync(ct);
         await using var cmd = cn.CreateCommand();
-        // The table name cannot be a parameter: only accept names present in the schema.
+        // El nombre de tabla no puede ser un parámetro: solo se aceptan tablas del esquema.
         cmd.CommandText = "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = $t);";
         cmd.Parameters.AddWithValue("$t", tabla);
         if (Convert.ToInt64(await cmd.ExecuteScalarAsync(ct)) == 0)

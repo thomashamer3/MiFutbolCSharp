@@ -748,15 +748,22 @@ public sealed class MainForm : ThemedForm
         }
     }
 
+    /// <summary>Mensaje del panel sin partidos: pide solo lo que falta.</summary>
+    public static string PrimerosPasos(int canchasActivas, int camisetasActivas) => (canchasActivas == 0, camisetasActivas == 0) switch
+    {
+        (true, true) => "Primeros pasos: cree una cancha (3) y una camiseta (2); después registre su primer partido (6).",
+        (true, false) => "Primeros pasos: cree una cancha (3); después registre su primer partido (6).",
+        (false, true) => "Primeros pasos: cree una camiseta (2); después registre su primer partido (6).",
+        _ => "Todo listo: registre su primer partido con «Registrar partido» o la tecla 6."
+    };
+
     private void MostrarPanel(DashboardStats panel, ResumenEstadisticas resumen, List<PartidoListItem> partidos)
     {
         string nombre = _servicios.Sesion.NombreMostrar;
         _lblSaludo.Text = $"{Saludo(DateTime.Now)}, {nombre}";
         _lblMensaje.Text = panel.PartidosTotales > 0
             ? resumen.Mensaje
-            : panel.CanchasActivas == 0 || panel.CamisetasActivas == 0
-                ? "Primeros pasos: cree una cancha (3) y una camiseta (2); después registre su primer partido (6)."
-                : "Todo listo: registre su primer partido con «Registrar partido» o la tecla 6.";
+            : PrimerosPasos(panel.CanchasActivas, panel.CamisetasActivas);
         _lblUsuario.Text = $"Usuario: {nombre}";
 
         _kpiMes.Mostrar(panel.PartidosDelMes.ToString(), $"{panel.GolesDelMes} goles · {panel.AsistenciasDelMes} asist.");
