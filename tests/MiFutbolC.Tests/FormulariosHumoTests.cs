@@ -68,13 +68,8 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
     {
         await SembrarAsync();
         var errores = new List<string>();
-        var anterior = UiHelper.MostrarAviso;
-        int temaAnterior = Tema.Indice;
-
-        var hilo = new Thread(() =>
+        EnHiloUi(errores, () =>
         {
-            Application.ThreadException += (_, e) => errores.Add($"excepción no controlada: {e.Exception.Message}");
-            UiHelper.MostrarAviso = (_, mensaje) => errores.Add(mensaje);
             int clara = Tema.Opciones.ToList().FindIndex(p => !p.Oscura);
             int oscura = Tema.Opciones.ToList().FindIndex(p => p.Oscura);
             foreach (int tema in new[] { clara, oscura })
@@ -108,6 +103,24 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
                     }
                 }
             }
+        });
+
+        Assert.Empty(errores);
+    }
+
+    /// <summary>
+    /// Corre <paramref name="cuerpo"/> en un hilo STA (WinForms) y junta en <paramref name="avisos"/> cada
+    /// aviso de error mostrado y cada excepción no controlada, en vez de abrir un MessageBox.
+    /// </summary>
+    private static void EnHiloUi(List<string> avisos, Action cuerpo)
+    {
+        var anterior = UiHelper.MostrarAviso;
+        int temaAnterior = Tema.Indice;
+        var hilo = new Thread(() =>
+        {
+            Application.ThreadException += (_, e) => avisos.Add($"excepción no controlada: {e.Exception.Message}");
+            UiHelper.MostrarAviso = (_, mensaje) => avisos.Add(mensaje);
+            cuerpo();
         })
         { IsBackground = true };
         hilo.SetApartmentState(ApartmentState.STA);
@@ -122,7 +135,156 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
             UiHelper.MostrarAviso = anterior;
             Tema.Iniciar(temaAnterior);
         }
+    }
 
-        Assert.Empty(errores);
+    private static void Bombear(int milisegundos, Func<bool>? hasta = null)
+    {
+        var fin = DateTime.UtcNow.AddMilliseconds(milisegundos);
+        while (DateTime.UtcNow < fin && hasta?.Invoke() != true)
+        {
+            Application.DoEvents();
+            Thread.Sleep(10);
+        }
+    }
+
+    /// <summary>Abre el formulario, pulsa Guardar (AcceptButton) y devuelve si cerró con OK y el aviso de validación visible.</summary>
+    private static (bool Guardo, string? Validacion) PulsarGuardar(Form form)
+    {
+        form.ShowInTaskbar = false;
+        form.Show();
+        Bombear(400);
+        // Equipo, Temporada y Torneo no declaran AcceptButton: se busca el botón por su texto.
+        var guardar = form.AcceptButton as Button
+            ?? Controles(form).OfType<Button>().FirstOrDefault(b => b.Text == "Guardar");
+        Assert.NotNull(guardar);
+        guardar.PerformClick();
+        Bombear(3000, () => form.DialogResult == DialogResult.OK);
+        bool guardo = form.DialogResult == DialogResult.OK;
+        string? validacion = Controles(form).OfType<Label>()
+            .FirstOrDefault(l => l.Visible && l.Text.StartsWith('⚠'))?.Text;
+        form.Close();
+        return (guardo, validacion);
+    }
+
+    private static IEnumerable<Control> Controles(Control raiz)
+        => raiz.Controls.Cast<Control>().SelectMany(c => Controles(c).Prepend(c));
+
+    private sealed record Datos(
+        long Camiseta, long CamisetaCompleta, long Cancha, long Botin, long Partido, long Lesion, long Amigo, long Equipo,
+        long Movimiento, long Recordatorio, long Temporada, long Torneo);
+
+    private async Task<Datos> SembrarEdicionAsync()
+    {
+        long camiseta = await CrearCamisetaAsync("Azul");
+        long cancha = await CrearCanchaAsync();
+        long partido = await CrearPartidoAsync(cancha, camiseta);
+        long equipoA = await Services.Equipos.GuardarAsync(new Equipo { Nombre = "Los Pibes" }, esNuevo: true);
+        long equipoB = await Services.Equipos.GuardarAsync(new Equipo { Nombre = "Rivales" }, esNuevo: true);
+        await Services.Quimica.GuardarAsync(new EstadisticaQuimica { PartidoId = partido, Jugador = "Juan", Rating = 7 });
+        long tienda = await Services.Tiendas.GuardarAsync(new Tienda { Nombre = "Centro", Rating = 8 });
+        await Services.Colecciones.GuardarEquipamientoAsync(new Equipamiento { Marca = "Nike", Precio = 100_00, TiendaId = tienda, Rating = 8 });
+        long item = await Services.Colecciones.GuardarItemAsync(new InventarioItem { Nombre = "Pelota", Valor = 50_00, CamisetaId = camiseta });
+        await Services.Colecciones.GuardarColeccionAsync(new Coleccion { Nombre = "Retro" }, [item]);
+        await Services.Media.GuardarAsync(new Media { Titulo = "Video", Entidad = EntidadMedia.Partido, EntidadId = partido });
+        await Services.Carrera.GuardarHitoAsync(new HitoCarrera { PartidoId = partido, Tipo = "Debut" });
+        // El modo avanzado exige los datos completos: una camiseta simple no se puede guardar ahí sin completarla.
+        long completa = await Services.Camisetas.GuardarAsync(new Camiseta
+        {
+            Nombre = "Titular", ColorPrincipal = "Azul", ColorSecundario = "Blanco", Marca = "Adidas", Modelo = "Tiro",
+            Temporada = "2026", Proveedor = "Tienda", FechaCompra = new DateOnly(2026, 1, 10)
+        }, esNueva: true, modoAvanzado: true);
+        return new Datos(
+            camiseta, completa, cancha, await CrearBotinAsync(), partido, await CrearLesionAsync(camiseta, partido),
+            await Services.Amigos.GuardarAsync(new Amigo { Nombre = "Ana", Partidos = 2, Goles = 1 }, esNuevo: true),
+            equipoA,
+            await Services.Finanzas.GuardarAsync(new MovimientoFinanciero { Fecha = new DateTime(2026, 1, 5), Tipo = TipoMovimiento.Gasto, Monto = 100_00, Descripcion = "Cancha" }, esNuevo: true),
+            await Services.Recordatorios.GuardarAsync(new Recordatorio { Titulo = "Pagar", Fecha = DateTime.Today.AddDays(3) }, esNuevo: true),
+            await Services.Temporadas.GuardarAsync(new Temporada { Nombre = "2026" }, esNueva: true),
+            await Services.Torneos.GuardarAsync(new Torneo { Nombre = "Copa" }, [equipoA, equipoB], true));
+    }
+
+    /// <summary>Cada formulario de edición: (nombre, vacío, con un registro guardado).</summary>
+    private IEnumerable<(string Nombre, Func<Form> Vacio, Func<Form> Existente)> FormulariosEdicion(Datos d)
+    {
+        AppServices s = Services;
+        var colecciones = s.Colecciones.ObtenerDatosAsync().GetAwaiter().GetResult();
+        var tiendas = s.Tiendas.ObtenerTodasAsync().GetAwaiter().GetResult();
+        var camisetas = s.Camisetas.ObtenerTodasAsync().GetAwaiter().GetResult();
+        var partidos = s.Estadisticas.ObtenerPartidosAsync().GetAwaiter().GetResult();
+        var carrera = s.Carrera.ObtenerDatosAsync().GetAwaiter().GetResult();
+        var quimica = s.Quimica.ObtenerTodasAsync().GetAwaiter().GetResult();
+        var medias = s.Media.ObtenerTodasAsync().GetAwaiter().GetResult();
+        var entidades = Enum.GetValues<EntidadMedia>().ToDictionary(e => e, _ => new List<OpcionEntidad> { new(d.Partido, "Partido") });
+
+        return
+        [
+            ("Camiseta", () => new MiFutbolC.Forms.Camisetas.CamisetaEditForm(s, null, false), () => new MiFutbolC.Forms.Camisetas.CamisetaEditForm(s, d.Camiseta, false)),
+            ("Camiseta avanzada", () => new MiFutbolC.Forms.Camisetas.CamisetaEditForm(s, null, true), () => new MiFutbolC.Forms.Camisetas.CamisetaEditForm(s, d.CamisetaCompleta, true)),
+            ("Cancha", () => new MiFutbolC.Forms.Canchas.CanchaEditForm(s, null, false), () => new MiFutbolC.Forms.Canchas.CanchaEditForm(s, d.Cancha, false)),
+            ("Botín", () => new MiFutbolC.Forms.Botines.BotinEditForm(s, null), () => new MiFutbolC.Forms.Botines.BotinEditForm(s, d.Botin)),
+            ("Partido", () => new MiFutbolC.Forms.Partidos.PartidoEditForm(s, null), () => new MiFutbolC.Forms.Partidos.PartidoEditForm(s, d.Partido)),
+            ("Lesión", () => new MiFutbolC.Forms.Lesiones.LesionEditForm(s, null), () => new MiFutbolC.Forms.Lesiones.LesionEditForm(s, d.Lesion)),
+            ("Amigo", () => new MiFutbolC.Forms.Amigos.AmigoEditForm(s, null), () => new MiFutbolC.Forms.Amigos.AmigoEditForm(s, d.Amigo)),
+            ("Equipo", () => new MiFutbolC.Forms.Equipos.EquipoEditForm(s, null), () => new MiFutbolC.Forms.Equipos.EquipoEditForm(s, d.Equipo)),
+            ("Movimiento", () => new MiFutbolC.Forms.Finanzas.MovimientoEditForm(s, null), () => new MiFutbolC.Forms.Finanzas.MovimientoEditForm(s, d.Movimiento)),
+            ("Recordatorio", () => new MiFutbolC.Forms.Recordatorios.RecordatorioEditForm(s, null), () => new MiFutbolC.Forms.Recordatorios.RecordatorioEditForm(s, d.Recordatorio)),
+            ("Temporada", () => new MiFutbolC.Forms.Temporadas.TemporadaEditForm(s, null), () => new MiFutbolC.Forms.Temporadas.TemporadaEditForm(s, d.Temporada)),
+            ("Torneo", () => new MiFutbolC.Forms.Torneos.TorneoEditForm(s, null), () => new MiFutbolC.Forms.Torneos.TorneoEditForm(s, d.Torneo)),
+            ("Química", () => new MiFutbolC.Forms.Quimica.QuimicaEditForm(s, partidos, null), () => new MiFutbolC.Forms.Quimica.QuimicaEditForm(s, partidos, quimica[0])),
+            ("Hito", () => new MiFutbolC.Forms.Carrera.HitoEditForm(s, carrera.Partidos, null), () => new MiFutbolC.Forms.Carrera.HitoEditForm(s, carrera.Partidos, carrera.Hitos[0])),
+            ("Tienda", () => new MiFutbolC.Forms.Tiendas.TiendaEditForm(s, null), () => new MiFutbolC.Forms.Tiendas.TiendaEditForm(s, tiendas[0])),
+            ("Equipamiento", () => new MiFutbolC.Forms.Colecciones.EquipamientoEditForm(s, tiendas, null), () => new MiFutbolC.Forms.Colecciones.EquipamientoEditForm(s, tiendas, colecciones.Equipamiento[0])),
+            ("Ítem de inventario", () => new MiFutbolC.Forms.Colecciones.InventarioItemEditForm(s, camisetas, null), () => new MiFutbolC.Forms.Colecciones.InventarioItemEditForm(s, camisetas, colecciones.Items[0])),
+            ("Colección", () => new MiFutbolC.Forms.Colecciones.ColeccionEditForm(s, colecciones.Items, null), () => new MiFutbolC.Forms.Colecciones.ColeccionEditForm(s, colecciones.Items, colecciones.Colecciones[0])),
+            ("Multimedia", () => new MiFutbolC.Forms.Media.MediaEditForm(s, entidades, null), () => new MiFutbolC.Forms.Media.MediaEditForm(s, entidades, medias[0]))
+        ];
+    }
+
+    [Fact]
+    public async Task Edicion_VacioNoGuardaYAvisaQueFalta_ExistenteGuardaSinCambios()
+    {
+        Datos datos = await SembrarEdicionAsync();
+        var formularios = FormulariosEdicion(datos).ToList();
+        var avisos = new List<string>();
+        var problemas = new List<string>();
+
+        EnHiloUi(avisos, () =>
+        {
+            foreach (var (nombre, vacio, existente) in formularios)
+            {
+                int antes = avisos.Count;
+                try
+                {
+                    // Vacío: la validación lo frena y dice qué falta, sin errores inesperados.
+                    var (guardo, validacion) = PulsarGuardar(vacio());
+                    if (guardo)
+                    {
+                        problemas.Add($"{nombre}: se guardó vacío.");
+                    }
+                    else if (validacion is null && avisos.Count == antes)
+                    {
+                        problemas.Add($"{nombre}: vacío no se guardó pero no dijo por qué.");
+                    }
+
+                    problemas.AddRange(avisos.Skip(antes).Where(a => a.StartsWith("Se produjo un error inesperado"))
+                        .Select(a => $"{nombre} (vacío): {a}"));
+
+                    // Existente: abrir y guardar sin tocar nada debe funcionar.
+                    antes = avisos.Count;
+                    (guardo, validacion) = PulsarGuardar(existente());
+                    if (!guardo)
+                    {
+                        string motivo = validacion ?? string.Join(" | ", avisos.Skip(antes));
+                        problemas.Add($"{nombre}: no guardó un registro existente sin cambios ({motivo}).");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    problemas.Add($"{nombre}: {ex.GetType().Name}: {ex.Message}");
+                }
+            }
+        });
+
+        Assert.True(problemas.Count == 0, string.Join(Environment.NewLine, problemas));
     }
 }
