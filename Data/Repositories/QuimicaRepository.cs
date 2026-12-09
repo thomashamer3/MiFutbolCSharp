@@ -33,7 +33,7 @@ public sealed class QuimicaRepository
             {
                 Id = r.GetInt64(0),
                 PartidoId = r.GetInt64(1),
-                FechaTexto = r.IsDBNull(2) ? "—" : r.GetString(2),
+                FechaTexto = r.IsDBNull(2) ? "—" : FormatearFecha(r.GetString(2)),
                 Jugador = r.GetString(3),
                 Posicion = r.GetString(4),
                 Goles = r.GetInt32(5),
@@ -115,4 +115,10 @@ public sealed class QuimicaRepository
         }
         return lista;
     }
+
+    // La fecha del partido se guarda como "yyyy-MM-dd HH:mm"; la grilla la muestra como el resto de la app.
+    private static string FormatearFecha(string valor)
+        => DateTime.TryParse(valor, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime fecha)
+            ? fecha.ToString("dd/MM/yyyy HH:mm")
+            : valor;
 }

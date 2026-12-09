@@ -287,7 +287,12 @@ public static class UiHelper
             panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-            control.Dock = DockStyle.Fill;
+            // Igual que sin ayuda: un control con ancho propio (p. ej. Numero, Dock.Left) lo conserva.
+            if (control.Dock == DockStyle.None)
+            {
+                control.Dock = DockStyle.Fill;
+            }
+
             var lblAyuda = new Label
             {
                 Text = ayuda,
