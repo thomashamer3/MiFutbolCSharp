@@ -62,6 +62,11 @@ public sealed class CanchaService
             throw new ValidationException("La dirección es obligatoria.");
         }
 
+        ValidarLargo(c.Nombre, 120, "El nombre no puede");
+        ValidarLargo(c.Telefono, 40, "El teléfono no puede");
+        ValidarLargo(c.Direccion, 199, "La dirección no puede");
+        ValidarLargo(c.Localidad, 100, "La localidad no puede");
+
         if (c.Descripcion.Length > 200)
         {
             throw new ValidationException("La descripción no puede superar los 200 caracteres.");
@@ -125,6 +130,14 @@ public sealed class CanchaService
             {
                 throw new ValidationException("La apertura debe ser anterior al cierre.");
             }
+        }
+    }
+
+    private static void ValidarLargo(string valor, int maximo, string sujeto)
+    {
+        if (valor.Length > maximo)
+        {
+            throw new ValidationException($"{sujeto} superar los {maximo} caracteres.");
         }
     }
 

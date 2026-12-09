@@ -62,6 +62,10 @@ public sealed class LesionService
             throw new ValidationException("La descripción es obligatoria.");
         }
 
+        ValidarLargo(l.Jugador, 100, "El jugador no puede");
+        ValidarLargo(l.Tipo, 100, "El tipo de lesión no puede");
+        ValidarLargo(l.Descripcion, 1000, "La descripción no puede");
+
         if (l.Fecha == default)
         {
             throw new ValidationException("La fecha es obligatoria.");
@@ -89,6 +93,14 @@ public sealed class LesionService
 
         await _repo.UpdateAsync(l, ct);
         return l.Id;
+    }
+
+    private static void ValidarLargo(string valor, int maximo, string sujeto)
+    {
+        if (valor.Length > maximo)
+        {
+            throw new ValidationException($"{sujeto} superar los {maximo} caracteres.");
+        }
     }
 
     /// <summary>Estado siguiente del ciclo de MiFutbolC: Activa → En tratamiento → Mejorando → Recuperado; Recuperado → Recaída; Recaída → En tratamiento.</summary>

@@ -72,6 +72,15 @@ public sealed class CamisetaService
             throw new ValidationException("Las observaciones no pueden superar los 240 caracteres.");
         }
 
+        ValidarLargo(c.ColorPrincipal, 80, "El color principal no puede");
+        ValidarLargo(c.ColorSecundario, 80, "El color secundario no puede");
+        ValidarLargo(c.Marca, 80, "La marca no puede");
+        ValidarLargo(c.Modelo, 80, "El modelo no puede");
+        ValidarLargo(c.Temporada, 39, "La temporada no puede");
+        ValidarLargo(c.EstadoFisico, 39, "El estado físico no puede");
+        ValidarLargo(c.Proveedor, 119, "El proveedor no puede");
+        ValidarLargo(c.RegaloDe, 100, "El regalo de no puede");
+
         if (c.CostoCentavos < 0)
         {
             throw new ValidationException("El costo debe ser un número mayor o igual a 0.");
@@ -94,6 +103,14 @@ public sealed class CamisetaService
         if (string.IsNullOrWhiteSpace(c.Temporada)) throw new ValidationException("La temporada es obligatoria.");
         if (string.IsNullOrWhiteSpace(c.Proveedor)) throw new ValidationException("El proveedor es obligatorio.");
         if (c.FechaCompra is null) throw new ValidationException("La fecha de compra es obligatoria en el modo avanzado.");
+    }
+
+    private static void ValidarLargo(string valor, int maximo, string sujeto)
+    {
+        if (valor.Length > maximo)
+        {
+            throw new ValidationException($"{sujeto} superar los {maximo} caracteres.");
+        }
     }
 
     public Task<int> ContarPartidosAsync(long id, CancellationToken ct = default)
