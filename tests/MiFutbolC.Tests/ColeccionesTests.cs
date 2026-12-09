@@ -176,4 +176,73 @@ public sealed class ColeccionesTests : DatabaseTestBase
         Assert.Equal((3, 2, 1, 100_00L), (r.Cantidad, r.Nuevos, r.Usados, r.Valor));
         Assert.Equal([new GrupoValor("Botines", 1, 70_00), new GrupoValor("Accesorio", 2, 30_00)], r.PorTipo);
     }
+
+    private static async Task<string> Mensaje(Task tarea)
+        => (await Assert.ThrowsAsync<ValidationException>(() => tarea)).Message;
+
+    [Fact]
+    public async Task Item_ValidaReferenciasTopesYLimites()
+    {
+        var s = Services.Colecciones;
+        InventarioItem camiseta = Item("", tipo: TipoInventario.Camiseta);
+        camiseta.CamisetaId = 9999;
+        Assert.Contains("camiseta", await Mensaje(s.GuardarItemAsync(camiseta)), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("valor", await Mensaje(s.GuardarItemAsync(Item("x", 1_000_000_000_001))), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("nombre", await Mensaje(s.GuardarItemAsync(Item(new string('x', 121)))), StringComparison.OrdinalIgnoreCase);
+        InventarioItem estado = Item("x");
+        estado.Estado = (EstadoInventario)5;
+        Assert.Contains("estado", await Mensaje(s.GuardarItemAsync(estado)), StringComparison.OrdinalIgnoreCase);
+        InventarioItem antigua = Item("x");
+        antigua.FechaCompra = new DateTime(1800, 1, 1);
+        Assert.Contains("fecha", await Mensaje(s.GuardarItemAsync(antigua)), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ya no existe", await Mensaje(s.GuardarItemAsync(new InventarioItem { Id = 9999, Nombre = "x", Tipo = TipoInventario.Accesorio })));
+
+        InventarioItem valida = Item("Bolso", 1_000_000_000_000);
+        Assert.True(await s.GuardarItemAsync(valida) > 0);
+    }
+
+    [Fact]
+    public async Task Coleccion_ValidaLimitesItemsYExistencia()
+    {
+        var s = Services.Colecciones;
+        Assert.Contains("nombre", await Mensaje(s.GuardarColeccionAsync(new Coleccion { Nombre = new string('x', 101) }, [])), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("descripción", await Mensaje(s.GuardarColeccionAsync(new Coleccion { Nombre = "A", Descripcion = new string('x', 301) }, [])), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ítem", await Mensaje(s.GuardarColeccionAsync(new Coleccion { Nombre = "A" }, [9999])), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ya no existe", await Mensaje(s.GuardarColeccionAsync(new Coleccion { Id = 9999, Nombre = "A" }, [])));
+
+        long a = await s.GuardarItemAsync(Item("Bolso"));
+        long id = await s.GuardarColeccionAsync(new Coleccion { Nombre = "Dup" }, [a, a]);
+        Assert.Equal(1, (await s.ObtenerDatosAsync()).Colecciones.Single(c => c.Id == id).Items);
+    }
+
+    [Fact]
+    public async Task Equipamiento_ValidaReferenciasTopesYLimites()
+    {
+        var s = Services.Colecciones;
+        Equipamiento tienda = Equipo("Nike", 0);
+        tienda.TiendaId = 9999;
+        Assert.Contains("tienda", await Mensaje(s.GuardarEquipamientoAsync(tienda)), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("precio", await Mensaje(s.GuardarEquipamientoAsync(Equipo("Nike", 1_000_000_000_001))), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("marca", await Mensaje(s.GuardarEquipamientoAsync(Equipo(new string('x', 101), 0))), StringComparison.OrdinalIgnoreCase);
+        Equipamiento modelo = Equipo("Nike", 0);
+        modelo.Modelo = new string('x', 101);
+        Assert.Contains("modelo", await Mensaje(s.GuardarEquipamientoAsync(modelo)), StringComparison.OrdinalIgnoreCase);
+        Equipamiento notas = Equipo("Nike", 0);
+        notas.Notas = new string('x', 501);
+        Assert.Contains("notas", await Mensaje(s.GuardarEquipamientoAsync(notas)), StringComparison.OrdinalIgnoreCase);
+        Equipamiento tipo = Equipo("Nike", 0);
+        tipo.Tipo = (TipoEquipamiento)9;
+        Assert.Contains("tipo", await Mensaje(s.GuardarEquipamientoAsync(tipo)), StringComparison.OrdinalIgnoreCase);
+        Equipamiento fisico = Equipo("Nike", 0);
+        fisico.EstadoFisico = (EstadoEquipamiento)9;
+        Assert.Contains("estado", await Mensaje(s.GuardarEquipamientoAsync(fisico)), StringComparison.OrdinalIgnoreCase);
+        Equipamiento fantasma = Equipo("Nike", 0);
+        fantasma.Id = 9999;
+        Assert.Contains("ya no existe", await Mensaje(s.GuardarEquipamientoAsync(fantasma)));
+
+        long tiendaId = await Services.Tiendas.GuardarAsync(new Tienda { Nombre = "Deportes" });
+        Equipamiento valido = Equipo("Nike", 1_000_000_000_000);
+        valido.TiendaId = tiendaId;
+        Assert.True(await s.GuardarEquipamientoAsync(valido) > 0);
+    }
 }

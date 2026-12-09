@@ -68,6 +68,11 @@ public sealed class TiendaService
             t.Url = ReferenciaExterna.ValidarWeb(t.Url);
         }
 
+        if (t.Id != 0 && !await _repo.ExisteAsync(t.Id, ct))
+        {
+            throw new ValidationException("La tienda ya no existe.");
+        }
+
         return await _repo.GuardarAsync(t, ct);
     }
 

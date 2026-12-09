@@ -187,4 +187,33 @@ public sealed class CarreraTests : DatabaseTestBase
         Assert.Null(r.MejorCamiseta);
         Assert.Empty(r.Eventos);
     }
+
+    [Fact]
+    public async Task Hito_ValidaPartidoExistenteYLimites()
+    {
+        var carrera = Services.Carrera;
+        async Task<string> Mensaje(HitoCarrera h) => (await Assert.ThrowsAsync<ValidationException>(() => carrera.GuardarHitoAsync(h))).Message;
+        Assert.Contains("partido", await Mensaje(new HitoCarrera { PartidoId = 9999, Tipo = "Debut" }), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("tipo", await Mensaje(new HitoCarrera { PartidoId = 9999, Tipo = new string('a', 65) }), StringComparison.OrdinalIgnoreCase);
+
+        long partido = await CrearPartidoAsync(await CrearCanchaAsync(), await CrearCamisetaAsync());
+        Assert.Contains("ya no existe", await Mensaje(new HitoCarrera { Id = 9999, PartidoId = partido, Tipo = "Debut" }));
+        Assert.True(await carrera.GuardarHitoAsync(new HitoCarrera { PartidoId = partido, Tipo = new string('a', 64) }) > 0);
+    }
+
+    [Fact]
+    public async Task Identidad_ValidaLargosMaximos()
+    {
+        Action<CarreraIdentidad>[] invalidas =
+        [
+            i => i.Nombre = new string('a', 129), i => i.Posiciones = new string('a', 161),
+            i => i.Estilo = new string('a', 81), i => i.Objetivos = new string('a', 321)
+        ];
+        foreach (var cambiar in invalidas)
+        {
+            var mala = new CarreraIdentidad();
+            cambiar(mala);
+            await Assert.ThrowsAsync<ValidationException>(() => Services.Carrera.GuardarIdentidadAsync(mala));
+        }
+    }
 }

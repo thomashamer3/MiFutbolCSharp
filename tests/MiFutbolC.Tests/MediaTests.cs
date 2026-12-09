@@ -145,4 +145,28 @@ public sealed class MediaTests : DatabaseTestBase
     [InlineData(@"\\servidor\foto.png", MediaService.OrigenNoDisponible)]
     [InlineData(@"C:\Windows\notepad.exe", MediaService.OrigenNoDisponible)]
     public void DescribirOrigen(string url, string esperado) => Assert.Equal(esperado, MediaService.DescribirOrigen(url));
+
+    [Fact]
+    public async Task Guardar_ValidaAsociacionFechaYExistencia()
+    {
+        var s = Services.Media;
+        async Task<string> Mensaje(Media m) => (await Assert.ThrowsAsync<ValidationException>(() => s.GuardarAsync(m))).Message;
+        Assert.Contains("partido", await Mensaje(new Media { Titulo = "A", Entidad = EntidadMedia.Partido, EntidadId = 9999 }), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("camiseta", await Mensaje(new Media { Titulo = "A", Entidad = EntidadMedia.Camiseta, EntidadId = 9999 }), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("cancha", await Mensaje(new Media { Titulo = "A", Entidad = EntidadMedia.Cancha, EntidadId = 9999 }), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("botín", await Mensaje(new Media { Titulo = "A", Entidad = EntidadMedia.Botin, EntidadId = 9999 }), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("partido", await Mensaje(new Media { Titulo = "A", Entidad = EntidadMedia.Partido, EntidadId = 0 }), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("fecha", await Mensaje(new Media { Titulo = "A", Fecha = new DateTime(1800, 1, 1) }), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("fecha", await Mensaje(new Media { Titulo = "A", Fecha = new DateTime(2101, 1, 1) }), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("descripción", await Mensaje(new Media { Titulo = "A", Descripcion = new string('x', 1001) }), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ya no existe", await Mensaje(new Media { Id = 9999, Titulo = "A" }));
+        Assert.Empty(await s.ObtenerTodasAsync());
+
+        long camiseta = await CrearCamisetaAsync("Titular");
+        long id = await s.GuardarAsync(new Media { Titulo = "Ok", Entidad = EntidadMedia.Camiseta, EntidadId = camiseta });
+        Assert.Equal(camiseta, Assert.Single(await s.ObtenerTodasAsync()).EntidadId);
+        long libre = await s.GuardarAsync(new Media { Titulo = "Libre", Entidad = EntidadMedia.Ninguna, EntidadId = 9999 });
+        Assert.Null((await s.ObtenerTodasAsync()).Single(m => m.Id == libre).EntidadId);
+        Assert.NotEqual(id, libre);
+    }
 }

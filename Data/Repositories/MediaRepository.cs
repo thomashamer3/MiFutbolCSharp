@@ -12,6 +12,8 @@ public sealed class MediaRepository
 
     public MediaRepository(Database db) => _db = db;
 
+    public Task<bool> ExisteAsync(string tabla, long id, CancellationToken ct = default) => _db.ExisteAsync(tabla, id, ct);
+
     public async Task<List<Media>> GetAllAsync(CancellationToken ct = default)
     {
         await using var cn = await _db.OpenAsync(ct);

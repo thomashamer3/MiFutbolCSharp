@@ -27,6 +27,9 @@ public sealed record ResumenEquipamiento(
 /// <summary>Colecciones, inventario e historial de equipamiento (opción 17 de MiFutbolC).</summary>
 public sealed class ColeccionesService
 {
+    /// <summary>Tope en centavos (1.000.000.000.000) para que las sumas no desborden.</summary>
+    private const long MaximoDinero = 1_000_000_000_000;
+
     private readonly ColeccionesRepository _repo;
 
     public ColeccionesService(ColeccionesRepository repo) => _repo = repo;
@@ -65,11 +68,28 @@ public sealed class ColeccionesService
             throw new ValidationException("El valor no puede ser negativo.");
         }
 
-        ValidarFechaCompra(i.FechaCompra);
-        if (i.CamisetaId is long camiseta
-            && (await _repo.GetItemsAsync(ct)).Any(x => x.CamisetaId == camiseta && x.Id != i.Id))
+        if (i.Valor > MaximoDinero)
         {
-            throw new ValidationException("Esa camiseta ya está en el inventario.");
+            throw new ValidationException("El valor es demasiado alto.");
+        }
+
+        ValidarFechaCompra(i.FechaCompra);
+        if (i.Id != 0 && !await _repo.ExisteAsync("inventario_item", i.Id, ct))
+        {
+            throw new ValidationException("El ítem ya no existe.");
+        }
+
+        if (i.CamisetaId is long camiseta)
+        {
+            if (!await _repo.ExisteAsync("camiseta", camiseta, ct))
+            {
+                throw new ValidationException("La camiseta seleccionada no existe.");
+            }
+
+            if ((await _repo.GetItemsAsync(ct)).Any(x => x.CamisetaId == camiseta && x.Id != i.Id))
+            {
+                throw new ValidationException("Esa camiseta ya está en el inventario.");
+            }
         }
 
         return await _repo.GuardarItemAsync(i, ct);
@@ -96,7 +116,21 @@ public sealed class ColeccionesService
             throw new ValidationException("Ya existe una colección con ese nombre.");
         }
 
-        return await _repo.GuardarColeccionAsync(c, itemIds, ct);
+        if (c.Id != 0 && !await _repo.ExisteAsync("coleccion", c.Id, ct))
+        {
+            throw new ValidationException("La colección ya no existe.");
+        }
+
+        List<long> ids = [.. itemIds.Distinct()];
+        foreach (long id in ids)
+        {
+            if (!await _repo.ExisteAsync("inventario_item", id, ct))
+            {
+                throw new ValidationException("Alguno de los ítems seleccionados no existe.");
+            }
+        }
+
+        return await _repo.GuardarColeccionAsync(c, ids, ct);
     }
 
     public async Task<long> GuardarEquipamientoAsync(Equipamiento e, CancellationToken ct = default)
@@ -129,7 +163,22 @@ public sealed class ColeccionesService
             throw new ValidationException("El precio y los partidos no pueden ser negativos.");
         }
 
+        if (e.Precio > MaximoDinero)
+        {
+            throw new ValidationException("El precio es demasiado alto.");
+        }
+
         ValidarFechaCompra(e.FechaCompra);
+        if (e.Id != 0 && !await _repo.ExisteAsync("equipamiento_historial", e.Id, ct))
+        {
+            throw new ValidationException("El equipamiento ya no existe.");
+        }
+
+        if (e.TiendaId is long tienda && !await _repo.ExisteAsync("tienda", tienda, ct))
+        {
+            throw new ValidationException("La tienda seleccionada no existe.");
+        }
+
         return await _repo.GuardarEquipamientoAsync(e, ct);
     }
 

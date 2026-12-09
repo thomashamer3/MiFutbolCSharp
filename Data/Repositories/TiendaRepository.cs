@@ -9,6 +9,8 @@ public sealed class TiendaRepository
 
     public TiendaRepository(Database db) => _db = db;
 
+    public Task<bool> ExisteAsync(long id, CancellationToken ct = default) => _db.ExisteAsync("tienda", id, ct);
+
     public async Task<List<Tienda>> GetAllAsync(CancellationToken ct = default)
     {
         await using var cn = await _db.OpenAsync(ct);

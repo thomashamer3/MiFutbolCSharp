@@ -115,4 +115,22 @@ public sealed class TiendasTests : DatabaseTestBase
         Assert.Null(r.MayorGasto);
         Assert.Empty(r.PorTipo);
     }
+
+    [Fact]
+    public async Task Guardar_ValidaLimitesDeTextoUrlYExistencia()
+    {
+        var s = Services.Tiendas;
+        async Task<string> Mensaje(Tienda t) => (await Assert.ThrowsAsync<ValidationException>(() => s.GuardarAsync(t))).Message;
+        Assert.Contains("demasiado largo", await Mensaje(new Tienda { Nombre = "A", Direccion = new string('x', 301) }));
+        Assert.Contains("demasiado largo", await Mensaje(new Tienda { Nombre = "A", Whatsapp = new string('1', 51) }));
+        Assert.Contains("demasiado largo", await Mensaje(new Tienda { Nombre = "A", Instagram = new string('x', 101) }));
+        Assert.Contains("demasiado largo", await Mensaje(new Tienda { Nombre = "A", Email = new string('x', 101) }));
+        Assert.Contains("demasiado largo", await Mensaje(new Tienda { Nombre = "A", Notas = new string('x', 501) }));
+        Assert.Contains("1024", await Mensaje(new Tienda { Nombre = "A", Url = "https://t.com/" + new string('x', 1024) }));
+        Assert.Contains("dirección web", await Mensaje(new Tienda { Nombre = "A", Url = "https://usuario:clave@tienda.com" }));
+        Assert.Contains("ya no existe", await Mensaje(new Tienda { Id = 9999, Nombre = "A" }));
+        Assert.Empty(await s.ObtenerTodasAsync());
+
+        Assert.True(await s.GuardarAsync(new Tienda { Nombre = "Ok", Direccion = new string('x', 300), Notas = new string('x', 500) }) > 0);
+    }
 }

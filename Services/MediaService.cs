@@ -64,9 +64,34 @@ public sealed class MediaService
         {
             m.EntidadId = null;
         }
-        else if (m.EntidadId is null)
+        else if (m.EntidadId is not long entidadId)
         {
             throw new ValidationException("Elija a qué se asocia la referencia.");
+        }
+        else
+        {
+            (string tabla, string nombre) = m.Entidad switch
+            {
+                EntidadMedia.Partido => ("partido", "partido"),
+                EntidadMedia.Camiseta => ("camiseta", "camiseta"),
+                EntidadMedia.Cancha => ("cancha", "cancha"),
+                _ => ("botin", "botín")
+            };
+            if (!await _repo.ExisteAsync(tabla, entidadId, ct))
+            {
+                throw new ValidationException($"El {nombre} seleccionado no existe.");
+            }
+        }
+
+        // Al editar la fecha no se modifica: no se exige a una fila vieja con fecha ilegible.
+        if (m.Id == 0 && m.Fecha.Year is < 1900 or > 2100)
+        {
+            throw new ValidationException("La fecha no es válida.");
+        }
+
+        if (m.Id != 0 && !await _repo.ExisteAsync("media", m.Id, ct))
+        {
+            throw new ValidationException("La referencia ya no existe.");
         }
 
         if (m.Url.Length > 0)

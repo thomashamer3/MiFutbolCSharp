@@ -9,6 +9,8 @@ public sealed class CarreraRepository
 
     public CarreraRepository(Database db) => _db = db;
 
+    public Task<bool> ExisteAsync(string tabla, long id, CancellationToken ct = default) => _db.ExisteAsync(tabla, id, ct);
+
     private static string Ahora => DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 
     public async Task<CarreraIdentidad?> GetIdentidadAsync(CancellationToken ct = default)

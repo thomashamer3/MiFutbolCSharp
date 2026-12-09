@@ -73,6 +73,16 @@ public sealed class CarreraService
             throw new ValidationException("El tipo de hito es obligatorio.");
         }
 
+        if (!await _repo.ExisteAsync("partido", h.PartidoId, ct))
+        {
+            throw new ValidationException("El partido seleccionado no existe.");
+        }
+
+        if (h.Id != 0 && !await _repo.ExisteAsync("carrera_partido_hito", h.Id, ct))
+        {
+            throw new ValidationException("El hito ya no existe.");
+        }
+
         if (await _repo.ExisteHitoAsync(h.PartidoId, h.Id, ct))
         {
             throw new ValidationException("Ese partido ya tiene un hito: edite el existente.");
