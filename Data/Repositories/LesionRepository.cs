@@ -23,7 +23,7 @@ public sealed class LesionRepository
                    CASE WHEN p.id IS NULL THEN ''
                         ELSE p.fecha_hora || COALESCE(' · ' || NULLIF(p.rival_nombre, ''), '')
                    END AS partido,
-                   COALESCE(ca.nombre, '') AS cancha
+                   COALESCE(ca.nombre, '') AS cancha, l.camiseta_id
             FROM lesion l
             LEFT JOIN camiseta c ON c.id = l.camiseta_id
             LEFT JOIN partido p ON p.id = l.partido_id
@@ -51,7 +51,8 @@ public sealed class LesionRepository
                 Camiseta = Text(reader, 5),
                 Estado = EstadoLesionDb.FromDb(Text(reader, 6)),
                 Partido = Text(reader, 7),
-                Cancha = Text(reader, 8)
+                Cancha = Text(reader, 8),
+                CamisetaId = reader.GetInt64(9)
             });
         }
         return lista;

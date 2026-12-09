@@ -95,6 +95,7 @@ public sealed class LesionListItem : IListItem
     public string Descripcion { get; init; } = "";
     public DateTime Fecha { get; init; }
     public string Camiseta { get; init; } = "";
+    public long CamisetaId { get; init; }
     public EstadoLesion Estado { get; init; }
     public string Partido { get; init; } = "";
     public string Cancha { get; init; } = "";

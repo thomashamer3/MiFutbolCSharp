@@ -37,6 +37,15 @@ public sealed class EstadisticasForm : ThemedForm
     private readonly Grafico _graficoComparacion = new() { Tipo = TipoGrafico.Barras, Titulo = "Últimos 5 partidos vs. su promedio", FormatoValor = "0.##" };
     private readonly Grafico _graficoTipo = new() { Tipo = TipoGrafico.Dona, Titulo = "Partidos por tipo", FormatoValor = "0" };
 
+    private readonly TarjetaKpi _kpiLesiones = new("Lesiones", () => Tema.Peligro);
+    private readonly TarjetaKpi _kpiEntreLesiones = new("Días entre lesiones", () => Grafico.PaletaSeries[3]);
+    private readonly TarjetaKpi _kpiAntes = new("G+A antes de lesionarse", () => Tema.Exito);
+    private readonly TarjetaKpi _kpiDespues = new("G+A después de lesionarse", () => Grafico.PaletaSeries[2]);
+
+    private readonly Grafico _graficoLesionTipo = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Lesiones por tipo", FormatoValor = "0" };
+    private readonly Grafico _graficoLesionMes = new() { Tipo = TipoGrafico.Barras, Titulo = "Lesiones por mes", FormatoValor = "0" };
+    private readonly Grafico _graficoLesionCamiseta = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Lesiones por camiseta", FormatoValor = "0" };
+
     private readonly DataGridView _gridGrupos = UiHelper.CrearGrid();
 
     private readonly Label _lblMensaje = new()
@@ -58,6 +67,8 @@ public sealed class EstadisticasForm : ThemedForm
     };
 
     private List<PartidoListItem> _partidos = [];
+
+    private List<LesionListItem> _lesiones = [];
 
     private ResumenEstadisticas? _resumen;
 
@@ -101,6 +112,7 @@ public sealed class EstadisticasForm : ThemedForm
         pestanas.TabPages.Add(CrearPagina("Por mes", Grilla(1, 2, _graficoMesGoles, _graficoMesPartidos)));
         pestanas.TabPages.Add(CrearPaginaGrupos());
         pestanas.TabPages.Add(CrearPaginaAnalisis());
+        pestanas.TabPages.Add(CrearPaginaLesiones());
         pestanas.SelectedIndex = pestana;
 
         var raiz = new TableLayoutPanel
@@ -286,12 +298,44 @@ public sealed class EstadisticasForm : ThemedForm
         return CrearPagina("Análisis", tabla);
     }
 
+    private TabPage CrearPaginaLesiones()
+    {
+        var tarjetas = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            Padding = new Padding(8, 8, 8, 0),
+            BackColor = Tema.Fondo,
+            Tag = RolTema.Fondo
+        };
+        tarjetas.Controls.AddRange([_kpiLesiones, _kpiEntreLesiones, _kpiAntes, _kpiDespues]);
+        foreach (Control tarjeta in tarjetas.Controls)
+        {
+            tarjeta.Width = 190;
+        }
+
+        var tabla = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 2,
+            BackColor = Tema.Fondo,
+            Tag = RolTema.Fondo
+        };
+        tabla.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        tabla.Controls.Add(tarjetas, 0, 0);
+        tabla.Controls.Add(Grilla(3, 1, _graficoLesionTipo, _graficoLesionMes, _graficoLesionCamiseta), 0, 1);
+        return CrearPagina("Lesiones", tabla);
+    }
+
     private async Task CargarAsync()
     {
         _lblEstado.Text = "Cargando...";
         try
         {
             _partidos = await AsyncBackground.EjecutarAsync(() => _servicios.Estadisticas.ObtenerPartidosAsync());
+            _lesiones = await AsyncBackground.EjecutarAsync(() => _servicios.Lesiones.ObtenerListaAsync());
             if (IsDisposed)
             {
                 return;
@@ -319,9 +363,11 @@ public sealed class EstadisticasForm : ThemedForm
     {
         DateTime hoy = DateTime.Today;
         IReadOnlyList<PartidoListItem> partidos = _partidos;
+        IReadOnlyList<LesionListItem> lesiones = _lesiones;
         if (_cboAnio.SelectedItem is string texto && int.TryParse(texto, out int anio))
         {
             partidos = _partidos.Where(p => p.FechaHora.Year == anio).ToList();
+            lesiones = _lesiones.Where(l => l.Fecha.Year == anio).ToList();
             if (anio != hoy.Year)
             {
                 hoy = new DateTime(anio, 12, 31);
@@ -331,7 +377,24 @@ public sealed class EstadisticasForm : ThemedForm
         _resumen = EstadisticasPartidos.Calcular(partidos, hoy);
         MostrarResumen(_resumen);
         MostrarGrupos();
+        MostrarLesiones(EstadisticasLesiones.Calcular(lesiones, partidos));
         _lblEstado.Text = $"{_resumen.Partidos} partido(s) · actualizado {DateTime.Now:HH:mm}";
+    }
+
+    private void MostrarLesiones(ResumenLesiones r)
+    {
+        _kpiLesiones.Mostrar(r.Total.ToString(), r.MesConMasLesiones is null ? $"{r.Activas} activa(s)" : $"{r.Activas} activa(s) · más en {r.MesConMasLesiones.ToLowerInvariant()}");
+        _kpiEntreLesiones.Mostrar(r.DiasPromedioEntreLesiones is double dias ? $"{dias:0.#}" : "—", "con la misma camiseta");
+        _kpiAntes.Mostrar(r.RendimientoAntes is double antes ? $"{antes:0.##}" : "—", "por partido");
+        _kpiDespues.Mostrar(r.RendimientoDespues is double despues ? $"{despues:0.##}" : "—", "por partido");
+
+        Mostrar(_graficoLesionTipo, r.PorTipo, Tema.Peligro);
+        Mostrar(_graficoLesionMes, [.. r.PorMes.Select(m => m with { Nombre = m.Nombre[..3] })], Tema.Peligro);
+        Mostrar(_graficoLesionCamiseta, r.PorCamiseta, Grafico.PaletaSeries[2]);
+
+        static void Mostrar(Grafico grafico, IReadOnlyList<ConteoLesiones> conteos, Color color)
+            => grafico.Establecer(conteos.Select(c => c.Nombre).ToList(),
+                new SerieGrafico("Lesiones", conteos.Select(c => (double)c.Cantidad).ToList(), color));
     }
 
     private void MostrarResumen(ResumenEstadisticas r)
