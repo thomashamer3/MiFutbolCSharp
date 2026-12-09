@@ -42,6 +42,7 @@ public sealed class AppServices
         Colecciones = new ColeccionesService(new ColeccionesRepository(database));
         Tiendas = new TiendaService(new TiendaRepository(database));
         Media = new MediaService(new MediaRepository(database));
+        Quimica = new QuimicaService(new QuimicaRepository(database));
     }
 
     public AppPaths Paths { get; }
@@ -69,4 +70,5 @@ public sealed class AppServices
     public ColeccionesService Colecciones { get; }
     public TiendaService Tiendas { get; }
     public MediaService Media { get; }
+    public QuimicaService Quimica { get; }
 }

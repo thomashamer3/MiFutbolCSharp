@@ -31,6 +31,21 @@ public sealed class EsquemasModulosTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task QuimicaDeMiFutbolC_SeConservaSinApartarse()
+    {
+        // Tabla tal como la crea el C (con sus columnas heredadas): es compatible y conserva los datos.
+        await SqlAsync("DELETE FROM schema_meta WHERE key = 'modulos_revisados'; DROP TABLE quimica_jugador_estadistica;" +
+            "CREATE TABLE quimica_jugador_estadistica (id INTEGER PRIMARY KEY AUTOINCREMENT, partido_id INTEGER NOT NULL," +
+            " jugador TEXT NOT NULL, companero_asistido TEXT DEFAULT '', posicion TEXT DEFAULT '', goles INTEGER DEFAULT 0," +
+            " asistencias INTEGER DEFAULT 0, asistencias_al_usuario INTEGER DEFAULT 0, asistencias_del_usuario INTEGER DEFAULT 0," +
+            " rating INTEGER DEFAULT 0, comentario TEXT DEFAULT '');");
+
+        await InicializarAsync();
+
+        Assert.Equal(0, await SqlAsync("SELECT COUNT(*) FROM sqlite_master WHERE name LIKE 'quimica%_mifutbolc%';"));
+    }
+
+    [Fact]
     public async Task TablasPropias_NoSeApartanNiPierdenDatos()
     {
         await Services.Amigos.GuardarAsync(new Amigo { Nombre = "Ana", Goles = 3 }, true);

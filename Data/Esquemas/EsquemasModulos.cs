@@ -14,7 +14,7 @@ public static class EsquemasModulos
     private static readonly string[] Grupos =
     [
         RecordatoriosSchema.Sql, FinanzasSchema.Sql, BienestarCarreraSchema.Sql,
-        EquiposTorneosSchema.Sql, AmigosSchema.Sql, ColeccionesSchema.Sql
+        EquiposTorneosSchema.Sql, AmigosSchema.Sql, ColeccionesSchema.Sql, QuimicaSchema.Sql
     ];
 
     private sealed record Columna(string Nombre, string Tipo, bool Requerida, bool ConDefecto, bool Clave);

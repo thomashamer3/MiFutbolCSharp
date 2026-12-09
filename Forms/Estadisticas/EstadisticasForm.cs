@@ -280,15 +280,24 @@ public sealed class EstadisticasForm : ThemedForm
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 2,
+            RowCount = 3,
             Margin = new Padding(8),
             BackColor = Tema.Superficie,
             Tag = RolTema.Superficie
         };
         textos.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
         textos.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        textos.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         textos.Controls.Add(_lblMensaje, 0, 0);
         textos.Controls.Add(_lblDetalleAnalisis, 0, 1);
+        var btnQuimica = UiHelper.Boton("Química de jugadores");
+        btnQuimica.Margin = new Padding(14, 4, 14, 10);
+        btnQuimica.Click += (_, _) =>
+        {
+            using var quimica = new Forms.Quimica.QuimicaForm(_servicios);
+            quimica.ShowDialog(this);
+        };
+        textos.Controls.Add(btnQuimica, 0, 2);
 
         var tabla = new TableLayoutPanel
         {
