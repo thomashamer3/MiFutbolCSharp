@@ -55,6 +55,9 @@ editar), los recordatorios pendientes y, con la base vacía, los primeros pasos.
   equipamiento, compras y enlaces o fotos asociados a otros registros.
 - **Resumen compartible y Ranking de amigos (22 y 23):** resumen en texto, HTML
   o imagen PNG (nada se publica solo) y comparación con amigos.
+- **Validaciones:** guardar con una referencia a un registro borrado, editar algo que
+  ya no existe, fechas fuera de 1900-2100 o importes mayores a $ 10.000.000.000
+  muestran un mensaje claro en lugar de un error de la base de datos.
 - **Bases de MiFutbolC:** si tienen tablas con el mismo nombre y otras columnas,
   se conservan como `<tabla>_mifutbolc`; sus datos no se importan.
 - **Logros (tecla 9):** 148 logros portados de `logros.c` (goles, asistencias,
