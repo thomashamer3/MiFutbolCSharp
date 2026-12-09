@@ -11,6 +11,7 @@ namespace MiFutbolC.Tests;
 /// paleta clara y una oscura. Atrapa fallos que solo aparecen al cargar (p. ej. una columna mal buscada).
 /// </summary>
 [Trait("Categoria", "UI")]
+[Collection(ColeccionUi.Nombre)]
 public sealed class FormulariosHumoTests : DatabaseTestBase
 {
     private static readonly (string Nombre, Func<AppServices, Form> Crear)[] Formularios =
@@ -342,4 +343,14 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
 
         Assert.True(problemas.Count == 0, string.Join(Environment.NewLine, problemas));
     }
+}
+
+/// <summary>
+/// Las pruebas de UI esperan tiempos fijos a que cada ventana cargue: corren solas, sin competir por la CPU
+/// con el resto de la suite en paralelo (con carga, una ventana podía cerrarse antes de terminar de cargar).
+/// </summary>
+[CollectionDefinition(Nombre, DisableParallelization = true)]
+public sealed class ColeccionUi
+{
+    public const string Nombre = "UI";
 }

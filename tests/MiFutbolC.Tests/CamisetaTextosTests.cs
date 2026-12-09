@@ -15,7 +15,9 @@ public sealed class CamisetaTextosTests : DatabaseTestBase
         { nameof(Camiseta.Temporada), 39, "La temporada no puede superar los 39 caracteres." },
         { nameof(Camiseta.EstadoFisico), 39, "El estado físico no puede superar los 39 caracteres." },
         { nameof(Camiseta.Proveedor), 119, "El proveedor no puede superar los 119 caracteres." },
-        { nameof(Camiseta.RegaloDe), 100, "El regalo de no puede superar los 100 caracteres." }
+        { nameof(Camiseta.RegaloDe), 100, "El regalo de no puede superar los 100 caracteres." },
+        // Ruta de archivo: mismo tope que ReferenciaExterna (las rutas de Windows llegan a 260).
+        { nameof(Camiseta.ImagenRuta), 1024, "La ruta de la imagen no puede superar los 1024 caracteres." }
     };
 
     [Theory]

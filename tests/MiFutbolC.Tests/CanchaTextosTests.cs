@@ -11,7 +11,9 @@ public sealed class CanchaTextosTests : DatabaseTestBase
         { nameof(Cancha.Nombre), 120, "El nombre no puede superar los 120 caracteres." },
         { nameof(Cancha.Telefono), 40, "El teléfono no puede superar los 40 caracteres." },
         { nameof(Cancha.Direccion), 199, "La dirección no puede superar los 199 caracteres." },
-        { nameof(Cancha.Localidad), 100, "La localidad no puede superar los 100 caracteres." }
+        { nameof(Cancha.Localidad), 100, "La localidad no puede superar los 100 caracteres." },
+        // Ruta de archivo: mismo tope que ReferenciaExterna (las rutas de Windows llegan a 260).
+        { nameof(Cancha.ImagenRuta), 1024, "La ruta de la imagen no puede superar los 1024 caracteres." }
     };
 
     [Theory]

@@ -80,6 +80,7 @@ public sealed class CamisetaService
         ValidarLargo(c.EstadoFisico, 39, "El estado físico no puede");
         ValidarLargo(c.Proveedor, 119, "El proveedor no puede");
         ValidarLargo(c.RegaloDe, 100, "El regalo de no puede");
+        ValidarLargo(c.ImagenRuta, 1024, "La ruta de la imagen no puede");
 
         if (c.CostoCentavos < 0)
         {

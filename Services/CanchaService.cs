@@ -66,6 +66,7 @@ public sealed class CanchaService
         ValidarLargo(c.Telefono, 40, "El teléfono no puede");
         ValidarLargo(c.Direccion, 199, "La dirección no puede");
         ValidarLargo(c.Localidad, 100, "La localidad no puede");
+        ValidarLargo(c.ImagenRuta, 1024, "La ruta de la imagen no puede");
 
         if (c.Descripcion.Length > 200)
         {
