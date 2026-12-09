@@ -1,3 +1,4 @@
+using MiFutbolC.Domain.Bienestar;
 using MiFutbolC.Domain.Entities;
 using MiFutbolC.Domain.Enums;
 using MiFutbolC.Forms.Shared;
@@ -170,7 +171,7 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
         => raiz.Controls.Cast<Control>().SelectMany(c => Controles(c).Prepend(c));
 
     private sealed record Datos(
-        long Camiseta, long CamisetaCompleta, long Cancha, long Botin, long Partido, long Lesion, long Amigo, long Equipo,
+        long Camiseta, long CamisetaCompleta, long Cancha, long CanchaCompleta, long Usuario, long Botin, long Partido, long Lesion, long Amigo, long Equipo,
         long Movimiento, long Recordatorio, long Temporada, long Torneo);
 
     private async Task<Datos> SembrarEdicionAsync()
@@ -193,8 +194,18 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
             Nombre = "Titular", ColorPrincipal = "Azul", ColorSecundario = "Blanco", Marca = "Adidas", Modelo = "Tiro",
             Temporada = "2026", Proveedor = "Tienda", FechaCompra = new DateOnly(2026, 1, 10)
         }, esNueva: true, modoAvanzado: true);
+        long canchaCompleta = await Services.Canchas.GuardarAsync(new Cancha
+        {
+            Nombre = "Club Sur", Direccion = "Calle 2", Localidad = "Centro", Telefono = "4444-1234", CantidadCanchas = 2,
+            TipoCancha = CanchaCatalogs.CodificarTipo([CanchaCatalogs.TiposDisponibles[0]]),
+            Superficie = CanchaCatalogs.CodificarSuperficie([CanchaCatalogs.SuperficiesDisponibles[0]])
+        }, esNueva: true, modoCompleto: true);
+        long usuario = await Services.Usuarios.GuardarAsync(new Usuario { NombreUsuario = "ana", Activo = true },
+            passwordNueva: null, esNuevo: true, quitarPassword: true);
+        await Services.Bienestar.GuardarAsync(SeccionesBienestar.Habitos,
+            new RegistroBienestar { Valores = { ["fecha"] = DateTime.Today, ["hidratacion"] = 5, ["nervios"] = 5, ["confianza"] = 5, ["motivacion"] = 5 } }, esNuevo: true);
         return new Datos(
-            camiseta, completa, cancha, await CrearBotinAsync(), partido, await CrearLesionAsync(camiseta, partido),
+            camiseta, completa, cancha, canchaCompleta, usuario, await CrearBotinAsync(), partido, await CrearLesionAsync(camiseta, partido),
             await Services.Amigos.GuardarAsync(new Amigo { Nombre = "Ana", Partidos = 2, Goles = 1 }, esNuevo: true),
             equipoA,
             await Services.Finanzas.GuardarAsync(new MovimientoFinanciero { Fecha = new DateTime(2026, 1, 5), Tipo = TipoMovimiento.Gasto, Monto = 100_00, Descripcion = "Cancha" }, esNuevo: true),
@@ -204,7 +215,7 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
     }
 
     /// <summary>Cada formulario de edición: (nombre, vacío, con un registro guardado).</summary>
-    private IEnumerable<(string Nombre, Func<Form> Vacio, Func<Form> Existente)> FormulariosEdicion(Datos d)
+    private IEnumerable<(string Nombre, Func<Form>? Vacio, Func<Form> Existente)> FormulariosEdicion(Datos d)
     {
         AppServices s = Services;
         var colecciones = s.Colecciones.ObtenerDatosAsync().GetAwaiter().GetResult();
@@ -214,6 +225,10 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
         var carrera = s.Carrera.ObtenerDatosAsync().GetAwaiter().GetResult();
         var quimica = s.Quimica.ObtenerTodasAsync().GetAwaiter().GetResult();
         var medias = s.Media.ObtenerTodasAsync().GetAwaiter().GetResult();
+        var habito = s.Bienestar.ObtenerDatosAsync().GetAwaiter().GetResult().Registros[SeccionesBienestar.Habitos][0];
+        s.Torneos.GenerarFixtureAsync(d.Torneo).GetAwaiter().GetResult();
+        var encuentro = s.Torneos.ObtenerFichaAsync(d.Torneo).GetAwaiter().GetResult()!.Encuentros[0];
+        var jugador = new Jugador { Nombre = "Juan", Numero = 9 };
         var entidades = Enum.GetValues<EntidadMedia>().ToDictionary(e => e, _ => new List<OpcionEntidad> { new(d.Partido, "Partido") });
 
         return
@@ -221,6 +236,13 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
             ("Camiseta", () => new MiFutbolC.Forms.Camisetas.CamisetaEditForm(s, null, false), () => new MiFutbolC.Forms.Camisetas.CamisetaEditForm(s, d.Camiseta, false)),
             ("Camiseta avanzada", () => new MiFutbolC.Forms.Camisetas.CamisetaEditForm(s, null, true), () => new MiFutbolC.Forms.Camisetas.CamisetaEditForm(s, d.CamisetaCompleta, true)),
             ("Cancha", () => new MiFutbolC.Forms.Canchas.CanchaEditForm(s, null, false), () => new MiFutbolC.Forms.Canchas.CanchaEditForm(s, d.Cancha, false)),
+            ("Cancha completa", () => new MiFutbolC.Forms.Canchas.CanchaEditForm(s, null, true), () => new MiFutbolC.Forms.Canchas.CanchaEditForm(s, d.CanchaCompleta, true)),
+            ("Usuario", () => new MiFutbolC.Forms.Usuarios.UsuarioEditForm(s, null), () => new MiFutbolC.Forms.Usuarios.UsuarioEditForm(s, d.Usuario)),
+            // Un hábito nuevo ya es válido (fecha de hoy y escalas al medio): el vacío se prueba con un objetivo, que exige nombre.
+            ("Bienestar", () => new MiFutbolC.Forms.Bienestar.RegistroBienestarEditForm(s, SeccionesBienestar.Objetivos, null), () => new MiFutbolC.Forms.Bienestar.RegistroBienestarEditForm(s, SeccionesBienestar.Habitos, habito)),
+            // El resultado siempre edita un cruce del fixture: no tiene versión vacía.
+            ("Resultado de torneo", null, () => new MiFutbolC.Forms.Torneos.ResultadoEditForm(s, encuentro)),
+            ("Jugador", () => new MiFutbolC.Forms.Equipos.JugadorEditForm(null, []), () => new MiFutbolC.Forms.Equipos.JugadorEditForm(jugador, [])),
             ("Botín", () => new MiFutbolC.Forms.Botines.BotinEditForm(s, null), () => new MiFutbolC.Forms.Botines.BotinEditForm(s, d.Botin)),
             ("Partido", () => new MiFutbolC.Forms.Partidos.PartidoEditForm(s, null), () => new MiFutbolC.Forms.Partidos.PartidoEditForm(s, d.Partido)),
             ("Lesión", () => new MiFutbolC.Forms.Lesiones.LesionEditForm(s, null), () => new MiFutbolC.Forms.Lesiones.LesionEditForm(s, d.Lesion)),
@@ -256,7 +278,7 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
                 try
                 {
                     // Vacío: la validación lo frena y dice qué falta, sin errores inesperados.
-                    var (guardo, validacion) = PulsarGuardar(vacio());
+                    var (guardo, validacion) = vacio is null ? (false, "—") : PulsarGuardar(vacio());
                     if (guardo)
                     {
                         problemas.Add($"{nombre}: se guardó vacío.");
