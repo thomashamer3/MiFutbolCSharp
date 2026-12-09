@@ -66,6 +66,9 @@ public sealed class FinanzasService
 
     public const int MesesHistorial = 12;
 
+    /// <summary>Tope por monto (en su unidad): evita desbordar las sumas de CalcularResumen.</summary>
+    public const long MontoMaximo = 1_000_000_000_000;
+
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-ES");
 
     private readonly FinanzasRepository _repo;
@@ -102,6 +105,11 @@ public sealed class FinanzasService
             throw new ValidationException("El monto no puede ser negativo.");
         }
 
+        if (m.Monto > MontoMaximo)
+        {
+            throw new ValidationException("El monto no puede superar 1.000.000.000.000.");
+        }
+
         if (!Enum.IsDefined(m.Tipo) || !Enum.IsDefined(m.Categoria))
         {
             throw new ValidationException("El tipo o la categoría no son válidos.");
@@ -118,7 +126,11 @@ public sealed class FinanzasService
             return await _repo.InsertAsync(m, ct);
         }
 
-        await _repo.UpdateAsync(m, ct);
+        if (!await _repo.UpdateAsync(m, ct))
+        {
+            throw new ValidationException("El movimiento ya no existe.");
+        }
+
         return m.Id;
     }
 
@@ -129,14 +141,29 @@ public sealed class FinanzasService
 
     public async Task GuardarPresupuestoAsync(PresupuestoMensual p, CancellationToken ct = default)
     {
-        if (!DateTime.TryParseExact(p.MesAnio, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+        if (!DateTime.TryParseExact(p.MesAnio, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime mes))
         {
             throw new ValidationException("El mes del presupuesto debe tener el formato aaaa-mm.");
+        }
+
+        if (mes.Year is < 1900 or > 2100)
+        {
+            throw new ValidationException("El mes del presupuesto debe estar entre los años 1900 y 2100.");
         }
 
         if (p.PresupuestoTotal < 0 || p.LimiteGasto < 0)
         {
             throw new ValidationException("El presupuesto y el límite de gasto no pueden ser negativos.");
+        }
+
+        if (p.PresupuestoTotal > MontoMaximo)
+        {
+            throw new ValidationException("El presupuesto no puede superar 1.000.000.000.000.");
+        }
+
+        if (p.LimiteGasto > MontoMaximo)
+        {
+            throw new ValidationException("El límite de gasto no puede superar 1.000.000.000.000.");
         }
 
         await _repo.UpsertPresupuestoAsync(p, ct);

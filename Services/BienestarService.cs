@@ -48,7 +48,11 @@ public sealed class BienestarService
             return await _repo.InsertAsync(s, r, ct);
         }
 
-        await _repo.UpdateAsync(s, r, ct);
+        if (!await _repo.UpdateAsync(s, r, ct))
+        {
+            throw new ValidationException("El registro ya no existe.");
+        }
+
         return r.Id;
     }
 

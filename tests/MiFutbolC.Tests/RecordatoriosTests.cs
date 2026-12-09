@@ -34,6 +34,44 @@ public sealed class RecordatoriosTests : DatabaseTestBase
         Assert.Contains(campo, ex.Message);
     }
 
+    [Theory]
+    [InlineData("titulo", "título")]
+    [InlineData("nota", "nota")]
+    [InlineData("tematica", "temática")]
+    [InlineData("fecha", "fecha")]
+    [InlineData("fin", "fin")]
+    [InlineData("finMax", "fin")]
+    public async Task Guardar_RechazaLargosYFechasFueraDeRango(string caso, string campo)
+    {
+        var r = new Recordatorio { Titulo = "Pagar", Fecha = Hoy, Periodicidad = Periodicidad.Diario };
+        switch (caso)
+        {
+            case "titulo": r.Titulo = new string('a', 101); break;
+            case "nota": r.Nota = new string('a', 501); break;
+            case "tematica": r.Tematica = new string('a', 51); break;
+            case "fecha": r.Fecha = new DateTime(1899, 12, 31); break;
+            case "fin": r.FechaFin = new DateTime(2101, 1, 1); break;
+            default: r.FechaFin = DateTime.MaxValue; break;
+        }
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => Services.Recordatorios.GuardarAsync(r, esNuevo: true));
+        Assert.Contains(campo, ex.Message);
+
+        r = new Recordatorio { Titulo = "Pagar", Fecha = Hoy, Periodicidad = Periodicidad.Diario, FechaFin = new DateTime(2100, 12, 31) };
+        Assert.True(await Services.Recordatorios.GuardarAsync(r, esNuevo: true) > 0);
+    }
+
+    [Fact]
+    public async Task RecordatorioBorrado_ActualizarYCompletarFallan()
+    {
+        long id = await CrearAsync("Pagar", Hoy);
+        var r = (await Services.Recordatorios.ObtenerAsync(id))!;
+        await Services.Recordatorios.EliminarAsync(id);
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => Services.Recordatorios.GuardarAsync(r, esNuevo: false));
+        Assert.Contains("recordatorio", ex.Message);
+        ex = await Assert.ThrowsAsync<ValidationException>(() => Services.Recordatorios.CambiarCompletadoAsync(id, true));
+        Assert.Contains("recordatorio", ex.Message);
+    }
+
     [Fact]
     public async Task Guardar_FechaFinAnteriorSoloFallaEnRecurrentes()
     {

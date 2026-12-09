@@ -48,14 +48,14 @@ public sealed class BienestarRepository
         return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
     }
 
-    public async Task UpdateAsync(SeccionBienestar s, RegistroBienestar r, CancellationToken ct = default)
+    public async Task<bool> UpdateAsync(SeccionBienestar s, RegistroBienestar r, CancellationToken ct = default)
     {
         await using var cn = await _db.OpenAsync(ct);
         await using var cmd = cn.CreateCommand();
         cmd.CommandText = $"UPDATE {s.Tabla} SET {string.Join(", ", s.Campos.Select(c => $"{c.Clave} = ${c.Clave}"))} WHERE id = $id;";
         cmd.Parameters.AddWithValue("$id", r.Id);
         Parametros(cmd, s, r);
-        await cmd.ExecuteNonQueryAsync(ct);
+        return await cmd.ExecuteNonQueryAsync(ct) > 0;
     }
 
     public async Task DeleteAsync(SeccionBienestar s, long id, CancellationToken ct = default)

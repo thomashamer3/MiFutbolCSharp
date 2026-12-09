@@ -61,7 +61,7 @@ public sealed class RecordatorioRepository
         return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
     }
 
-    public async Task UpdateAsync(Recordatorio r, CancellationToken ct = default)
+    public async Task<bool> UpdateAsync(Recordatorio r, CancellationToken ct = default)
     {
         await using var cn = await _db.OpenAsync(ct);
         await using var cmd = cn.CreateCommand();
@@ -73,7 +73,7 @@ public sealed class RecordatorioRepository
             """;
         cmd.Parameters.AddWithValue("$id", r.Id);
         Parametros(cmd, r);
-        await cmd.ExecuteNonQueryAsync(ct);
+        return await cmd.ExecuteNonQueryAsync(ct) > 0;
     }
 
     public async Task DeleteAsync(long id, CancellationToken ct = default)
@@ -85,14 +85,14 @@ public sealed class RecordatorioRepository
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
-    public async Task SetCompletadoAsync(long id, bool completado, CancellationToken ct = default)
+    public async Task<bool> SetCompletadoAsync(long id, bool completado, CancellationToken ct = default)
     {
         await using var cn = await _db.OpenAsync(ct);
         await using var cmd = cn.CreateCommand();
         cmd.CommandText = "UPDATE recordatorio SET completado = $completado WHERE id = $id;";
         cmd.Parameters.AddWithValue("$completado", completado ? 1 : 0);
         cmd.Parameters.AddWithValue("$id", id);
-        await cmd.ExecuteNonQueryAsync(ct);
+        return await cmd.ExecuteNonQueryAsync(ct) > 0;
     }
 
     public async Task UpdateFechasAsync(

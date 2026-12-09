@@ -62,6 +62,59 @@ public sealed class FinanzasTests : DatabaseTestBase
         Assert.Null(await finanzas.ObtenerAsync(id));
     }
 
+    [Theory]
+    [InlineData("desc", "descripción")]
+    [InlineData("item", "ítem")]
+    [InlineData("monto", "monto")]
+    [InlineData("fechaBaja", "fecha")]
+    [InlineData("fechaAlta", "fecha")]
+    public async Task Guardar_RechazaTextosMontoYFechasFueraDeRango(string caso, string campo)
+    {
+        var m = M(Hoy, TipoMovimiento.Gasto, CategoriaFinanciera.Otros, 100);
+        switch (caso)
+        {
+            case "desc": m.Descripcion = new string('a', 201); break;
+            case "item": m.Item = new string('a', 101); break;
+            case "monto": m.Monto = 1_000_000_000_001; break;
+            case "fechaBaja": m.Fecha = new DateTime(1899, 12, 31); break;
+            default: m.Fecha = new DateTime(2101, 1, 1); break;
+        }
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => Services.Finanzas.GuardarAsync(m, esNuevo: true));
+        Assert.Contains(campo, ex.Message);
+
+        long id = await Services.Finanzas.GuardarAsync(
+            M(Hoy, TipoMovimiento.Gasto, CategoriaFinanciera.Otros, 1_000_000_000_000), esNuevo: true);
+        Assert.Equal(1_000_000_000_000, (await Services.Finanzas.ObtenerAsync(id))!.Monto);
+    }
+
+    [Fact]
+    public async Task Guardar_ActualizarUnMovimientoBorradoFalla()
+    {
+        long id = await Services.Finanzas.GuardarAsync(M(Hoy, TipoMovimiento.Gasto, CategoriaFinanciera.Otros, 100), esNuevo: true);
+        var m = (await Services.Finanzas.ObtenerAsync(id))!;
+        await Services.Finanzas.EliminarAsync(id);
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => Services.Finanzas.GuardarAsync(m, esNuevo: false));
+        Assert.Contains("movimiento", ex.Message);
+    }
+
+    [Theory]
+    [InlineData("2026-10", -1, 0, "presupuesto")]
+    [InlineData("2026-10", 0, -1, "presupuesto")]
+    [InlineData("2026-10", 1_000_000_000_001, 0, "presupuesto")]
+    [InlineData("2026-10", 0, 1_000_000_000_001, "límite")]
+    [InlineData("1899-12", 0, 0, "mes")]
+    [InlineData("2101-01", 0, 0, "mes")]
+    public async Task Presupuesto_RechazaMontosYMesFueraDeRango(string mes, long total, long limite, string campo)
+    {
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => Services.Finanzas.GuardarPresupuestoAsync(
+            new PresupuestoMensual { MesAnio = mes, PresupuestoTotal = total, LimiteGasto = limite }));
+        Assert.Contains(campo, ex.Message);
+
+        await Services.Finanzas.GuardarPresupuestoAsync(new PresupuestoMensual
+        { MesAnio = "2026-10", PresupuestoTotal = 1_000_000_000_000, LimiteGasto = 1_000_000_000_000 });
+        Assert.Equal(1_000_000_000_000, (await Services.Finanzas.ObtenerPresupuestoAsync("2026-10"))!.LimiteGasto);
+    }
+
     [Fact]
     public async Task Resumen_SumaMovimientosYCanchasDerivadasDeLosPartidos()
     {

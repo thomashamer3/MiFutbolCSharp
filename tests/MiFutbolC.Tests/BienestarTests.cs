@@ -70,6 +70,43 @@ public sealed class BienestarTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task Guardar_RechazaTextosLargosYOpcionNula()
+    {
+        (SeccionBienestar, RegistroBienestar)[] invalidos =
+        [
+            (SeccionesBienestar.Habitos, Con(Habito(Hoy), "notas", new string('a', 241))),
+            (SeccionesBienestar.Mental, Con(Mental(Hoy, 5), "texto_libre", new string('a', 401))),
+            (SeccionesBienestar.Mental, Con(Mental(Hoy, 5), "pensamientos_clave", new string('a', 241))),
+            (SeccionesBienestar.Comidas, Con(Comida(Hoy, "Buena"), "calidad", null)),
+            (SeccionesBienestar.Entrenamientos, Con(Entreno(Hoy), "tipo", null))
+        ];
+        foreach (var (seccion, registro) in invalidos)
+        {
+            await Assert.ThrowsAsync<ValidationException>(() => Guardar(seccion, registro));
+        }
+
+        Assert.True(await Guardar(SeccionesBienestar.Mental, Con(Mental(Hoy, 5), "texto_libre", new string('a', 400))) > 0);
+    }
+
+    [Fact]
+    public async Task Guardar_ActualizarUnRegistroBorradoFalla()
+    {
+        long id = await Guardar(SeccionesBienestar.Habitos, Habito(Hoy));
+        var r = Habito(Hoy);
+        r.Id = id;
+        await Services.Bienestar.EliminarAsync(SeccionesBienestar.Habitos, id);
+        var ex = await Assert.ThrowsAsync<ValidationException>(
+            () => Services.Bienestar.GuardarAsync(SeccionesBienestar.Habitos, r, esNuevo: false));
+        Assert.Contains("registro", ex.Message);
+    }
+
+    private static RegistroBienestar Con(RegistroBienestar r, string clave, object? valor)
+    {
+        r.Valores[clave] = valor;
+        return r;
+    }
+
+    [Fact]
     public async Task Crud_DeTodasLasSecciones()
     {
         (SeccionBienestar Seccion, RegistroBienestar Registro)[] validos =

@@ -46,14 +46,23 @@ public sealed class RecordatorioService
             return await _repo.InsertAsync(r, ct);
         }
 
-        await _repo.UpdateAsync(r, ct);
+        if (!await _repo.UpdateAsync(r, ct))
+        {
+            throw new ValidationException("El recordatorio ya no existe.");
+        }
+
         return r.Id;
     }
 
     public Task EliminarAsync(long id, CancellationToken ct = default) => _repo.DeleteAsync(id, ct);
 
-    public Task CambiarCompletadoAsync(long id, bool completado, CancellationToken ct = default)
-        => _repo.SetCompletadoAsync(id, completado, ct);
+    public async Task CambiarCompletadoAsync(long id, bool completado, CancellationToken ct = default)
+    {
+        if (!await _repo.SetCompletadoAsync(id, completado, ct))
+        {
+            throw new ValidationException("El recordatorio ya no existe.");
+        }
+    }
 
     /// <summary>Normaliza y valida; lanza <see cref="ValidationException"/> con el primer error.</summary>
     public static void Validar(Recordatorio r)
@@ -65,6 +74,14 @@ public sealed class RecordatorioService
         r.Fecha = r.Fecha.Date;
         r.FechaFin = r.Periodicidad == Periodicidad.UnaVez ? null : r.FechaFin?.Date;
 
+        if (r.Fecha.Year is < 1900 or > 2100)
+        {
+            throw new ValidationException("La fecha debe estar entre los años 1900 y 2100.");
+        }
+        if (r.FechaFin is { Year: < 1900 or > 2100 })
+        {
+            throw new ValidationException("La fecha de fin debe estar entre los años 1900 y 2100.");
+        }
         if (r.Titulo.Length == 0)
         {
             throw new ValidationException("El título es obligatorio.");
