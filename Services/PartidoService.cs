@@ -154,6 +154,19 @@ public sealed class PartidoService
             throw new ValidationException("El formato del partido es obligatorio.");
         }
 
+        // El mayor entre el formulario y los buffers de MiFutbolC (char[512], [256], [64]): así un partido
+        // traído de C se puede volver a guardar. El MaxLength de la pantalla no cubre otros caminos.
+        ValidarLargo(p.GolesDetalle, 511, "El detalle de los goles no puede");
+        ValidarLargo(p.AsistenciasDetalle, 511, "El detalle de las asistencias no puede");
+        ValidarLargo(p.ComentarioPersonal, 511, "El comentario no puede");
+        ValidarLargo(p.RivalNombre, 100, "El rival no puede");
+        ValidarLargo(p.TipoRival, 50, "El tipo de rival no puede");
+        ValidarLargo(p.PosicionJugada, 63, "La posición jugada no puede");
+        ValidarLargo(p.LoMejor, 511, "Lo mejor no puede");
+        ValidarLargo(p.QueMejorar, 511, "Qué mejorar no puede");
+        ValidarLargo(p.Tags, 255, "Las etiquetas no pueden");
+        ValidarLargo(p.EventosClave, 1000, "Los eventos clave no pueden");
+
         if (string.IsNullOrWhiteSpace(p.PosicionJugada))
         {
             throw new ValidationException("La posición jugada es obligatoria.");
@@ -213,6 +226,14 @@ public sealed class PartidoService
             {
                 throw new ValidationException("El botín seleccionado no existe.");
             }
+        }
+    }
+
+    private static void ValidarLargo(string valor, int maximo, string sujeto)
+    {
+        if (valor.Length > maximo)
+        {
+            throw new ValidationException($"{sujeto} superar los {maximo} caracteres.");
         }
     }
 

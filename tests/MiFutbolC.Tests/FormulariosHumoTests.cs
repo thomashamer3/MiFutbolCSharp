@@ -129,7 +129,7 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
         try
         {
             hilo.Start();
-            Assert.True(hilo.Join(TimeSpan.FromMinutes(3)), "Alguna ventana quedó bloqueada (¿un diálogo modal?).");
+            Assert.True(hilo.Join(TimeSpan.FromMinutes(6)), "Alguna ventana quedó bloqueada (¿un diálogo modal?).");
         }
         finally
         {
@@ -149,11 +149,12 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
     }
 
     /// <summary>Abre el formulario, pulsa Guardar (AcceptButton) y devuelve si cerró con OK y el aviso de validación visible.</summary>
-    private static (bool Guardo, string? Validacion) PulsarGuardar(Form form)
+    private static (bool Guardo, string? Validacion) PulsarGuardar(Form form, Action<Form>? editar = null)
     {
         form.ShowInTaskbar = false;
         form.Show();
         Bombear(400);
+        editar?.Invoke(form);
         // Equipo, Temporada y Torneo no declaran AcceptButton: se busca el botón por su texto.
         var guardar = form.AcceptButton as Button
             ?? Controles(form).OfType<Button>().FirstOrDefault(b => b.Text == "Guardar");
@@ -165,6 +166,21 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
             .FirstOrDefault(l => l.Visible && l.Text.StartsWith('⚠'))?.Text;
         form.Close();
         return (guardo, validacion);
+    }
+
+    private static readonly string TextoLargo = new('x', 1001);
+
+    private static int LlenarTextos(Form form)
+    {
+        int llenados = 0;
+        // El TextBox interno de un NumericUpDown no cuenta: el control descarta lo que no es número.
+        foreach (TextBox texto in Controles(form).OfType<TextBox>().Where(t => t.Visible && t.Enabled && !t.ReadOnly && t.Parent is not UpDownBase))
+        {
+            texto.Text = TextoLargo;
+            llenados++;
+        }
+
+        return llenados;
     }
 
     private static IEnumerable<Control> Controles(Control raiz)
@@ -290,6 +306,23 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
 
                     problemas.AddRange(avisos.Skip(antes).Where(a => a.StartsWith("Se produjo un error inesperado"))
                         .Select(a => $"{nombre} (vacío): {a}"));
+
+                    // Texto desmedido en cada campo: se rechaza con un aviso de validación, no con un error inesperado.
+                    antes = avisos.Count;
+                    int llenados = 0;
+                    (guardo, validacion) = PulsarGuardar(existente(), f => llenados = LlenarTextos(f));
+                    // Sin campos de texto libre (p. ej. el resultado de un torneo) no hay nada que rechazar.
+                    if (guardo && llenados > 0)
+                    {
+                        problemas.Add($"{nombre}: guardó textos de {TextoLargo.Length} caracteres.");
+                    }
+                    else if (!guardo && validacion is null && avisos.Count == antes)
+                    {
+                        problemas.Add($"{nombre}: rechazó los textos largos sin decir por qué.");
+                    }
+
+                    problemas.AddRange(avisos.Skip(antes).Where(a => a.StartsWith("Se produjo un error inesperado"))
+                        .Select(a => $"{nombre} (textos largos): {a}"));
 
                     // Existente: abrir y guardar sin tocar nada debe funcionar.
                     antes = avisos.Count;
