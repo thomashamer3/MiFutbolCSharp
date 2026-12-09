@@ -41,4 +41,26 @@ public sealed class Database
 
         return cn;
     }
+
+    /// <summary>
+    /// True if <paramref name="tabla"/> has a row with that id. Services use it to
+    /// report a missing reference as a friendly message instead of a raw FK error.
+    /// </summary>
+    public async Task<bool> ExisteAsync(string tabla, long id, CancellationToken ct = default)
+    {
+        await using var cn = await OpenAsync(ct);
+        await using var cmd = cn.CreateCommand();
+        // The table name cannot be a parameter: only accept names present in the schema.
+        cmd.CommandText = "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = $t);";
+        cmd.Parameters.AddWithValue("$t", tabla);
+        if (Convert.ToInt64(await cmd.ExecuteScalarAsync(ct)) == 0)
+        {
+            throw new ArgumentException($"Tabla desconocida: {tabla}", nameof(tabla));
+        }
+
+        cmd.Parameters.Clear();
+        cmd.CommandText = $"SELECT EXISTS(SELECT 1 FROM \"{tabla}\" WHERE id = $id);";
+        cmd.Parameters.AddWithValue("$id", id);
+        return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct)) == 1;
+    }
 }
