@@ -351,8 +351,12 @@ public static class UiHelper
         string mensaje = ex is Domain.ValidationException
             ? ex.Message
             : $"Se produjo un error inesperado al {contexto}.\n\n{ex.Message}\n\nSe registró el detalle en el archivo de log.";
-        MessageBox.Show(owner, mensaje, AppBrand.Nombre, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MostrarAviso(owner, mensaje);
     }
+
+    /// <summary>Cómo se muestra un error. Las pruebas de humo lo sustituyen: un MessageBox las bloquearía.</summary>
+    public static Action<IWin32Window, string> MostrarAviso { get; set; } =
+        (owner, mensaje) => MessageBox.Show(owner, mensaje, AppBrand.Nombre, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
     public static bool Confirmar(IWin32Window owner, string mensaje, string titulo = "Confirmar")
         => MessageBox.Show(owner, mensaje, titulo, MessageBoxButtons.YesNo, MessageBoxIcon.Question,
