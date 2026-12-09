@@ -208,7 +208,7 @@ public sealed class Grafico : Control
     /// </summary>
     public static int LineasGuia(double max, bool enteros)
     {
-        if (enteros && max < 4)
+        if (enteros && max < 4 && max == Math.Floor(max))
         {
             return Math.Max(1, (int)max);
         }

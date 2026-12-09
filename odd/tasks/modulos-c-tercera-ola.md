@@ -52,3 +52,4 @@ Desactivado (sin configuración). Runner: `dotnet test "tests\MiFutbolC.Tests\Mi
 - 2026-12-02: los primeros agentes se cortaron por límite de uso sin dejar cambios; V1 y V2 relanzados (commit por módulo); V3 y V4 después.
 - Espejo Engram: PENDIENTE (el servidor rechazó la escritura: "Claude host session already ended").
 - 2026-12-09: capturas claro/oscuro de los formularios de edición de V3 (ítem, colección, equipamiento, tienda, referencia) revisadas; sin defectos.
+- 2026-12-09: pendiente del blueprint "Estadísticas por lesión" implementado (`d441b07`, inline, RED→GREEN: 5 pruebas), portado de `estadisticas_lesiones.c` con fechas reales (C comparaba texto dd/mm/aaaa). Capturas claro/oscuro revisadas; encontraron ejes con marcas 0,5 en conteos pequeños, corregido en `Grafico` (`57c15c1`, Risk: item 3 por ser código compartido → verificador independiente: PASS; su riesgo residual, máximo fraccionario con formato entero, quedó cerrado y probado). 391/391.
