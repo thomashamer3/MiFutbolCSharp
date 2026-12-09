@@ -27,9 +27,6 @@ public sealed record ResumenEquipamiento(
 /// <summary>Colecciones, inventario e historial de equipamiento (opción 17 de MiFutbolC).</summary>
 public sealed class ColeccionesService
 {
-    /// <summary>Tope en centavos (1.000.000.000.000) para que las sumas no desborden.</summary>
-    private const long MaximoDinero = 1_000_000_000_000;
-
     private readonly ColeccionesRepository _repo;
 
     public ColeccionesService(ColeccionesRepository repo) => _repo = repo;
@@ -68,9 +65,9 @@ public sealed class ColeccionesService
             throw new ValidationException("El valor no puede ser negativo.");
         }
 
-        if (i.Valor > MaximoDinero)
+        if (i.Valor > FinanzasService.MontoMaximo)
         {
-            throw new ValidationException("El valor es demasiado alto.");
+            throw new ValidationException("El valor no puede superar $ 10.000.000.000.");
         }
 
         ValidarFechaCompra(i.FechaCompra);
@@ -163,9 +160,9 @@ public sealed class ColeccionesService
             throw new ValidationException("El precio y los partidos no pueden ser negativos.");
         }
 
-        if (e.Precio > MaximoDinero)
+        if (e.Precio > FinanzasService.MontoMaximo)
         {
-            throw new ValidationException("El precio es demasiado alto.");
+            throw new ValidationException("El precio no puede superar $ 10.000.000.000.");
         }
 
         ValidarFechaCompra(e.FechaCompra);

@@ -66,7 +66,7 @@ public sealed class FinanzasService
 
     public const int MesesHistorial = 12;
 
-    /// <summary>Tope por monto (en su unidad): evita desbordar las sumas de CalcularResumen.</summary>
+    /// <summary>Tope de cualquier importe en centavos ($ 10.000.000.000): evita desbordar las sumas.</summary>
     public const long MontoMaximo = 1_000_000_000_000;
 
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-ES");
@@ -107,7 +107,7 @@ public sealed class FinanzasService
 
         if (m.Monto > MontoMaximo)
         {
-            throw new ValidationException("El monto no puede superar 1.000.000.000.000.");
+            throw new ValidationException("El monto no puede superar $ 10.000.000.000.");
         }
 
         if (!Enum.IsDefined(m.Tipo) || !Enum.IsDefined(m.Categoria))
@@ -158,12 +158,12 @@ public sealed class FinanzasService
 
         if (p.PresupuestoTotal > MontoMaximo)
         {
-            throw new ValidationException("El presupuesto no puede superar 1.000.000.000.000.");
+            throw new ValidationException("El presupuesto no puede superar $ 10.000.000.000.");
         }
 
         if (p.LimiteGasto > MontoMaximo)
         {
-            throw new ValidationException("El límite de gasto no puede superar 1.000.000.000.000.");
+            throw new ValidationException("El límite de gasto no puede superar $ 10.000.000.000.");
         }
 
         await _repo.UpsertPresupuestoAsync(p, ct);
