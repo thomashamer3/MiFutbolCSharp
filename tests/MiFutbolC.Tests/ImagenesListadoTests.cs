@@ -263,7 +263,7 @@ public sealed class ImagenesListadoTests : DatabaseTestBase
         UiHelper.AgregarColumnaImagen(grid, "ImagenRuta");
         UiHelper.AgregarColumna(grid, "Nombre", "Nombre");
         UiHelper.AgregarColumna(grid, "Marca", "Marca");
-        grid.Rows.Add(null, "Titular", "Adidas");
+        grid.Rows.Add(null!, "Titular", "Adidas");
 
         string csv = CsvExporter.GenerarCsv(grid);
 
