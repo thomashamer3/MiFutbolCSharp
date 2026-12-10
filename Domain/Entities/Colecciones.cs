@@ -10,6 +10,7 @@ public sealed class Coleccion
 
     /// <summary>Cantidad de ítems y valor total (centavos): los calcula la consulta.</summary>
     public int Items { get; init; }
+
     public long ValorTotal { get; init; }
     public decimal ValorPesos => ValorTotal / 100m;
 }
@@ -21,10 +22,12 @@ public sealed class InventarioItem
 
     /// <summary>Nombre propio. Con camiseta vinculada es una copia: sobrevive si la camiseta se elimina.</summary>
     public string Nombre { get; set; } = "";
+
     public EstadoInventario Estado { get; set; }
 
     /// <summary>Valor estimado en centavos.</summary>
     public long Valor { get; set; }
+
     public DateTime? FechaCompra { get; set; }
     public long? CamisetaId { get; set; }
 
@@ -34,10 +37,12 @@ public sealed class InventarioItem
 
     public string NombreVisible => CamisetaId.HasValue ? CamisetaNombre
         : Nombre.Length > 0 ? Nombre : "(Camiseta eliminada)";
+
     public string TipoTexto => Tipo.Descripcion();
     public string EstadoTexto => Estado.Descripcion();
     public string FechaTexto => FechaCompra?.ToString("dd/MM/yyyy") ?? "";
     public decimal ValorPesos => Valor / 100m;
+
     public override string ToString() => $"{NombreVisible} · {TipoTexto}";
 }
 
@@ -52,6 +57,7 @@ public sealed class Equipamiento
 
     /// <summary>Precio en centavos.</summary>
     public long Precio { get; set; }
+
     public int PartidosUsados { get; set; }
     public EstadoEquipamiento EstadoFisico { get; set; } = EstadoEquipamiento.Nuevo;
     public int Rating { get; set; } = 5;

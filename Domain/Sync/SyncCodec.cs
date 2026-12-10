@@ -104,48 +104,57 @@ public static partial class SyncCodec
         {
             case TipoCampo.Texto:
                 return Texto(nodo) ?? "";
+
             case TipoCampo.Entero:
             case TipoCampo.EnteroMenosUnoNull:
                 return TryEntero(nodo, out long n) ? n : campo.Defecto;
+
             case TipoCampo.EnteroNullable:
                 return TryEntero(nodo, out long m) ? m : null;
+
             case TipoCampo.RealNullable:
                 return TryReal(nodo, out double d) ? d : null;
+
             case TipoCampo.Bool:
                 return Booleano(nodo) is { } b ? (b ? 1L : 0L) : campo.Defecto;
+
             case TipoCampo.TriBool:
                 return Booleano(nodo) switch { true => 1L, false => 2L, null => 0L };
+
             case TipoCampo.Enum:
-            {
-                string? canonico = Texto(nodo);
-                foreach (var (codigo, texto) in campo.Codigos!)
                 {
-                    if (texto == canonico)
+                    string? canonico = Texto(nodo);
+                    foreach (var (codigo, texto) in campo.Codigos!)
                     {
-                        return codigo;
+                        if (texto == canonico)
+                        {
+                            return codigo;
+                        }
                     }
+                    return campo.Defecto;
                 }
-                return campo.Defecto;
-            }
             case TipoCampo.FormatoPartido:
-            {
-                string? canonico = Texto(nodo);
-                return SyncCatalogo.FormatosPartido.FirstOrDefault(f => f.Canonico == canonico).Local ?? "";
-            }
+                {
+                    string? canonico = Texto(nodo);
+                    return SyncCatalogo.FormatosPartido.FirstOrDefault(f => f.Canonico == canonico).Local ?? "";
+                }
             case TipoCampo.ArrayTipoCancha:
                 return (long)CanchaCatalogs.CodificarTipo(CodigosDeArray(nodo, SyncCatalogo.TiposCancha));
+
             case TipoCampo.ArraySuperficie:
                 // "tierra" solo existe en Ionic: aquí se muestra como "otra" (la regla 5 conserva el original).
                 return (long)CanchaCatalogs.CodificarSuperficie(
                     CodigosDeArray(nodo, [.. SyncCatalogo.Superficies, (4, "tierra")]));
+
             case TipoCampo.Relacion:
-            {
-                string? uuid = Texto(nodo);
-                long? id = string.IsNullOrEmpty(uuid) ? null : resolver.IdPorUuid(campo.Relacion!, uuid);
-                return id ?? resolver.IdPendiente(campo.Relacion!);
-            }
+                {
+                    string? uuid = Texto(nodo);
+                    long? id = string.IsNullOrEmpty(uuid) ? null : resolver.IdPorUuid(campo.Relacion!, uuid);
+                    return id ?? resolver.IdPendiente(campo.Relacion!);
+                }
             case TipoCampo.FechaHora:
                 return Texto(nodo) is { } s && FechaHoraRegex().IsMatch(s) ? s.Replace('T', ' ') : "";
+
             default:
                 throw new ArgumentOutOfRangeException(nameof(campo));
         }
@@ -174,44 +183,54 @@ public static partial class SyncCodec
         {
             case TipoCampo.Texto:
                 return JsonValue.Create((string)local!);
+
             case TipoCampo.Entero:
                 return JsonValue.Create((long)local!);
+
             case TipoCampo.EnteroMenosUnoNull:
                 return (long)local! < 0 ? null : JsonValue.Create((long)local);
+
             case TipoCampo.EnteroNullable:
                 return local is long n ? JsonValue.Create(n) : null;
+
             case TipoCampo.RealNullable:
                 return local is double d ? JsonValue.Create(d) : null;
+
             case TipoCampo.Bool:
                 return JsonValue.Create((long)local! == 1);
+
             case TipoCampo.TriBool:
                 return (long)local! switch { 1 => JsonValue.Create(true), 2 => JsonValue.Create(false), _ => null };
+
             case TipoCampo.Enum:
-            {
-                var codigos = campo.Codigos!;
-                string? canonico = codigos.TryGetValue((long)local!, out string? t) ? t : codigos[(long)campo.Defecto!];
-                return canonico is null ? null : JsonValue.Create(canonico);
-            }
+                {
+                    var codigos = campo.Codigos!;
+                    string? canonico = codigos.TryGetValue((long)local!, out string? t) ? t : codigos[(long)campo.Defecto!];
+                    return canonico is null ? null : JsonValue.Create(canonico);
+                }
             case TipoCampo.FormatoPartido:
-            {
-                // shortcut: "Otro" (solo existe en C#) no tiene canónico y viaja como null.
-                string sinAcento = ((string)local!).Replace('ú', 'u').Trim();
-                string? canonico = SyncCatalogo.FormatosPartido
-                    .FirstOrDefault(f => string.Equals(f.Local.Replace('ú', 'u'), sinAcento, StringComparison.OrdinalIgnoreCase))
-                    .Canonico;
-                return canonico is null ? null : JsonValue.Create(canonico);
-            }
+                {
+                    // shortcut: "Otro" (solo existe en C#) no tiene canónico y viaja como null.
+                    string sinAcento = ((string)local!).Replace('ú', 'u').Trim();
+                    string? canonico = SyncCatalogo.FormatosPartido
+                        .FirstOrDefault(f => string.Equals(f.Local.Replace('ú', 'u'), sinAcento, StringComparison.OrdinalIgnoreCase))
+                        .Canonico;
+                    return canonico is null ? null : JsonValue.Create(canonico);
+                }
             case TipoCampo.ArrayTipoCancha:
                 return ArrayDeCodigos(CanchaCatalogs.DecodificarTipo((int)(long)local!), SyncCatalogo.TiposCancha);
+
             case TipoCampo.ArraySuperficie:
                 return ArrayDeCodigos(CanchaCatalogs.DecodificarSuperficie((int)(long)local!), SyncCatalogo.Superficies);
+
             case TipoCampo.Relacion:
-            {
-                string? uuid = local is long id ? resolver.UuidPorId(campo.Relacion!, id) : null;
-                return uuid is null || uuid == SyncCatalogo.UuidPendiente ? null : JsonValue.Create(uuid);
-            }
+                {
+                    string? uuid = local is long id ? resolver.UuidPorId(campo.Relacion!, id) : null;
+                    return uuid is null || uuid == SyncCatalogo.UuidPendiente ? null : JsonValue.Create(uuid);
+                }
             case TipoCampo.FechaHora:
                 return JsonValue.Create(FechaHoraCanonica((string)local!));
+
             default:
                 throw new ArgumentOutOfRangeException(nameof(campo));
         }

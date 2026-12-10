@@ -45,10 +45,15 @@ public sealed class MainForm : ThemedForm
     private readonly AppServices _servicios;
 
     private readonly TarjetaKpi _kpiMes;
+
     private readonly TarjetaKpi _kpiTotal;
+
     private readonly TarjetaKpi _kpiCamisetas;
+
     private readonly TarjetaKpi _kpiCanchas;
+
     private readonly TarjetaKpi _kpiBotines;
+
     private readonly TarjetaKpi _kpiLesiones;
 
     private readonly Grafico _graficoResultados = new()
@@ -621,10 +626,12 @@ public sealed class MainForm : ThemedForm
                 case AtajoNumerico.Accion.Abrir:
                     AbrirModulo(codigo);
                     break;
+
                 case AtajoNumerico.Accion.Esperar:
                     _lblEstado.Text = $"Opción: {_atajo.Buffer}…  (Enter para abrir)";
                     _esperaAtajo.Start();
                     break;
+
                 default:
                     _lblEstado.Text = $"No hay ninguna opción {digito}. Vea Ayuda > Atajos de teclado.";
                     break;

@@ -211,15 +211,20 @@ public sealed class AjustesForm : ThemedForm
             g.DrawRectangle(Tema.Lapiz(borde, Seleccionada ? 3f : 1f), caja);
         }
 
-        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); _hover = true; Invalidate(); }
+        protected override void OnMouseEnter(EventArgs e)
+        { base.OnMouseEnter(e); _hover = true; Invalidate(); }
 
-        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hover = false; Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e)
+        { base.OnMouseLeave(e); _hover = false; Invalidate(); }
 
-        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+        protected override void OnGotFocus(EventArgs e)
+        { base.OnGotFocus(e); Invalidate(); }
 
-        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+        protected override void OnLostFocus(EventArgs e)
+        { base.OnLostFocus(e); Invalidate(); }
 
-        protected override void OnClick(EventArgs e) { base.OnClick(e); _elegir(); }
+        protected override void OnClick(EventArgs e)
+        { base.OnClick(e); _elegir(); }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {

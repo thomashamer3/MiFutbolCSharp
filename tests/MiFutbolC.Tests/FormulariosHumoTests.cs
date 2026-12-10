@@ -208,12 +208,22 @@ public sealed class FormulariosHumoTests : DatabaseTestBase
         // El modo avanzado exige los datos completos: una camiseta simple no se puede guardar ahí sin completarla.
         long completa = await Services.Camisetas.GuardarAsync(new Camiseta
         {
-            Nombre = "Titular", ColorPrincipal = "Azul", ColorSecundario = "Blanco", Marca = "Adidas", Modelo = "Tiro",
-            Temporada = "2026", Proveedor = "Tienda", FechaCompra = new DateOnly(2026, 1, 10)
+            Nombre = "Titular",
+            ColorPrincipal = "Azul",
+            ColorSecundario = "Blanco",
+            Marca = "Adidas",
+            Modelo = "Tiro",
+            Temporada = "2026",
+            Proveedor = "Tienda",
+            FechaCompra = new DateOnly(2026, 1, 10)
         }, esNueva: true, modoAvanzado: true);
         long canchaCompleta = await Services.Canchas.GuardarAsync(new Cancha
         {
-            Nombre = "Club Sur", Direccion = "Calle 2", Localidad = "Centro", Telefono = "4444-1234", CantidadCanchas = 2,
+            Nombre = "Club Sur",
+            Direccion = "Calle 2",
+            Localidad = "Centro",
+            Telefono = "4444-1234",
+            CantidadCanchas = 2,
             TipoCancha = CanchaCatalogs.CodificarTipo([CanchaCatalogs.TiposDisponibles[0]]),
             Superficie = CanchaCatalogs.CodificarSuperficie([CanchaCatalogs.SuperficiesDisponibles[0]])
         }, esNueva: true, modoCompleto: true);

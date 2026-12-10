@@ -7,17 +7,29 @@ namespace MiFutbolC.Forms.Shared;
 public enum RolTema
 {
     Fondo,
+
     Superficie,
+
     SuperficieAlterna,
+
     Texto,
+
     TextoSecundario,
+
     Acento,
+
     AcentoTexto,
+
     Borde,
+
     Peligro,
+
     Exito,
+
     Campo,
+
     BotonPrimario,
+
     BotonSecundario
 }
 
@@ -58,6 +70,7 @@ public static class Tema
     private static readonly ConditionalWeakTable<Control, RolGuardado> Roles = new();
 
     private static readonly Dictionary<int, SolidBrush> Pinceles = [];
+
     private static readonly Dictionary<(int Color, int Ancho), Pen> Lapices = [];
 
     private static readonly IReadOnlyList<PaletaTema> Paletas =
@@ -466,14 +479,14 @@ public static class Tema
             case TabControl:
             case GroupBox:
             case UserControl:
-            {
-                Color fondo = control.BackColor;
-                if (fondo == Fondo || fondo == Color.FromArgb(245, 247, 250))
                 {
-                    return RolTema.Fondo;
+                    Color fondo = control.BackColor;
+                    if (fondo == Fondo || fondo == Color.FromArgb(245, 247, 250))
+                    {
+                        return RolTema.Fondo;
+                    }
+                    return RolTema.Superficie;
                 }
-                return RolTema.Superficie;
-            }
 
             default:
                 return RolTema.Texto;

@@ -13,18 +13,18 @@ public sealed class EstadisticasTests
         int id, DateTime fecha, int goles, ResultadoPartido resultado,
         int asistencias = 0, int rendimiento = 0, string cancha = "Norte", string camiseta = "Azul",
         Clima clima = Clima.NoDefinido) => new()
-    {
-        Id = id,
-        FechaHora = fecha,
-        Goles = goles,
-        Asistencias = asistencias,
-        Resultado = resultado,
-        Rendimiento = rendimiento,
-        Cancha = cancha,
-        Camiseta = camiseta,
-        Clima = clima,
-        Tipo = TipoPartido.Amistoso
-    };
+        {
+            Id = id,
+            FechaHora = fecha,
+            Goles = goles,
+            Asistencias = asistencias,
+            Resultado = resultado,
+            Rendimiento = rendimiento,
+            Cancha = cancha,
+            Camiseta = camiseta,
+            Clima = clima,
+            Tipo = TipoPartido.Amistoso
+        };
 
     [Fact]
     public void Calcular_SinPartidos_DevuelveCerosYMensaje()

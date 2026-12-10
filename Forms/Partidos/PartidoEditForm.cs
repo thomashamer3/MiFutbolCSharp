@@ -112,10 +112,15 @@ public sealed class PartidoEditForm : ThemedForm
     private readonly Button _btnGuardar;
 
     private readonly Label _lblCancha;
+
     private readonly Label _lblCamiseta;
+
     private readonly Label _lblFormato;
+
     private readonly Label _lblFecha;
+
     private readonly Label _lblRival;
+
     private readonly Label _lblPosicion;
 
     public PartidoEditForm(AppServices servicios, long? id)

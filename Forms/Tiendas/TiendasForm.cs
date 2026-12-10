@@ -41,13 +41,19 @@ public sealed class TiendasForm : ThemedForm
     private readonly Label _lblEstado = UiHelper.Etiqueta("Cargando...");
 
     private readonly TarjetaKpi _kpiTiendas = new("Tiendas");
+
     private readonly TarjetaKpi _kpiFavoritas = new("Favoritas", () => Grafico.PaletaSeries[2]);
+
     private readonly TarjetaKpi _kpiRating = new("Calificación media", () => Grafico.PaletaSeries[3]);
+
     private readonly TarjetaKpi _kpiCompras = new("Compras", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiGastado = new("Total gastado", () => Tema.Peligro);
 
     private readonly Grafico _graficoGasto = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Gasto por tienda", FormatoValor = "#,0", TextoVacio = "Registre compras en una tienda" };
+
     private readonly Grafico _graficoRating = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Mejor calificadas", FormatoValor = "0", Maximo = 10, TextoVacio = "Califique una tienda" };
+
     private readonly Grafico _graficoTipos = new() { Tipo = TipoGrafico.Dona, Titulo = "Tiendas por tipo", FormatoValor = "0" };
 
     private readonly TextBox _txtResumen = Paginas.TextoLectura();

@@ -44,14 +44,21 @@ public sealed class ColeccionesForm : ThemedForm
     private readonly Label _lblEstado = UiHelper.Etiqueta("Cargando...");
 
     private readonly TarjetaKpi _kpiItems = new("Ítems en inventario");
+
     private readonly TarjetaKpi _kpiValor = new("Valor estimado", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiColecciones = new("Colecciones", () => Grafico.PaletaSeries[4]);
+
     private readonly TarjetaKpi _kpiEquipamiento = new("Equipamiento activo", () => Grafico.PaletaSeries[2]);
+
     private readonly TarjetaKpi _kpiGastado = new("Gastado en equipo", () => Tema.Peligro);
+
     private readonly TarjetaKpi _kpiRating = new("Calificación media", () => Grafico.PaletaSeries[3]);
 
     private readonly Grafico _graficoTipos = new() { Tipo = TipoGrafico.Dona, Titulo = "Valor del inventario por tipo", FormatoValor = "#,0" };
+
     private readonly Grafico _graficoColecciones = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Valor por colección", FormatoValor = "#,0" };
+
     private readonly Grafico _graficoEquipamiento = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Gasto en equipamiento por tipo", FormatoValor = "#,0" };
 
     private readonly TextBox _txtResumen = Paginas.TextoLectura();

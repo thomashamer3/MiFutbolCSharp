@@ -10,7 +10,12 @@ public sealed class AmigosTests : DatabaseTestBase
 {
     private static Amigo A(long id, string nombre, int goles = 0, int asistencias = 0, int partidos = 0, int mejor = 0) => new()
     {
-        Id = id, Nombre = nombre, Goles = goles, Asistencias = asistencias, Partidos = partidos, MejorRendimiento = mejor
+        Id = id,
+        Nombre = nombre,
+        Goles = goles,
+        Asistencias = asistencias,
+        Partidos = partidos,
+        MejorRendimiento = mejor
     };
 
     private static string[] Orden(CriterioRanking criterio, params Amigo[] amigos)

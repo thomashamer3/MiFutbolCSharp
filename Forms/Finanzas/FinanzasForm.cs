@@ -19,21 +19,31 @@ public sealed class FinanzasForm : ThemedForm
     private readonly DataGridView _grid = UiHelper.CrearGrid();
 
     private readonly ComboBox _cboTipo = UiHelper.Combo();
+
     private readonly ComboBox _cboCategoria = UiHelper.Combo();
+
     private readonly ComboBox _cboMes = UiHelper.Combo();
 
     private readonly Label _lblEstado = UiHelper.Etiqueta("Cargando...");
 
     private readonly TarjetaKpi _kpiIngresosMes = new("Ingresos del mes", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiGastosMes = new("Gastos del mes", () => Tema.Peligro);
+
     private readonly TarjetaKpi _kpiBalanceMes = new("Balance del mes");
+
     private readonly TarjetaKpi _kpiIngresos = new("Ingresos totales", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiGastos = new("Gastos totales", () => Tema.Peligro);
+
     private readonly TarjetaKpi _kpiBalance = new("Balance total");
 
     private readonly Grafico _graficoCategorias = new() { Tipo = TipoGrafico.Dona, Titulo = "Gastos por categoría", FormatoValor = "#,0" };
+
     private readonly Grafico _graficoMeses = new() { Tipo = TipoGrafico.Barras, Titulo = "Ingresos vs. gastos (últimos 12 meses)", FormatoValor = "#,0" };
+
     private readonly Grafico _graficoItems = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Equipamiento: ítems con más gasto", FormatoValor = "#,0" };
+
     private readonly Grafico _graficoUso = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Uso del límite de gasto", FormatoValor = "0.0'%'", Maximo = 100 };
 
     private readonly TextBox _txtBalance = new()
@@ -48,8 +58,11 @@ public sealed class FinanzasForm : ThemedForm
     };
 
     private readonly NumericUpDown _numTotal = UiHelper.Dinero();
+
     private readonly NumericUpDown _numLimite = UiHelper.Dinero();
+
     private readonly CheckBox _chkAlertas = UiHelper.Check("Mostrar alertas de gasto");
+
     private readonly Label _lblMesPresupuesto = UiHelper.Etiqueta("");
 
     private readonly Label _lblAlerta = new()

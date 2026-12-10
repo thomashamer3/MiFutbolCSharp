@@ -94,22 +94,27 @@ public sealed class RegistroBienestarEditForm : ThemedForm
                 };
                 fecha.Value = valor is DateTime f && f >= fecha.MinDate ? f : DateTime.Today;
                 return fecha;
+
             case TipoCampoBienestar.Entero:
                 return UiHelper.Numero(campo.Min, campo.Max, valor as int? ?? Math.Min(60, (campo.Min + campo.Max) / 2));
+
             case TipoCampoBienestar.Decimal:
                 var numero = UiHelper.Numero(0, campo.Max);
                 numero.DecimalPlaces = 1;
                 numero.Value = Math.Clamp((decimal)(valor as double? ?? 0), numero.Minimum, numero.Maximum);
                 return numero;
+
             case TipoCampoBienestar.Booleano:
                 var check = UiHelper.Check("Sí");
                 check.Checked = valor is true;
                 return check;
+
             case TipoCampoBienestar.Opcion:
                 var combo = UiHelper.Combo();
                 UiHelper.CargarOpciones(combo, campo.Opciones!.Select(o => new OpcionCampo(o)));
                 combo.SelectedIndex = Math.Max(0, campo.Opciones!.ToList().IndexOf(valor as string ?? ""));
                 return combo;
+
             default:
                 var texto = UiHelper.Texto(maxLength: campo.Max);
                 texto.Text = valor as string ?? "";
@@ -123,14 +128,19 @@ public sealed class RegistroBienestarEditForm : ThemedForm
         {
             case DateTimePicker d:
                 return d.Value.Date;
+
             case NumericUpDown n when campo.Tipo == TipoCampoBienestar.Decimal:
                 return n.Value == 0 ? null : (double)n.Value;
+
             case NumericUpDown n:
                 return (int)n.Value;
+
             case CheckBox c:
                 return c.Checked;
+
             case ComboBox c:
                 return (c.SelectedItem as OpcionCampo)?.Valor;
+
             default:
                 return control.Text;
         }

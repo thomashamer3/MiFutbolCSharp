@@ -4,19 +4,31 @@ namespace MiFutbolC.Domain.Sync;
 public enum TipoCampo
 {
     Texto,
+
     Entero,
+
     /// <summary>Entero con centinela -1 local que viaja como null.</summary>
     EnteroMenosUnoNull,
+
     EnteroNullable,
+
     RealNullable,
+
     Bool,
+
     /// <summary>0 = no especificado, 1 = sí, 2 = no ↔ null / true / false.</summary>
     TriBool,
+
     Enum,
+
     FormatoPartido,
+
     ArrayTipoCancha,
+
     ArraySuperficie,
+
     Relacion,
+
     FechaHora
 }
 
@@ -47,42 +59,71 @@ public static class SyncCatalogo
     // Códigos de Domain/Enums (los mismos que MiFutbolC) → canónico; null = sin dato.
     public static readonly IReadOnlyDictionary<long, string?> Resultado = new Dictionary<long, string?>
     {
-        [0] = null, [1] = "victoria", [2] = "empate", [3] = "derrota"
+        [0] = null,
+        [1] = "victoria",
+        [2] = "empate",
+        [3] = "derrota"
     };
 
     public static readonly IReadOnlyDictionary<long, string?> TipoPartido = new Dictionary<long, string?>
     {
-        [1] = "amistoso", [2] = "torneo", [3] = "entrenamiento"
+        [1] = "amistoso",
+        [2] = "torneo",
+        [3] = "entrenamiento"
     };
 
     // Tarjeta.No (1) es "ninguna".
     public static readonly IReadOnlyDictionary<long, string?> Tarjeta = new Dictionary<long, string?>
     {
-        [1] = "ninguna", [2] = "amarilla", [3] = "roja"
+        [1] = "ninguna",
+        [2] = "amarilla",
+        [3] = "roja"
     };
 
     public static readonly IReadOnlyDictionary<long, string?> EstadoCancha = new Dictionary<long, string?>
     {
-        [0] = null, [1] = "excelente", [2] = "buena", [3] = "regular", [4] = "mala", [5] = "pesima"
+        [0] = null,
+        [1] = "excelente",
+        [2] = "buena",
+        [3] = "regular",
+        [4] = "mala",
+        [5] = "pesima"
     };
 
     public static readonly IReadOnlyDictionary<long, string?> Clima = new Dictionary<long, string?>
     {
-        [0] = null, [1] = "despejado", [2] = "nublado", [3] = "lluvia", [4] = "ventoso",
-        [5] = "mucho_calor", [6] = "mucho_frio", [7] = "frio", [8] = "calor",
-        [9] = "llovizna_leve", [10] = "lluvia_moderada", [11] = "lluvia_fuerte", [12] = "cancha_inundada"
+        [0] = null,
+        [1] = "despejado",
+        [2] = "nublado",
+        [3] = "lluvia",
+        [4] = "ventoso",
+        [5] = "mucho_calor",
+        [6] = "mucho_frio",
+        [7] = "frio",
+        [8] = "calor",
+        [9] = "llovizna_leve",
+        [10] = "lluvia_moderada",
+        [11] = "lluvia_fuerte",
+        [12] = "cancha_inundada"
     };
 
     public static readonly IReadOnlyDictionary<long, string?> Dia = new Dictionary<long, string?>
     {
-        [0] = null, [1] = "madrugada", [2] = "manana", [3] = "mediodia",
-        [4] = "tarde", [5] = "atardecer", [6] = "noche"
+        [0] = null,
+        [1] = "madrugada",
+        [2] = "manana",
+        [3] = "mediodia",
+        [4] = "tarde",
+        [5] = "atardecer",
+        [6] = "noche"
     };
 
     // "parcial" no existe en C#: llega como desconocido y cae al defecto no_se (2).
     public static readonly IReadOnlyDictionary<long, string?> TechadaEstado = new Dictionary<long, string?>
     {
-        [1] = "si", [0] = "no", [2] = "no_se"
+        [1] = "si",
+        [0] = "no",
+        [2] = "no_se"
     };
 
     /// <summary>Código simple de CanchaCatalogs, en el orden del contrato.</summary>

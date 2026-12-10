@@ -20,11 +20,13 @@ public sealed class Tienda
 
     /// <summary>1-10; 0 = sin calificar.</summary>
     public int Rating { get; set; }
+
     public bool Favorito { get; set; }
     public string Notas { get; set; } = "";
 
     /// <summary>Compras de equipamiento hechas en la tienda (centavos): las calcula la consulta.</summary>
     public int Compras { get; init; }
+
     public long Gastado { get; init; }
 
     public string FavoritoTexto => Favorito ? "★" : "";
@@ -33,7 +35,9 @@ public sealed class Tienda
     public string RatingTexto => Rating == 0 ? "—" : $"{Rating}/10";
     public string EnvioTexto => TieneEnvio ? "Sí" : "No";
     public decimal GastadoPesos => Gastado / 100m;
+
     public string ProductosTexto => string.Join(", ", EnumHelper.OpcionesSinCero<ProductosTienda>()
         .Where(o => Productos.HasFlag(o.Valor)).Select(o => o.Texto));
+
     public string Contacto => new[] { Telefono, Whatsapp, Instagram, Email }.FirstOrDefault(c => c.Length > 0) ?? "";
 }

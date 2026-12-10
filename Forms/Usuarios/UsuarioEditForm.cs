@@ -42,7 +42,8 @@ public sealed class UsuarioEditForm : ThemedForm
     public bool CuentaSinPassword { get; private set; }
 
     public UsuarioEditForm(AppServices servicios, long? id)
-    {        _servicios = servicios;
+    {
+        _servicios = servicios;
         _id = id;
         _validador = new ValidadorForm(this);
 

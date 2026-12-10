@@ -9,7 +9,9 @@ namespace MiFutbolC.Infrastructure;
 public static class PasswordHasher
 {
     private const int Iteraciones = 120_000;
+
     private const int LargoSal = 16;
+
     private const int LargoHash = 32;
 
     public static (string Hash, string Sal) Crear(string password)

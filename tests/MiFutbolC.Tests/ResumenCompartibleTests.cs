@@ -13,10 +13,17 @@ public sealed class ResumenCompartibleTests
     private static PartidoListItem P(
         long id, DateTime fecha, int goles = 0, int asistencias = 0, int rendimiento = 0,
         ResultadoPartido resultado = ResultadoPartido.Victoria, string cancha = "Club Norte", string rival = "Los Pibes") => new()
-    {
-        Id = id, FechaHora = fecha, Goles = goles, Asistencias = asistencias, Rendimiento = rendimiento,
-        Resultado = resultado, Cancha = cancha, Rival = rival, Camiseta = "Celeste"
-    };
+        {
+            Id = id,
+            FechaHora = fecha,
+            Goles = goles,
+            Asistencias = asistencias,
+            Rendimiento = rendimiento,
+            Resultado = resultado,
+            Cancha = cancha,
+            Rival = rival,
+            Camiseta = "Celeste"
+        };
 
     private static readonly PartidoListItem[] Partidos =
     [

@@ -9,6 +9,7 @@ namespace MiFutbolC.Tests;
 public sealed class ValidadorFormTests : IDisposable
 {
     private readonly Form _form = new();
+
     private readonly ValidadorForm _validador;
 
     public ValidadorFormTests() => _validador = new ValidadorForm(_form);

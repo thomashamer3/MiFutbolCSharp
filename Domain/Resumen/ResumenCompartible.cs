@@ -10,7 +10,9 @@ namespace MiFutbolC.Domain.Resumen;
 public enum TipoPeriodo
 {
     Todo,
+
     Anio,
+
     Mes
 }
 
@@ -42,12 +44,16 @@ public sealed record PeriodoResumen(TipoPeriodo Tipo, DateTime Inicio = default)
 public enum SeccionesResumen
 {
     Ninguna = 0,
+
     Rachas = 1,
+
     MejoresPartidos = 2,
+
     Records = 4,
 
     /// <summary>Nombres de canchas, camisetas y rivales.</summary>
     Nombres = 8,
+
     Todas = Rachas | MejoresPartidos | Records | Nombres
 }
 

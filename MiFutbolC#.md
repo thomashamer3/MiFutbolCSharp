@@ -1553,4 +1553,3 @@ las fechas siempre como string):
 5. Una lápida remota borra la fila; si la FK lo impide, `activa = 0`.
 
 La UI está en `Archivo > Sincronización...` (`Forms/Sync/SyncForm.cs`).
-

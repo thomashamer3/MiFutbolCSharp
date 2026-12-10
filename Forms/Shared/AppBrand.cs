@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Reflection;
 
 namespace MiFutbolC.Forms.Shared;
@@ -12,6 +11,7 @@ public static class AppBrand
     public const string Nombre = "MiFutbolC#";
 
     private static readonly Lazy<Image> LogoPeresozo = new(CargarLogo);
+
     private static readonly Lazy<Icon> IconoPerezoso = new(CargarIcono);
 
     public static Image Logo => LogoPeresozo.Value;

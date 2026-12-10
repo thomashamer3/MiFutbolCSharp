@@ -20,7 +20,9 @@ public sealed class ResumenCompartibleForm : ThemedForm
     private readonly AppServices _servicios;
 
     private readonly ComboBox _cboTipo = UiHelper.Combo();
+
     private readonly ComboBox _cboPeriodo = UiHelper.Combo();
+
     private readonly TextBox _txtNombre = UiHelper.Texto(maxLength: ResumenCompartible.LargoNombre);
 
     private readonly (CheckBox Casilla, SeccionesResumen Seccion)[] _secciones =
@@ -32,7 +34,9 @@ public sealed class ResumenCompartibleForm : ThemedForm
     ];
 
     private readonly Button _btnCopiar = UiHelper.Boton("Copiar texto", primario: true);
+
     private readonly Button _btnHtml = UiHelper.Boton("Guardar HTML...");
+
     private readonly Button _btnImagen = UiHelper.Boton("Guardar imagen...");
 
     private readonly PictureBox _tarjeta = new() { SizeMode = PictureBoxSizeMode.Zoom, AccessibleName = "Vista previa de la tarjeta" };

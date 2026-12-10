@@ -23,14 +23,21 @@ public sealed class BienestarForm : ThemedForm
     private readonly Label _lblEstado = UiHelper.Etiqueta("Cargando...");
 
     private readonly TarjetaKpi _kpiGeneral = new("Índice general");
+
     private readonly TarjetaKpi _kpiHabitos = new("Hábitos", () => Grafico.PaletaSeries[1]);
+
     private readonly TarjetaKpi _kpiNutricion = new("Nutrición", () => Grafico.PaletaSeries[2]);
+
     private readonly TarjetaKpi _kpiMental = new("Estado mental", () => Grafico.PaletaSeries[3]);
+
     private readonly TarjetaKpi _kpiEntrenamiento = new("Entrenamiento", () => Grafico.PaletaSeries[5]);
+
     private readonly TarjetaKpi _kpiObjetivos = new("Objetivos logrados", () => Tema.Exito);
 
     private readonly Grafico _graficoIndice = new() { Tipo = TipoGrafico.Linea, Titulo = "Evolución del índice por semana", Maximo = 100, FormatoValor = "0" };
+
     private readonly Grafico _graficoAreas = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Índice por área (0-100)", Maximo = 100, FormatoValor = "0" };
+
     private readonly Grafico _graficoRendimiento = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Rendimiento en partidos según el día", Maximo = 10, FormatoValor = "0.0" };
 
     private readonly TextBox _txtResumen = Paginas.TextoLectura();

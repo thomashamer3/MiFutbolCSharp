@@ -155,10 +155,12 @@ public sealed class RecordatorioService
             case Periodicidad.Diario:
                 siguiente = hoy;
                 break;
+
             case Periodicidad.Semanal:
                 int semanas = ((hoy - fecha).Days + 6) / 7;
                 siguiente = fecha.AddDays(semanas * 7);
                 break;
+
             case Periodicidad.Mensual:
                 int meses = (hoy.Year - fecha.Year) * 12 + hoy.Month - fecha.Month;
                 if (fecha.AddMonths(meses) < hoy)
@@ -167,6 +169,7 @@ public sealed class RecordatorioService
                 }
                 siguiente = fecha.AddMonths(meses);
                 break;
+
             default:
                 return null;
         }

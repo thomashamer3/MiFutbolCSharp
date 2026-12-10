@@ -7,8 +7,11 @@ namespace MiFutbolC.Forms.Shared;
 public enum TipoGrafico
 {
     Barras,
+
     BarrasHorizontales,
+
     Linea,
+
     Dona
 }
 
@@ -152,9 +155,11 @@ public sealed class Grafico : Control
             case TipoGrafico.Dona:
                 DibujarDona(g, area);
                 break;
+
             case TipoGrafico.BarrasHorizontales:
                 DibujarBarrasHorizontales(g, area);
                 break;
+
             default:
                 DibujarEjes(g, area, Tipo == TipoGrafico.Linea);
                 break;

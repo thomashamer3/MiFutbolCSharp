@@ -12,18 +12,18 @@ public sealed class RecordsTests
         int id, DateTime fecha, int goles = 0, int asistencias = 0, int rendimiento = 0,
         ResultadoPartido resultado = ResultadoPartido.NoDefinido,
         long cancha = 1, long camiseta = 1) => new()
-    {
-        Id = id,
-        FechaHora = fecha,
-        Goles = goles,
-        Asistencias = asistencias,
-        Rendimiento = rendimiento,
-        Resultado = resultado,
-        CanchaId = cancha,
-        Cancha = $"Cancha {cancha}",
-        CamisetaId = camiseta,
-        Camiseta = $"Camiseta {camiseta}"
-    };
+        {
+            Id = id,
+            FechaHora = fecha,
+            Goles = goles,
+            Asistencias = asistencias,
+            Rendimiento = rendimiento,
+            Resultado = resultado,
+            CanchaId = cancha,
+            Cancha = $"Cancha {cancha}",
+            CamisetaId = camiseta,
+            Camiseta = $"Camiseta {camiseta}"
+        };
 
     [Fact]
     public void Calcular_SinPartidos_NoHayRecords()

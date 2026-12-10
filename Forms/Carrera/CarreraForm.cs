@@ -23,29 +23,45 @@ public sealed class CarreraForm : ThemedForm
     private readonly Label _lblEstado = UiHelper.Etiqueta("Cargando...");
 
     private readonly TarjetaKpi _kpiPartidos = new("Partidos");
+
     private readonly TarjetaKpi _kpiGoles = new("Goles", () => Grafico.PaletaSeries[1]);
+
     private readonly TarjetaKpi _kpiAsistencias = new("Asistencias", () => Grafico.PaletaSeries[2]);
+
     private readonly TarjetaKpi _kpiVictorias = new("Victorias", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiRendimiento = new("Rendimiento", () => Grafico.PaletaSeries[3]);
+
     private readonly TarjetaKpi _kpiRacha = new("Mejor racha", () => Grafico.PaletaSeries[5]);
 
     private readonly TarjetaKpi _kpiNivel = new("Nivel");
+
     private readonly TarjetaKpi _kpiExperiencia = new("Experiencia", () => Grafico.PaletaSeries[1]);
+
     private readonly TarjetaKpi _kpiProximo = new("Próximo nivel", () => Grafico.PaletaSeries[2]);
+
     private readonly TarjetaKpi _kpiMomento = new("Momento actual", () => Grafico.PaletaSeries[3]);
+
     private readonly TarjetaKpi _kpiLogros = new("Logros", () => Tema.Exito);
 
     private readonly Grafico _graficoAnios = new() { Tipo = TipoGrafico.Barras, Titulo = "Goles y asistencias por año", FormatoValor = "0" };
+
     private readonly Grafico _graficoRendimiento = new() { Tipo = TipoGrafico.Linea, Titulo = "Rendimiento promedio por año", Maximo = 10, FormatoValor = "0.0" };
+
     private readonly Grafico _graficoResultados = new() { Tipo = TipoGrafico.Dona, Titulo = "Resultados", FormatoValor = "0" };
+
     private readonly Grafico _graficoNivel = new() { Tipo = TipoGrafico.Linea, Titulo = "Nivel al cierre de cada mes", FormatoValor = "0" };
+
     private readonly Grafico _graficoExperiencia = new() { Tipo = TipoGrafico.Barras, Titulo = "Experiencia ganada por mes", FormatoValor = "0" };
+
     private readonly Grafico _graficoLogros = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Avance de los logros", Maximo = 100, FormatoValor = "0'%'" };
 
     private readonly TextBox _txtResumen = Paginas.TextoLectura();
+
     private readonly TextBox _txtProgresion = Paginas.TextoLectura();
 
     private readonly DataGridView _gridHitos = UiHelper.CrearGrid();
+
     private readonly DataGridView _gridEventos = UiHelper.CrearGrid();
 
     private readonly Label _lblRecuerdos = new()
@@ -59,14 +75,23 @@ public sealed class CarreraForm : ThemedForm
     private string? _fichaGuardada;
 
     private readonly TextBox _txtNombre = UiHelper.Texto(maxLength: 128);
+
     private readonly NumericUpDown _numEdad = UiHelper.Numero(0, 120);
+
     private readonly ComboBox _cboPie = UiHelper.Combo();
+
     private readonly TextBox _txtPosiciones = UiHelper.Texto(maxLength: 160);
+
     private readonly NumericUpDown _numAltura = UiHelper.Numero(0, 250);
+
     private readonly NumericUpDown _numPeso = UiHelper.Numero(0, 300);
+
     private readonly TextBox _txtEstilo = UiHelper.Texto(maxLength: 80);
+
     private readonly NumericUpDown _numDorsal = UiHelper.Numero(0, 99);
+
     private readonly TextBox _txtObjetivos = UiHelper.Texto(multiline: true, maxLength: 320);
+
     private readonly TextBox _txtHistoria = UiHelper.Texto(multiline: true, maxLength: 512);
 
     private DatosCarrera _datos = DatosCarrera.Vacio;

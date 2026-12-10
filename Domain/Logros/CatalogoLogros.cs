@@ -6,7 +6,9 @@ namespace MiFutbolC.Domain.Logros;
 public enum EstadoLogro
 {
     NoIniciado,
+
     EnProgreso,
+
     Completado
 }
 

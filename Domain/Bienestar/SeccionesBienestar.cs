@@ -5,10 +5,15 @@ namespace MiFutbolC.Domain.Bienestar;
 public enum TipoCampoBienestar
 {
     Fecha,
+
     Entero,
+
     Decimal,
+
     Booleano,
+
     Opcion,
+
     Texto
 }
 
@@ -26,10 +31,10 @@ public sealed record CampoBienestar(
 /// <summary>Sección de Bienestar: una tabla plana descrita por sus campos (lista cerrada, como en MiFutbolR).</summary>
 public sealed class SeccionBienestar
 {
-    public required string Titulo { get; init; }
-    public required string Singular { get; init; }
-    public required string Tabla { get; init; }
-    public required IReadOnlyList<CampoBienestar> Campos { get; init; }
+    public string Titulo { get; init; }
+    public string Singular { get; init; }
+    public string Tabla { get; init; }
+    public IReadOnlyList<CampoBienestar> Campos { get; init; }
     public string CampoFecha { get; init; } = "fecha";
     public bool FechaUnica { get; init; }
 }
@@ -43,9 +48,13 @@ public sealed class RegistroBienestar : IListItem
     public Dictionary<string, object?> Valores { get; init; } = [];
 
     public DateTime Fecha(string clave = "fecha") => Valores.GetValueOrDefault(clave) is DateTime f ? f : DateTime.MinValue;
+
     public int Entero(string clave) => Valores.GetValueOrDefault(clave) is int n ? n : 0;
+
     public bool Si(string clave) => Valores.GetValueOrDefault(clave) is true;
+
     public double? Decimal(string clave) => Valores.GetValueOrDefault(clave) as double?;
+
     public string Texto(string clave) => Valores.GetValueOrDefault(clave) as string ?? "";
 }
 

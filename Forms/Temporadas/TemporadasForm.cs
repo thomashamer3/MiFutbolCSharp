@@ -10,24 +10,37 @@ namespace MiFutbolC.Forms.Temporadas;
 public sealed class TemporadasForm : ListFormBase
 {
     private readonly TarjetaKpi _kpiPartidos = new("Partidos");
+
     private readonly TarjetaKpi _kpiGoles = new("Goles");
+
     private readonly TarjetaKpi _kpiVictorias = new("% de victorias", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiRendimiento = new("Rendimiento");
+
     private readonly TarjetaKpi _kpiLesiones = new("Lesiones", () => Tema.Peligro);
+
     private readonly TarjetaKpi _kpiFatiga = new("Fatiga", () => Tema.Peligro);
 
     private readonly Grafico _graficoMeses = CrearGrafico(TipoGrafico.Barras, "Resultados por mes");
+
     private readonly Grafico _graficoGoles = CrearGrafico(TipoGrafico.Linea, "Goles y asistencias por mes");
+
     private readonly Grafico _graficoComparacion = CrearGrafico(TipoGrafico.Barras, "Comparación");
+
     private readonly Grafico _graficoAnios = CrearGrafico(TipoGrafico.Barras, "Resultados por año");
 
     private readonly DataGridView _gridMeses = UiHelper.CrearGrid();
+
     private readonly DataGridView _gridFases = UiHelper.CrearGrid();
+
     private readonly DataGridView _gridTorneos = UiHelper.CrearGrid();
+
     private readonly DataGridView _gridComparacion = UiHelper.CrearGrid();
+
     private readonly DataGridView _gridAnios = UiHelper.CrearGrid();
 
     private readonly ComboBox _cboA = UiHelper.Combo();
+
     private readonly ComboBox _cboB = UiHelper.Combo();
 
     private readonly Label _lblTorneos = UiHelper.Etiqueta("");

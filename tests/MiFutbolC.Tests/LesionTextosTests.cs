@@ -24,8 +24,11 @@ public sealed class LesionTextosTests : DatabaseTestBase
         {
             var l = new Lesion
             {
-                Jugador = "Tester", Tipo = "Esguince", Descripcion = "Molestia leve",
-                Fecha = new DateTime(2026, 10, 25, 10, 0, 0), CamisetaId = camiseta
+                Jugador = "Tester",
+                Tipo = "Esguince",
+                Descripcion = "Molestia leve",
+                Fecha = new DateTime(2026, 10, 25, 10, 0, 0),
+                CamisetaId = camiseta
             };
             prop.SetValue(l, new string('a', largo));
             return Services.Lesiones.GuardarAsync(l, esNueva: true);

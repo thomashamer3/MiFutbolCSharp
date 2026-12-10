@@ -1,4 +1,3 @@
-using MiFutbolC.Domain.Enums;
 using MiFutbolC.Domain.Estadisticas;
 using MiFutbolC.Domain.ViewModels;
 using MiFutbolC.Forms.Shared;
@@ -22,43 +21,71 @@ public sealed class EstadisticasForm : ThemedForm
     private readonly Label _lblEstado = UiHelper.Etiqueta("Cargando...");
 
     private readonly TarjetaKpi _kpiPartidos = new("Partidos");
+
     private readonly TarjetaKpi _kpiGoles = new("Goles", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiAsistencias = new("Asistencias", () => Grafico.PaletaSeries[2]);
+
     private readonly TarjetaKpi _kpiVictorias = new("% de victorias", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiRendimiento = new("Rendimiento medio", () => Grafico.PaletaSeries[3]);
+
     private readonly TarjetaKpi _kpiRacha = new("Racha de victorias", () => Grafico.PaletaSeries[5]);
 
     private readonly Grafico _graficoResultados = new() { Tipo = TipoGrafico.Dona, Titulo = "Resultados", FormatoValor = "0" };
+
     private readonly Grafico _graficoEvolucion = new() { Tipo = TipoGrafico.Linea, Titulo = "Rendimiento de los últimos partidos", Maximo = 10 };
+
     private readonly Grafico _graficoMesGoles = new() { Tipo = TipoGrafico.Barras, Titulo = "Goles y asistencias por mes", FormatoValor = "0" };
+
     private readonly Grafico _graficoMesPartidos = new() { Tipo = TipoGrafico.Linea, Titulo = "Partidos jugados por mes", FormatoValor = "0" };
+
     private readonly Grafico _graficoGrupoPartidos = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Partidos", FormatoValor = "0" };
+
     private readonly Grafico _graficoGrupoVictorias = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "% de victorias", FormatoValor = "0'%'", Maximo = 100 };
+
     private readonly Grafico _graficoComparacion = new() { Tipo = TipoGrafico.Barras, Titulo = "Últimos 5 partidos vs. su promedio", FormatoValor = "0.##" };
+
     private readonly Grafico _graficoTipo = new() { Tipo = TipoGrafico.Dona, Titulo = "Partidos por tipo", FormatoValor = "0" };
 
     private readonly TarjetaKpi _kpiLesiones = new("Lesiones", () => Tema.Peligro);
+
     private readonly TarjetaKpi _kpiEntreLesiones = new("Días entre lesiones", () => Grafico.PaletaSeries[3]);
+
     private readonly TarjetaKpi _kpiAntes = new("G+A antes de lesionarse", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiDespues = new("G+A después de lesionarse", () => Grafico.PaletaSeries[2]);
 
     private readonly Grafico _graficoLesionTipo = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Lesiones por tipo", FormatoValor = "0" };
+
     private readonly Grafico _graficoLesionMes = new() { Tipo = TipoGrafico.Barras, Titulo = "Lesiones por mes", FormatoValor = "0" };
+
     private readonly Grafico _graficoLesionCamiseta = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "Lesiones por camiseta", FormatoValor = "0" };
 
     private readonly DataGridView _gridGrupos = UiHelper.CrearGrid();
 
     private readonly ComboBox _cboComparar = UiHelper.Combo();
+
     private readonly ComboBox _cboA = UiHelper.Combo();
+
     private readonly ComboBox _cboB = UiHelper.Combo();
+
     private readonly TemaDateTimePicker _dtpDesdeA = FechaComparar(-12);
+
     private readonly TemaDateTimePicker _dtpHastaA = FechaComparar(-6);
+
     private readonly TemaDateTimePicker _dtpDesdeB = FechaComparar(-6);
+
     private readonly TemaDateTimePicker _dtpHastaB = FechaComparar(0);
+
     private readonly FlowLayoutPanel _panelEntidades = PanelFiltros();
+
     private readonly FlowLayoutPanel _panelPeriodos = PanelFiltros();
+
     private readonly Label _lblComparacion = UiHelper.Etiqueta("");
+
     private readonly DataGridView _gridComparacion = UiHelper.CrearGrid();
+
     private readonly Grafico _graficoComparar = new() { Tipo = TipoGrafico.Barras, Titulo = "Promedio por partido", FormatoValor = "0.##" };
 
     private IReadOnlyList<PartidoListItem> _partidosFiltrados = [];

@@ -71,9 +71,13 @@ public sealed class TemporadaService
     public const int DiasFatiga = 14;
 
     private readonly TemporadaRepository _repo;
+
     private readonly PartidoService _partidos;
+
     private readonly LesionService _lesiones;
+
     private readonly FinanzasService _finanzas;
+
     private readonly TorneoService _torneos;
 
     public TemporadaService(

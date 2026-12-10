@@ -16,8 +16,11 @@ public sealed class ValidadorForm : IDisposable
         Label? Etiqueta);
 
     private readonly ErrorProvider _errores;
+
     private readonly List<ReglaValidacion> _reglas = [];
+
     private readonly Dictionary<Control, RolTema> _rolesEtiqueta = [];
+
     private bool _disposed;
 
     public ValidadorForm(Form formulario)

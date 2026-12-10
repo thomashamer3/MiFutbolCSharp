@@ -41,13 +41,19 @@ public sealed class MediaForm : ThemedForm
     private readonly Label _lblEstado = UiHelper.Etiqueta("Cargando...");
 
     private readonly TarjetaKpi _kpiTotal = new("Referencias");
+
     private readonly TarjetaKpi _kpiWeb = new("En la web", () => Grafico.PaletaSeries[1]);
+
     private readonly TarjetaKpi _kpiArchivos = new("Archivos locales", () => Grafico.PaletaSeries[2]);
+
     private readonly TarjetaKpi _kpiAsociadas = new("Asociadas", () => Grafico.PaletaSeries[3]);
+
     private readonly TarjetaKpi _kpiNoDisponibles = new("No disponibles", () => Tema.Peligro);
 
     private readonly Grafico _graficoTipos = new() { Tipo = TipoGrafico.Dona, Titulo = "Referencias por tipo", FormatoValor = "0" };
+
     private readonly Grafico _graficoEntidades = new() { Tipo = TipoGrafico.BarrasHorizontales, Titulo = "A qué están asociadas", FormatoValor = "0" };
+
     private readonly Grafico _graficoMeses = new() { Tipo = TipoGrafico.Barras, Titulo = "Agregadas por mes", FormatoValor = "0" };
 
     private readonly TextBox _txtResumen = Paginas.TextoLectura();

@@ -10,14 +10,21 @@ public sealed class TemporadasTests : DatabaseTestBase
 {
     private static readonly Temporada T2026 = new()
     {
-        Id = 1, Nombre = "2026", Inicio = new DateTime(2026, 1, 1), Fin = new DateTime(2026, 12, 31)
+        Id = 1,
+        Nombre = "2026",
+        Inicio = new DateTime(2026, 1, 1),
+        Fin = new DateTime(2026, 12, 31)
     };
 
     private static PartidoListItem P(
         DateTime fecha, ResultadoPartido resultado, int goles = 0, int rendimiento = 0, int precio = 0) => new()
-    {
-        FechaHora = fecha, Resultado = resultado, Goles = goles, Rendimiento = rendimiento, PrecioCentavos = precio
-    };
+        {
+            FechaHora = fecha,
+            Resultado = resultado,
+            Goles = goles,
+            Rendimiento = rendimiento,
+            PrecioCentavos = precio
+        };
 
     private static DatosTemporadas Datos(params PartidoListItem[] partidos) => new([], partidos, [], [], [], []);
 

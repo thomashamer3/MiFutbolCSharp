@@ -14,11 +14,17 @@ public sealed class AmigoEditForm : ThemedForm
     private readonly ValidadorForm _validador;
 
     private readonly TextBox _txtNombre = UiHelper.Texto(maxLength: 100);
+
     private readonly ComboBox _cboPosicion = UiHelper.Combo(dropDownList: false);
+
     private readonly NumericUpDown _numPartidos = UiHelper.Numero(0, Amigo.MaximoEstadistica);
+
     private readonly NumericUpDown _numGoles = UiHelper.Numero(0, Amigo.MaximoEstadistica);
+
     private readonly NumericUpDown _numAsistencias = UiHelper.Numero(0, Amigo.MaximoEstadistica);
+
     private readonly NumericUpDown _numRendimiento = UiHelper.Numero(0, 10);
+
     private readonly TextBox _txtNotas = UiHelper.Texto(multiline: true, maxLength: 240);
 
     public AmigoEditForm(AppServices servicios, long? id)

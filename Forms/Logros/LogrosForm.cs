@@ -35,8 +35,11 @@ public sealed class LogrosForm : ThemedForm
     private readonly Label _lblEstado = UiHelper.Etiqueta("Cargando...");
 
     private readonly TarjetaKpi _kpiCompletados = new("Completados", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiEnProgreso = new("En progreso", () => Tema.Acento);
+
     private readonly TarjetaKpi _kpiNoIniciados = new("No iniciados", () => Tema.TextoSecundario);
+
     private readonly TarjetaKpi _kpiTotal = new("Avance total", () => Grafico.PaletaSeries[3]);
 
     private readonly FlowLayoutPanel _panelInsignias = new()

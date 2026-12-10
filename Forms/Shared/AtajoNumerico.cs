@@ -7,7 +7,8 @@ namespace MiFutbolC.Forms.Shared;
 /// </summary>
 public sealed class AtajoNumerico
 {
-    public enum Accion { Esperar, Abrir, Invalido }
+    public enum Accion
+    { Esperar, Abrir, Invalido }
 
     private readonly HashSet<string> _codigos;
 

@@ -17,6 +17,7 @@ public sealed class EstadisticaQuimica
 
     /// <summary>1-10.</summary>
     public int Rating { get; set; } = 5;
+
     public string Comentario { get; set; } = "";
 
     /// <summary>Fecha del partido tal como se guardó (la completa la consulta).</summary>

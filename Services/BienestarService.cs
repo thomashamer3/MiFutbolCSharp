@@ -66,20 +66,25 @@ public sealed class BienestarService
                 return valor is DateTime { Year: >= 1900 and <= 2100 } f
                     ? f.Date
                     : throw new ValidationException($"{c.Etiqueta}: la fecha no es válida.");
+
             case TipoCampoBienestar.Entero:
                 return valor is int n && n >= c.Min && n <= c.Max
                     ? n
                     : throw new ValidationException($"{c.Etiqueta}: debe estar entre {c.Min} y {c.Max}.");
+
             case TipoCampoBienestar.Decimal:
                 return valor is null || valor is double x && x >= c.Min && x <= c.Max
                     ? valor
                     : throw new ValidationException($"{c.Etiqueta}: debe estar entre {c.Min} y {c.Max}.");
+
             case TipoCampoBienestar.Booleano:
                 return valor is true;
+
             case TipoCampoBienestar.Opcion:
                 return valor is string o && c.Opciones!.Contains(o)
                     ? o
                     : throw new ValidationException($"{c.Etiqueta}: elija una opción válida.");
+
             default:
                 string texto = (valor as string ?? "").Trim();
                 if (c.Obligatorio && texto.Length == 0)

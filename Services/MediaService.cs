@@ -21,7 +21,9 @@ public sealed record ResumenMedia(
 public sealed class MediaService
 {
     public const string OrigenWeb = "Web";
+
     public const string OrigenArchivo = "Archivo";
+
     public const string OrigenNoDisponible = "No disponible";
 
     private const int MesesHistorial = 12;

@@ -12,14 +12,14 @@ public sealed class FinanzasTests : DatabaseTestBase
     private static MovimientoFinanciero M(
         DateTime fecha, TipoMovimiento tipo, CategoriaFinanciera categoria, long monto,
         string descripcion = "Movimiento", string item = "") => new()
-    {
-        Fecha = fecha,
-        Tipo = tipo,
-        Categoria = categoria,
-        Monto = monto,
-        Descripcion = descripcion,
-        Item = item
-    };
+        {
+            Fecha = fecha,
+            Tipo = tipo,
+            Categoria = categoria,
+            Monto = monto,
+            Descripcion = descripcion,
+            Item = item
+        };
 
     private async Task CrearPartidoConPrecioAsync(DateTime fecha, int precioCentavos)
     {
@@ -222,11 +222,17 @@ public sealed class FinanzasTests : DatabaseTestBase
         var finanzas = Services.Finanzas;
         await finanzas.GuardarPresupuestoAsync(new PresupuestoMensual
         {
-            MesAnio = "2026-10", PresupuestoTotal = 100_000_00, LimiteGasto = 80_000_00, Alertas = true
+            MesAnio = "2026-10",
+            PresupuestoTotal = 100_000_00,
+            LimiteGasto = 80_000_00,
+            Alertas = true
         });
         await finanzas.GuardarPresupuestoAsync(new PresupuestoMensual
         {
-            MesAnio = "2026-10", PresupuestoTotal = 120_000_00, LimiteGasto = 90_000_00, Alertas = false
+            MesAnio = "2026-10",
+            PresupuestoTotal = 120_000_00,
+            LimiteGasto = 90_000_00,
+            Alertas = false
         });
 
         var p = await finanzas.ObtenerPresupuestoAsync("2026-10");

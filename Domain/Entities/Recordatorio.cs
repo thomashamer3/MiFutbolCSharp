@@ -26,8 +26,10 @@ public sealed class Recordatorio : IListItem
     public string Titulo { get; set; } = "";
     public string Nota { get; set; } = "";
     public DateTime Fecha { get; set; } = DateTime.Today;
+
     /// <summary>HH:mm o vacío (todo el día).</summary>
     public string Hora { get; set; } = "";
+
     public Periodicidad Periodicidad { get; set; }
     public DateTime? FechaFin { get; set; }
     public string Tematica { get; set; } = "";

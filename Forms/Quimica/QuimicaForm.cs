@@ -1,6 +1,6 @@
 using MiFutbolC.Domain.Entities;
-using MiFutbolC.Domain.ViewModels;
 using MiFutbolC.Domain.Quimica;
+using MiFutbolC.Domain.ViewModels;
 using MiFutbolC.Forms.Shared;
 using MiFutbolC.Infrastructure;
 using MiFutbolC.Services;

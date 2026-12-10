@@ -11,18 +11,18 @@ public sealed class LogrosTests
     private static PartidoListItem P(
         int id, int dia, ResultadoPartido resultado = ResultadoPartido.NoDefinido, int goles = 0,
         int asistencias = 0, int rendimiento = 0, int animo = 0, long camiseta = 1, long cancha = 1) => new()
-    {
-        Id = id,
-        FechaHora = Dia.AddDays(dia),
-        Resultado = resultado,
-        Goles = goles,
-        Asistencias = asistencias,
-        Rendimiento = rendimiento,
-        EstadoAnimo = animo,
-        CamisetaId = camiseta,
-        Camiseta = $"Camiseta {camiseta}",
-        CanchaId = cancha
-    };
+        {
+            Id = id,
+            FechaHora = Dia.AddDays(dia),
+            Resultado = resultado,
+            Goles = goles,
+            Asistencias = asistencias,
+            Rendimiento = rendimiento,
+            EstadoAnimo = animo,
+            CamisetaId = camiseta,
+            Camiseta = $"Camiseta {camiseta}",
+            CanchaId = cancha
+        };
 
     private static LogroCalculado L(IReadOnlyList<LogroCalculado> logros, string nombre)
         => logros.Single(l => l.Definicion.Nombre == nombre);

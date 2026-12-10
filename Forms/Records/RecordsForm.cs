@@ -19,17 +19,29 @@ public sealed class RecordsForm : ThemedForm
     private readonly Label _lblEstado = UiHelper.Etiqueta("Cargando...");
 
     private readonly TarjetaKpi _kpiGoles;
+
     private readonly TarjetaKpi _kpiAsistencias;
+
     private readonly TarjetaKpi _kpiContribucion;
+
     private readonly TarjetaKpi _kpiMejorRendimiento;
+
     private readonly TarjetaKpi _kpiPeorRendimiento;
+
     private readonly TarjetaKpi _kpiMejorCombinacion = new("Mejor cancha + camiseta", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiPeorCombinacion = new("Peor cancha + camiseta", () => Tema.Peligro);
+
     private readonly TarjetaKpi _kpiMejorTemporada = new("Mejor temporada", () => Tema.Exito);
+
     private readonly TarjetaKpi _kpiPeorTemporada = new("Peor temporada", () => Tema.Peligro);
+
     private readonly TarjetaKpi _kpiRachaGoleadora = new("Mejor racha goleadora", () => Grafico.PaletaSeries[5]);
+
     private readonly TarjetaKpi _kpiRachaSinGoles = new("Peor racha sin goles", () => Tema.TextoSecundario);
+
     private readonly TarjetaKpi _kpiSinGoles = new("Partidos sin goles", () => Tema.TextoSecundario);
+
     private readonly TarjetaKpi _kpiSinAsistencias = new("Partidos sin asistencias", () => Tema.TextoSecundario);
 
     private readonly Grafico _graficoCamisetas = new()

@@ -13,10 +13,16 @@ public sealed class CarreraTests : DatabaseTestBase
     private static PartidoListItem P(
         long id, DateTime fecha, int goles = 0, int asistencias = 0, int rendimiento = 0,
         ResultadoPartido resultado = ResultadoPartido.Derrota, string camiseta = "Azul") => new()
-    {
-        Id = id, FechaHora = fecha, Goles = goles, Asistencias = asistencias, Rendimiento = rendimiento,
-        Resultado = resultado, Camiseta = camiseta, Rival = "Rival"
-    };
+        {
+            Id = id,
+            FechaHora = fecha,
+            Goles = goles,
+            Asistencias = asistencias,
+            Rendimiento = rendimiento,
+            Resultado = resultado,
+            Camiseta = camiseta,
+            Rival = "Rival"
+        };
 
     private static ResumenCarrera Calcular(params PartidoListItem[] partidos)
         => AnalisisCarrera.Calcular(DatosCarrera.Vacio with { Partidos = partidos }, Hoy);

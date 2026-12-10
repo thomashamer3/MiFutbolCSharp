@@ -11,6 +11,6 @@
     "camiseta_uuid": null,
     "resultado": "empate",
     "clima": "granizo",
-    "x_futuro": {"a": 1}
+    "x_futuro": { "a": 1 }
   }
 }

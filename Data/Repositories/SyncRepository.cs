@@ -21,6 +21,7 @@ public sealed record SyncConflictoRegistro(long Id, string Entidad, string Uuid,
 public sealed class SyncRepository : ISyncResolver
 {
     private readonly SqliteConnection _cn;
+
     private readonly SqliteTransaction _tx;
 
     public SyncRepository(SqliteConnection cn, SqliteTransaction tx)

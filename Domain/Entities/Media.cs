@@ -13,6 +13,7 @@ public sealed class Media
 
     /// <summary>Cuándo se agregó.</summary>
     public DateTime Fecha { get; init; } = DateTime.Now;
+
     public EntidadMedia Entidad { get; set; }
     public long? EntidadId { get; set; }
 

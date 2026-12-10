@@ -10,9 +10,13 @@ namespace MiFutbolC.Forms.Shared;
 public class ThemedForm : Form
 {
     private const int DwmUseImmersiveDarkMode = 20;
+
     private const int DwmUseImmersiveDarkModeAntiguo = 19;
+
     private const int DwmBorderColor = 34;
+
     private const int DwmCaptionColor = 35;
+
     private const int DwmTextColor = 36;
 
     private bool _temaSuscrito = true;

@@ -1,5 +1,4 @@
 using MiFutbolC.Domain.Entities;
-using MiFutbolC.Domain.Enums;
 using MiFutbolC.Domain.ViewModels;
 using System.ComponentModel;
 
