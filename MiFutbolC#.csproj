@@ -9,6 +9,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- Built-in .NET analyzers, no packages; per-rule tuning lives in .editorconfig. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
   </PropertyGroup>
 
   <ItemGroup>

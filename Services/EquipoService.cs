@@ -159,7 +159,7 @@ public sealed class EquipoService
                 throw new ValidationException("La imagen del equipo debe ser un archivo de imagen de esta computadora.");
             }
         }
-        catch (ValidationException ex) when (!ex.Message.StartsWith("La imagen"))
+        catch (ValidationException ex) when (!ex.Message.StartsWith("La imagen", StringComparison.Ordinal))
         {
             throw new ValidationException("La imagen del equipo no es válida. " + ex.Message);
         }

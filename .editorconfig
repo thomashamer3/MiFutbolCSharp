@@ -1,0 +1,28 @@
+root = true
+
+[*.cs]
+# AnalysisLevel=latest-recommended (MiFutbolC#.csproj) turns on the built-in .NET analyzers.
+# Rules below are lowered to suggestions (still shown in the IDE, not as build warnings) because
+# they flag deliberate choices or micro-optimizations in this desktop app.
+
+# CA1305: UI text is formatted with the user's culture on purpose. Review case by case
+# for values that get persisted or parsed back (dates, numbers stored as TEXT).
+dotnet_diagnostic.CA1305.severity = suggestion
+
+# CA1309: duplicate-name checks compare with the user's culture so "Árbol" and "árbol" match.
+dotnet_diagnostic.CA1309.severity = suggestion
+
+# CA1720 / CA1716 / CA1725: renaming persisted enum members, the Shared namespace or
+# WinForms override parameters would only add churn.
+dotnet_diagnostic.CA1720.severity = suggestion
+dotnet_diagnostic.CA1716.severity = suggestion
+dotnet_diagnostic.CA1725.severity = suggestion
+
+# CA1859 / CA1861 / CA1826: micro-optimizations with no measurable effect in WinForms screens.
+dotnet_diagnostic.CA1859.severity = suggestion
+dotnet_diagnostic.CA1861.severity = suggestion
+dotnet_diagnostic.CA1826.severity = suggestion
+
+# CA1001: SyncService only uses SemaphoreSlim.WaitAsync/Release, which allocate no wait handle,
+# and lives as long as the app.
+dotnet_diagnostic.CA1001.severity = suggestion

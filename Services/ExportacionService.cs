@@ -16,6 +16,8 @@ public sealed class ExportacionService
         "equipo", "jugador", "torneo", "equipo_torneo", "partido_torneo", "equipo_historial", "temporada", "torneo_temporada", "amigo",
         "coleccion", "inventario_item", "coleccion_inventario", "tienda", "equipamiento_historial", "media", "quimica_jugador_estadistica"];
 
+    private static readonly JsonSerializerOptions OpcionesJson = new() { WriteIndented = true };
+
     private readonly Database _db;
 
     public ExportacionService(Database db) => _db = db;
@@ -50,7 +52,7 @@ public sealed class ExportacionService
         }
 
         await using var archivo = File.Create(destino);
-        await JsonSerializer.SerializeAsync(archivo, datos, new JsonSerializerOptions { WriteIndented = true }, ct);
+        await JsonSerializer.SerializeAsync(archivo, datos, OpcionesJson, ct);
         return total;
     }
 }
