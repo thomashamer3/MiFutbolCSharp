@@ -27,6 +27,7 @@ public sealed class BotinService
     public async Task<long> GuardarAsync(Botin b, bool esNuevo, CancellationToken ct = default)
     {
         b.Nombre = b.Nombre.Trim();
+        b.ImagenRuta = b.ImagenRuta.Trim();
         if (string.IsNullOrWhiteSpace(b.Nombre))
         {
             throw new ValidationException("El nombre es obligatorio.");
@@ -35,6 +36,11 @@ public sealed class BotinService
         if (b.Nombre.Length > 100)
         {
             throw new ValidationException("El nombre no puede superar los 100 caracteres.");
+        }
+
+        if (b.ImagenRuta.Length > 1024)
+        {
+            throw new ValidationException("La ruta de la imagen no puede superar los 1024 caracteres.");
         }
 
         if (esNuevo)

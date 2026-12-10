@@ -27,6 +27,10 @@ public abstract class ListFormBase : ThemedForm
 
     private Type? _tipoLista;
 
+    private readonly Dictionary<string, Image?> _miniaturas = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly HashSet<string> _miniaturasPendientes = new(StringComparer.OrdinalIgnoreCase);
+
     protected ListFormBase(AppServices servicios, string titulo)
     {
         Servicios = servicios;
@@ -289,10 +293,51 @@ public abstract class ListFormBase : ThemedForm
 
         PropertyInfo? propiedad = ObtenerPropiedad(nombre);
         object? valor = propiedad?.GetValue(_items[e.RowIndex]);
+        if (Grid.Columns[e.ColumnIndex] is DataGridViewImageColumn)
+        {
+            e.Value = ObtenerMiniatura(valor as string ?? "");
+            return;
+        }
+
         string? formato = Grid.Columns[e.ColumnIndex].DefaultCellStyle.Format;
         e.Value = valor is IFormattable formateable && !string.IsNullOrWhiteSpace(formato)
             ? formateable.ToString(formato, CultureInfo.CurrentCulture)
             : valor ?? "";
+    }
+
+    private Image? ObtenerMiniatura(string ruta)
+    {
+        if (string.IsNullOrWhiteSpace(ruta))
+        {
+            return null;
+        }
+
+        if (_miniaturas.TryGetValue(ruta, out Image? miniatura))
+        {
+            return miniatura;
+        }
+
+        if (_miniaturasPendientes.Add(ruta))
+        {
+            CargarMiniaturaAsync(ruta);
+        }
+        return null;
+    }
+
+    // Decoding runs off the UI thread so large photos do not freeze scrolling; the grid repaints when ready.
+    private async void CargarMiniaturaAsync(string ruta)
+    {
+        string cache = Servicios.Paths.MiniaturasPath;
+        Image? miniatura = await Task.Run(() => Miniatura.Obtener(ruta, UiHelper.LadoMiniatura, cache));
+        if (IsDisposed || Disposing)
+        {
+            miniatura?.Dispose();
+            return;
+        }
+
+        _miniaturasPendientes.Remove(ruta);
+        _miniaturas[ruta] = miniatura;
+        Grid.Invalidate();
     }
 
     private PropertyInfo? ObtenerPropiedad(string nombre)
@@ -311,7 +356,6 @@ public abstract class ListFormBase : ThemedForm
         _propiedades[nombre] = propiedad;
         return propiedad;
     }
-
 
     protected ToolStripButton AgregarBoton(string texto, EventHandler onClick)
     {
@@ -470,6 +514,11 @@ public abstract class ListFormBase : ThemedForm
         if (disposing)
         {
             _temporizadorBusqueda.Dispose();
+            foreach (Image? miniatura in _miniaturas.Values)
+            {
+                miniatura?.Dispose();
+            }
+            _miniaturas.Clear();
         }
         base.Dispose(disposing);
     }

@@ -236,7 +236,7 @@ public sealed class CamisetaEditForm : ThemedForm
             using var dialogo = new OpenFileDialog
             {
                 Title = "Seleccionar imagen",
-                Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.webp|Todos los archivos|*.*"
+                Filter = ImagePicker.FiltroImagenes
             };
             if (dialogo.ShowDialog(this) == DialogResult.OK)
             {

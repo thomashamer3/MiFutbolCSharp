@@ -18,6 +18,7 @@ public sealed class CamisetaListItem : IListItem
     public int Partidos { get; init; }
     public long Goles { get; init; }
     public int Victorias { get; init; }
+    public string ImagenRuta { get; init; } = "";
 
     public string ActivaTexto => Activa ? "Sí" : "No";
 }
@@ -34,6 +35,7 @@ public sealed class CanchaListItem : IListItem
     public int PrecioNocheCentavos { get; init; }
     public bool Activa { get; init; }
     public int Partidos { get; init; }
+    public string ImagenRuta { get; init; } = "";
 
     public string TipoTexto => CanchaCatalogs.DescribirTipo(TipoCancha);
     public string SuperficieTexto => CanchaCatalogs.DescribirSuperficie(Superficie);
@@ -51,6 +53,7 @@ public sealed class BotinListItem : IListItem
     public bool Sorteada { get; init; }
     public bool Predeterminado { get; init; }
     public int Usos { get; init; }
+    public string ImagenRuta { get; init; } = "";
 
     public string ActivaTexto => Activa ? "Sí" : "No";
     public string SorteadaTexto => Sorteada ? "Sí" : "No";

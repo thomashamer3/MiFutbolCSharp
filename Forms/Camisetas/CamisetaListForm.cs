@@ -28,6 +28,7 @@ public sealed class CamisetaListForm : ListFormBase
     protected override void CrearColumnas()
     {
         UiHelper.AgregarColumna(Grid, nameof(CamisetaListItem.Id), "ID", 45);
+        UiHelper.AgregarColumnaImagen(Grid, nameof(CamisetaListItem.ImagenRuta));
         UiHelper.AgregarColumna(Grid, nameof(CamisetaListItem.Nombre), "Nombre", 160);
         UiHelper.AgregarColumna(Grid, nameof(CamisetaListItem.Marca), "Marca", 100);
         UiHelper.AgregarColumna(Grid, nameof(CamisetaListItem.Temporada), "Temporada", 80);

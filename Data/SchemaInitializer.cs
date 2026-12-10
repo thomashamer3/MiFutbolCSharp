@@ -34,7 +34,8 @@ public sealed class SchemaInitializer
             id       INTEGER PRIMARY KEY AUTOINCREMENT,
             nombre   TEXT    NOT NULL,
             activa   INTEGER NOT NULL DEFAULT 1 CHECK (activa IN (0, 1)),
-            sorteada INTEGER NOT NULL DEFAULT 0 CHECK (sorteada IN (0, 1))
+            sorteada INTEGER NOT NULL DEFAULT 0 CHECK (sorteada IN (0, 1)),
+            imagen_ruta TEXT NOT NULL DEFAULT ''
         );
 
         CREATE TABLE IF NOT EXISTS cancha (
@@ -212,6 +213,7 @@ public sealed class SchemaInitializer
         ("botin", "estado_fisico", "TEXT NOT NULL DEFAULT ''"),
         ("botin", "fecha_compra", "TEXT NOT NULL DEFAULT ''"),
         ("botin", "costo_centavos", "INTEGER NOT NULL DEFAULT 0"),
+        ("botin", "imagen_ruta", "TEXT NOT NULL DEFAULT ''"),
         .. ColumnasSync("botin"),
 
         ("cancha", "nombre", "TEXT NOT NULL DEFAULT ''"),

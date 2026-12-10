@@ -75,6 +75,30 @@ public static class UiHelper
         grid.Columns.Add(col);
     }
 
+    public const int LadoMiniatura = 48;
+
+    /// <summary>
+    /// Adds a fixed-width column that shows a thumbnail of the image whose path is in
+    /// <paramref name="property"/>; rows grow to fit it and empty paths show a blank cell.
+    /// </summary>
+    public static void AgregarColumnaImagen(DataGridView grid, string property, string header = "Imagen")
+    {
+        var col = new DataGridViewImageColumn
+        {
+            DataPropertyName = property,
+            HeaderText = header,
+            ImageLayout = DataGridViewImageCellLayout.Zoom,
+            AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
+            Width = LadoMiniatura + 16,
+            Resizable = DataGridViewTriState.False,
+            SortMode = DataGridViewColumnSortMode.NotSortable
+        };
+        col.DefaultCellStyle.NullValue = null;
+        col.DefaultCellStyle.Padding = new Padding(2);
+        grid.Columns.Add(col);
+        grid.RowTemplate.Height = Math.Max(grid.RowTemplate.Height, LadoMiniatura + 6);
+    }
+
     public static Label Etiqueta(string texto) => new()
     {
         Text = texto,

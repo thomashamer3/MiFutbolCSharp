@@ -6,6 +6,12 @@ namespace MiFutbolC.Forms.Shared;
 
 public sealed class ImagePicker : UserControl
 {
+    /// <summary>
+    /// Formats GDI+ can decode, so every image picked here also gets a thumbnail in the lists.
+    /// WebP and HEIC are left out on purpose: System.Drawing cannot read them.
+    /// </summary>
+    public const string FiltroImagenes = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif|Todos los archivos|*.*";
+
     private readonly TextBox _txtRuta;
 
     private readonly Button _btnSeleccionar;
@@ -61,7 +67,7 @@ public sealed class ImagePicker : UserControl
             using var dialogo = new OpenFileDialog
             {
                 Title = "Seleccionar imagen",
-                Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.webp|Todos los archivos|*.*"
+                Filter = FiltroImagenes
             };
             if (dialogo.ShowDialog(this) != DialogResult.OK)
             {

@@ -20,12 +20,13 @@ public sealed class CamisetaRepository
             SELECT c.id, c.nombre, c.marca, c.temporada, c.estado_fisico, c.activa,
                    COUNT(p.id) AS partidos,
                    COALESCE(SUM(p.goles), 0) AS goles,
-                   COALESCE(SUM(CASE WHEN p.resultado = 1 THEN 1 ELSE 0 END), 0) AS victorias
+                   COALESCE(SUM(CASE WHEN p.resultado = 1 THEN 1 ELSE 0 END), 0) AS victorias,
+                   c.imagen_ruta
             FROM camiseta c
             LEFT JOIN partido p ON p.camiseta_id = c.id
             WHERE ($activa IS NULL OR COALESCE(c.activa, 1) = $activa)
               AND ($buscar = '' OR c.nombre LIKE $like OR c.marca LIKE $like OR c.temporada LIKE $like)
-            GROUP BY c.id, c.nombre, c.marca, c.temporada, c.estado_fisico, c.activa
+            GROUP BY c.id, c.nombre, c.marca, c.temporada, c.estado_fisico, c.activa, c.imagen_ruta
             ORDER BY c.activa DESC, c.nombre COLLATE NOCASE;
             """;
         cmd.Parameters.AddWithValue("$activa", activa.HasValue ? (object)(activa.Value ? 1 : 0) : DBNull.Value);
@@ -46,7 +47,8 @@ public sealed class CamisetaRepository
                 Activa = reader.IsDBNull(5) || reader.GetInt32(5) == 1,
                 Partidos = reader.IsDBNull(6) ? 0 : reader.GetInt32(6),
                 Goles = reader.IsDBNull(7) ? 0 : reader.GetInt64(7),
-                Victorias = reader.IsDBNull(8) ? 0 : reader.GetInt32(8)
+                Victorias = reader.IsDBNull(8) ? 0 : reader.GetInt32(8),
+                ImagenRuta = Text(reader, 9)
             });
         }
         return lista;

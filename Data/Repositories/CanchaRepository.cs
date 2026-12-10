@@ -18,13 +18,14 @@ public sealed class CanchaRepository
         cmd.CommandText = """
             SELECT c.id, c.nombre, c.localidad, c.tipo_cancha_codigo, c.superficie_codigo,
                    c.techada_estado_codigo, c.precio_hora_dia_centavos, c.precio_hora_noche_centavos,
-                   c.activa, COUNT(p.id) AS partidos
+                   c.activa, COUNT(p.id) AS partidos, c.imagen_ruta
             FROM cancha c
             LEFT JOIN partido p ON p.cancha_id = c.id
             WHERE ($activa IS NULL OR COALESCE(c.activa, 1) = $activa)
               AND ($buscar = '' OR c.nombre LIKE $like OR c.localidad LIKE $like OR c.direccion LIKE $like)
             GROUP BY c.id, c.nombre, c.localidad, c.tipo_cancha_codigo, c.superficie_codigo,
-                     c.techada_estado_codigo, c.precio_hora_dia_centavos, c.precio_hora_noche_centavos, c.activa
+                     c.techada_estado_codigo, c.precio_hora_dia_centavos, c.precio_hora_noche_centavos, c.activa,
+                     c.imagen_ruta
             ORDER BY c.activa DESC, c.nombre COLLATE NOCASE;
             """;
         cmd.Parameters.AddWithValue("$activa", activa.HasValue ? (object)(activa.Value ? 1 : 0) : DBNull.Value);
@@ -46,7 +47,8 @@ public sealed class CanchaRepository
                 PrecioDiaCentavos = reader.IsDBNull(6) ? 0 : reader.GetInt32(6),
                 PrecioNocheCentavos = reader.IsDBNull(7) ? 0 : reader.GetInt32(7),
                 Activa = reader.IsDBNull(8) || reader.GetInt32(8) == 1,
-                Partidos = reader.IsDBNull(9) ? 0 : reader.GetInt32(9)
+                Partidos = reader.IsDBNull(9) ? 0 : reader.GetInt32(9),
+                ImagenRuta = Text(reader, 10)
             });
         }
         return lista;

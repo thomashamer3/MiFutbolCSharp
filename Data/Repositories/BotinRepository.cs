@@ -18,13 +18,13 @@ public sealed class BotinRepository
         cmd.CommandText = """
             SELECT b.id, b.nombre, b.activa, b.sorteada,
                    CASE WHEN COALESCE(s.botin_predeterminado, 0) = b.id THEN 1 ELSE 0 END AS predeterminado,
-                   COUNT(p.id) AS usos
+                   COUNT(p.id) AS usos, b.imagen_ruta
             FROM botin b
             LEFT JOIN partido p ON p.botin_id = b.id
             LEFT JOIN settings s ON s.id = 1
             WHERE ($activa IS NULL OR COALESCE(b.activa, 1) = $activa)
               AND ($buscar = '' OR b.nombre LIKE $like)
-            GROUP BY b.id, b.nombre, b.activa, b.sorteada, s.botin_predeterminado
+            GROUP BY b.id, b.nombre, b.activa, b.sorteada, s.botin_predeterminado, b.imagen_ruta
             ORDER BY b.activa DESC, b.nombre COLLATE NOCASE;
             """;
         cmd.Parameters.AddWithValue("$activa", activa.HasValue ? (object)(activa.Value ? 1 : 0) : DBNull.Value);
@@ -42,7 +42,8 @@ public sealed class BotinRepository
                 Activa = reader.IsDBNull(2) || reader.GetInt32(2) == 1,
                 Sorteada = !reader.IsDBNull(3) && reader.GetInt32(3) == 1,
                 Predeterminado = !reader.IsDBNull(4) && reader.GetInt32(4) == 1,
-                Usos = reader.IsDBNull(5) ? 0 : reader.GetInt32(5)
+                Usos = reader.IsDBNull(5) ? 0 : reader.GetInt32(5),
+                ImagenRuta = Text(reader, 6)
             });
         }
         return lista;
@@ -53,7 +54,7 @@ public sealed class BotinRepository
         await using var cn = await _db.OpenAsync(ct);
         await using var cmd = cn.CreateCommand();
         cmd.CommandText = """
-            SELECT id, nombre, activa, sorteada
+            SELECT id, nombre, activa, sorteada, imagen_ruta
             FROM botin
             WHERE ($todas = 1 OR COALESCE(activa, 1) = 1)
             ORDER BY nombre COLLATE NOCASE;
@@ -72,7 +73,7 @@ public sealed class BotinRepository
     {
         await using var cn = await _db.OpenAsync(ct);
         await using var cmd = cn.CreateCommand();
-        cmd.CommandText = "SELECT id, nombre, activa, sorteada FROM botin WHERE id = $id;";
+        cmd.CommandText = "SELECT id, nombre, activa, sorteada, imagen_ruta FROM botin WHERE id = $id;";
         cmd.Parameters.AddWithValue("$id", id);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         return await reader.ReadAsync(ct) ? Map(reader) : null;
@@ -83,13 +84,14 @@ public sealed class BotinRepository
         await using var cn = await _db.OpenAsync(ct);
         await using var cmd = cn.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO botin (nombre, activa, sorteada)
-            VALUES ($nombre, $activa, $sorteada);
+            INSERT INTO botin (nombre, activa, sorteada, imagen_ruta)
+            VALUES ($nombre, $activa, $sorteada, $imagen);
             SELECT last_insert_rowid();
             """;
         cmd.Parameters.AddWithValue("$nombre", b.Nombre.Trim());
         cmd.Parameters.AddWithValue("$activa", b.Activa ? 1 : 0);
         cmd.Parameters.AddWithValue("$sorteada", b.Sorteada ? 1 : 0);
+        cmd.Parameters.AddWithValue("$imagen", b.ImagenRuta.Trim());
         return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
     }
 
@@ -98,13 +100,15 @@ public sealed class BotinRepository
         await using var cn = await _db.OpenAsync(ct);
         await using var cmd = cn.CreateCommand();
         cmd.CommandText = """
-            UPDATE botin SET nombre = $nombre, activa = $activa, sorteada = $sorteada
+            UPDATE botin SET nombre = $nombre, activa = $activa, sorteada = $sorteada,
+                imagen_ruta = $imagen
             WHERE id = $id;
             """;
         cmd.Parameters.AddWithValue("$id", b.Id);
         cmd.Parameters.AddWithValue("$nombre", b.Nombre.Trim());
         cmd.Parameters.AddWithValue("$activa", b.Activa ? 1 : 0);
         cmd.Parameters.AddWithValue("$sorteada", b.Sorteada ? 1 : 0);
+        cmd.Parameters.AddWithValue("$imagen", b.ImagenRuta.Trim());
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
@@ -196,7 +200,8 @@ public sealed class BotinRepository
         Id = r.GetInt64(0),
         Nombre = Text(r, 1),
         Activa = r.IsDBNull(2) || r.GetInt32(2) == 1,
-        Sorteada = !r.IsDBNull(3) && r.GetInt32(3) == 1
+        Sorteada = !r.IsDBNull(3) && r.GetInt32(3) == 1,
+        ImagenRuta = Text(r, 4)
     };
 
     private static string Text(SqliteDataReader r, int i) => r.IsDBNull(i) ? "" : r.GetString(i);

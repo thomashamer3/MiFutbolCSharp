@@ -24,8 +24,23 @@ public static class CsvExporter
             return;
         }
 
+        string contenido = GenerarCsv(grid);
+        string ruta = dialogo.FileName;
+        await Task.Run(
+            () => File.WriteAllText(
+                ruta,
+                contenido,
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: true)),
+            ct);
+    }
+
+    /// <summary>Builds the CSV text of the visible grid columns; image columns are left out.</summary>
+    public static string GenerarCsv(DataGridView grid)
+    {
         var sb = new StringBuilder();
-        var columnas = grid.Columns.Cast<DataGridViewColumn>().Where(c => c.Visible).ToList();
+        var columnas = grid.Columns.Cast<DataGridViewColumn>()
+            .Where(c => c.Visible && c is not DataGridViewImageColumn)
+            .ToList();
         sb.AppendLine(string.Join(";", columnas.Select(c => Escapar(c.HeaderText))));
 
         foreach (DataGridViewRow fila in grid.Rows)
@@ -39,14 +54,7 @@ public static class CsvExporter
             sb.AppendLine(string.Join(";", valores));
         }
 
-        string contenido = sb.ToString();
-        string ruta = dialogo.FileName;
-        await Task.Run(
-            () => File.WriteAllText(
-                ruta,
-                contenido,
-                new UTF8Encoding(encoderShouldEmitUTF8Identifier: true)),
-            ct);
+        return sb.ToString();
     }
 
     private static string Escapar(string valor)

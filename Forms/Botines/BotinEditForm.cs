@@ -19,6 +19,8 @@ public sealed class BotinEditForm : ThemedForm
 
     private readonly CheckBox _chkSorteada = UiHelper.Check("Sorteada");
 
+    private readonly ImagePicker _imagen = new() { Dock = DockStyle.Fill };
+
     private readonly Button _btnGuardar;
 
     public BotinEditForm(AppServices servicios, long? id)
@@ -30,10 +32,10 @@ public sealed class BotinEditForm : ThemedForm
         Text = id.HasValue ? "Editar botín" : "Nuevo botín";
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.Sizable;
-        MinimumSize = new Size(480, 320);
+        MinimumSize = new Size(560, 360);
         MaximizeBox = true;
         MinimizeBox = false;
-        ClientSize = new Size(540, 360);
+        ClientSize = new Size(620, 400);
         BackColor = Tema.Fondo;
         Font = new Font("Segoe UI", 9f);
 
@@ -41,8 +43,13 @@ public sealed class BotinEditForm : ThemedForm
         Label lblNombre = UiHelper.AgregarFila(tabla, "Nombre", _txtNombre, obligatorio: true);
         UiHelper.AgregarFila(tabla, "Estado", _chkActiva);
         UiHelper.AgregarFila(tabla, "Sorteo", _chkSorteada);
+        UiHelper.AgregarFila(tabla, "Imagen", _imagen);
 
         _validador.Texto(_txtNombre, "El nombre", 2, 100, lblNombre);
+        _validador.Regla(_imagen, "La imagen", () =>
+            !string.IsNullOrWhiteSpace(_imagen.Ruta) && !File.Exists(_imagen.Ruta)
+                ? "El archivo de imagen ya no existe. Vuelva a seleccionarlo."
+                : null);
 
         _btnGuardar = UiHelper.Boton("Guardar", primario: true);
         _btnGuardar.Click += async (_, _) => await GuardarAsync();
@@ -95,6 +102,7 @@ public sealed class BotinEditForm : ThemedForm
             _txtNombre.Text = b.Nombre;
             _chkActiva.Checked = b.Activa;
             _chkSorteada.Checked = b.Sorteada;
+            _imagen.Ruta = b.ImagenRuta;
         }
         catch (Exception ex)
         {
@@ -118,7 +126,8 @@ public sealed class BotinEditForm : ThemedForm
                 Id = _id ?? 0,
                 Nombre = _txtNombre.Text,
                 Activa = _chkActiva.Checked,
-                Sorteada = _chkSorteada.Checked
+                Sorteada = _chkSorteada.Checked,
+                ImagenRuta = _imagen.Ruta
             };
 
             await AsyncBackground.EjecutarAsync(

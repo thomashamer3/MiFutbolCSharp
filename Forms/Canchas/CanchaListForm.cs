@@ -25,6 +25,7 @@ public sealed class CanchaListForm : ListFormBase
     protected override void CrearColumnas()
     {
         UiHelper.AgregarColumna(Grid, nameof(CanchaListItem.Id), "ID", 45);
+        UiHelper.AgregarColumnaImagen(Grid, nameof(CanchaListItem.ImagenRuta));
         UiHelper.AgregarColumna(Grid, nameof(CanchaListItem.Nombre), "Nombre", 150);
         UiHelper.AgregarColumna(Grid, nameof(CanchaListItem.Localidad), "Localidad", 100);
         UiHelper.AgregarColumna(Grid, nameof(CanchaListItem.TipoTexto), "Tipo", 100);

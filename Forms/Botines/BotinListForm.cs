@@ -26,6 +26,7 @@ public sealed class BotinListForm : ListFormBase
     protected override void CrearColumnas()
     {
         UiHelper.AgregarColumna(Grid, nameof(BotinListItem.Id), "ID", 45);
+        UiHelper.AgregarColumnaImagen(Grid, nameof(BotinListItem.ImagenRuta));
         UiHelper.AgregarColumna(Grid, nameof(BotinListItem.Nombre), "Nombre", 220);
         UiHelper.AgregarColumna(Grid, nameof(BotinListItem.ActivaTexto), "Activa", 70);
         UiHelper.AgregarColumna(Grid, nameof(BotinListItem.SorteadaTexto), "Sorteada", 80);
