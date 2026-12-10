@@ -38,7 +38,8 @@ public static class PartidoRules
         return FranjaHoraria.Noche;
     }
 
-    public static string CalcularMesAnio(DateTime fecha) => fecha.ToString("yyyy-MM");
+    public static string CalcularMesAnio(DateTime fecha)
+        => fecha.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
 
     public static string TextoOConValorPorDefecto(string? valor, string valorPorDefecto)
         => string.IsNullOrWhiteSpace(valor) ? valorPorDefecto : valor.Trim();

@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using MiFutbolC.Domain.Entities;
+using System.Globalization;
 
 namespace MiFutbolC.Data.Repositories;
 
@@ -162,12 +163,21 @@ public sealed class UsuarioRepository
 
     private static string Text(SqliteDataReader r, int i) => r.IsDBNull(i) ? "" : r.GetString(i);
 
-    private static DateTime Fecha(SqliteDataReader r, int i)
-        => DateTime.TryParse(Text(r, i), out DateTime valor) ? valor : default;
+    private const string FormatoFecha = "yyyy-MM-dd HH:mm:ss";
 
+    private static DateTime Fecha(SqliteDataReader r, int i) => FechaOpcional(r, i) ?? default;
+
+    // Rows written before the invariant format may hold the user's culture format; they are still read.
     private static DateTime? FechaOpcional(SqliteDataReader r, int i)
-        => DateTime.TryParse(Text(r, i), out DateTime valor) ? valor : null;
+    {
+        string texto = Text(r, i);
+        if (DateTime.TryParseExact(texto, FormatoFecha, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime valor))
+        {
+            return valor;
+        }
+        return DateTime.TryParse(texto, CultureInfo.CurrentCulture, DateTimeStyles.None, out valor) ? valor : null;
+    }
 
     private static string Formatear(DateTime? fecha)
-        => fecha?.ToString("yyyy-MM-dd HH:mm:ss") ?? "";
+        => fecha?.ToString(FormatoFecha, CultureInfo.InvariantCulture) ?? "";
 }

@@ -14,6 +14,7 @@ namespace MiFutbolC.Tests;
 public sealed class SyncTests : DatabaseTestBase
 {
     private static readonly Regex Iso = new(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$");
+
     private static readonly Regex UuidV4 = new("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$");
 
     private SyncService Sync => Services.Sync;
@@ -361,6 +362,22 @@ public sealed class SyncTests : DatabaseTestBase
         Assert.Equal("token-2", await ScalarAsync("SELECT valor FROM sync_config WHERE clave = 'token';"));
     }
 
+    [Fact]
+    public async Task Sincronizar_UltimaSyncSeGuardaEnIsoAunqueLaCulturaUseOtroCalendario()
+    {
+        var sync = new SyncService(Database, new HttpClient(new PocketBaseFalso()));
+        using (CulturaPersistenciaTests.Cultura("th-TH"))
+        {
+            await sync.SincronizarAsync("http://pb.test", "yo@test", "clave");
+        }
+
+        string ultima = (await sync.ObtenerEstadoAsync()).UltimaSync;
+
+        Assert.True(DateTime.TryParseExact(ultima, "yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out DateTime fecha), ultima);
+        Assert.Equal(DateTime.Now.Year, fecha.Year);
+    }
+
     [Theory]
     [InlineData(401)]
     [InlineData(403)]
@@ -396,6 +413,7 @@ public sealed class SyncTests : DatabaseTestBase
     private sealed class PocketBaseFalso : HttpMessageHandler
     {
         private readonly Dictionary<string, List<JsonObject>> _colecciones = [];
+
         private int _secuencia;
 
         public List<string> Pedidos { get; } = [];

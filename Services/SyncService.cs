@@ -33,13 +33,19 @@ public sealed class SyncService
     private const int PorPagina = 200;
 
     private readonly Database _db;
+
     private readonly HttpClient _http;
+
     private readonly SemaphoreSlim _enCurso = new(1, 1);
 
     private Uri? _base;
+
     private string? _token;
+
     private string? _owner;
+
     private string? _correo;
+
     private string? _password;
 
     public SyncService(Database db, HttpClient? http = null)
@@ -123,7 +129,7 @@ public sealed class SyncService
                 subidos += await SubirAsync(e, ct);
             }
 
-            string ahora = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            string ahora = DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
             var estado = await EnTransaccionAsync(repo =>
             {
                 repo.SetConfig("ultima_sync", ahora);

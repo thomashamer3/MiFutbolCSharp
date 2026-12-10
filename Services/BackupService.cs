@@ -12,9 +12,11 @@ namespace MiFutbolC.Services;
 public sealed class BackupService
 {
     private const string SufijoInicio = "inicio";
+
     private const int DiasConservados = 7;
 
     private readonly AppPaths _paths;
+
     private readonly Database _db;
 
     public BackupService(AppPaths paths, Database db)
@@ -26,7 +28,9 @@ public sealed class BackupService
     public async Task<string> CrearAsync(string sufijo, CancellationToken ct = default)
     {
         Directory.CreateDirectory(_paths.BackupsPath);
-        string destino = Path.Combine(_paths.BackupsPath, $"backup_{DateTime.Now:yyyyMMdd_HHmmss}_{sufijo}.db");
+        // Invariant: backups are rotated by name order, so the name must not depend on the Windows calendar.
+        string destino = Path.Combine(_paths.BackupsPath,
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"backup_{DateTime.Now:yyyyMMdd_HHmmss}_{sufijo}.db"));
 
         await using (var origen = await _db.OpenAsync(ct))
         await using (var copia = AbrirSinPool(destino, SqliteOpenMode.ReadWriteCreate))
@@ -59,7 +63,8 @@ public sealed class BackupService
 
         // Primero se crea la nueva y después se borra la anterior del día: si la copia falla, no se pierde la de hoy.
         string ruta = await CrearAsync(SufijoInicio);
-        foreach (var previo in Directory.GetFiles(_paths.BackupsPath, $"backup_{DateTime.Now:yyyyMMdd}_*_{SufijoInicio}.db"))
+        foreach (var previo in Directory.GetFiles(_paths.BackupsPath,
+                     string.Create(System.Globalization.CultureInfo.InvariantCulture, $"backup_{DateTime.Now:yyyyMMdd}_*_{SufijoInicio}.db")))
         {
             if (!string.Equals(Path.GetFullPath(previo), Path.GetFullPath(ruta), StringComparison.OrdinalIgnoreCase))
             {

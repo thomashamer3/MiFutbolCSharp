@@ -27,7 +27,7 @@ public sealed class ExportacionService
         var datos = new Dictionary<string, object>
         {
             ["app"] = "MiFutbolC#",
-            ["exportado"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+            ["exportado"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)
         };
 
         int total = 0;

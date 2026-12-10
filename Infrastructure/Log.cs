@@ -36,7 +36,7 @@ public static class Log
             lock (Candado)
             {
                 var sb = new StringBuilder();
-                sb.Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                sb.Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture));
                 sb.Append(" [").Append(nivel).Append("] ");
                 sb.AppendLine(mensaje);
                 File.AppendAllText(_ruta, sb.ToString(), Encoding.UTF8);
