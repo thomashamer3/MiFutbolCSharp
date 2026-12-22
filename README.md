@@ -203,3 +203,11 @@ Puede cambiar la carpeta raíz con la variable de entorno
 dotnet build "MiFutbolC#.csproj"
 dotnet test "tests\MiFutbolC.Tests\MiFutbolC.Tests.csproj"
 ```
+
+## Licencia
+
+Copyright (C) 2026 Thomas Hamer.
+
+Este proyecto se distribuye bajo la **GNU General Public License v3.0** (ver
+[LICENSE](LICENSE)): se puede usar, estudiar, modificar y redistribuir, y las
+versiones modificadas que se publiquen deben conservar la misma licencia.
